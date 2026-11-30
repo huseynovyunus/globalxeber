@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Dispatch — Trusted reporting on global and national affairs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600&family=Outfit:wght@600;700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+  
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #FAF8F4; color: #1C1917; font-family: 'Source Serif 4', Georgia, serif; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #D6D3D1; background: #FAF8F4; position: sticky; top: 0; z-index: 20; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 20px; max-width: 1200px; margin: 0 auto; }
+    .brand { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
+    nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+    nav a:hover { text-decoration: underline; }
+    .btn-primary { background: #B91C1C; color: #FFFFFF; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .ticker-bar { display: flex; align-items: center; overflow: hidden; background: #B91C1C; color: #FFFFFF; font-size: 0.85rem; }
+    .ticker-label { background: rgba(0,0,0,0.28); padding: 8px 14px; font-weight: 700; white-space: nowrap; }
+    .ticker-viewport { flex: 1; overflow: hidden; padding: 8px 0; }
+    .ticker-track { display: flex; gap: 24px; width: max-content; animation: scroll 32s linear infinite; padding-left: 16px; }
+    .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+    @keyframes scroll { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+    .personal-ad-zone { max-width: 1200px; margin: 18px auto 0 auto; padding: 0 20px; display: none; }
+    .personal-ad-card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+    .personal-ad-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+    .personal-ad-img { width: 110px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid #D6D3D1; }
+    .personal-ad-badge { display: inline-block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #B91C1C; margin-bottom: 4px; }
+    .adsense-box { margin: 32px 0; border: 1px solid #D6D3D1; border-radius: 8px; padding: 12px; text-align: center; }
+    .adsense-label { margin: 0 0 8px 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; font-weight: 600; }
+    main { padding: 32px 20px; max-width: 1200px; margin: 0 auto; }
+    .hero { border-bottom: 1px solid #D6D3D1; padding-bottom: 24px; margin-bottom: 28px; }
+    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 3.5vw, 3rem); margin: 8px 0; line-height: 1.15; }
+    .meta-date { font-size: 0.8rem; opacity: 0.7; }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .cat-btn { border: 1px solid #D6D3D1; background: transparent; color: inherit; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .cat-btn.active { background: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+    .card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-media { margin: 0; }
+    .card-img-wrap { aspect-ratio: 16/10; overflow: hidden; background: rgba(127,127,127,0.12); }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    figcaption { font-size: 0.78rem; padding: 8px 14px; border-top: 1px solid #D6D3D1; opacity: 0.8; font-style: italic; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-meta { font-size: 0.78rem; display: flex; flex-wrap: wrap; gap: 6px; opacity: 0.85; }
+    .accent { color: #B91C1C; font-weight: 700; }
+    .card h3 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; line-height: 1.25; }
+    .card p { margin: 0; font-size: 0.94rem; opacity: 0.9; }
+    .card-links { margin-top: auto; padding-top: 12px; border-top: 1px solid #D6D3D1; display: flex; flex-wrap: wrap; gap: 12px; }
+    .card-link { color: #B91C1C; font-size: 0.82rem; font-weight: 600; }
+    .card-link:hover { text-decoration: underline; }
+    .subscribe { margin-top: 40px; padding: 28px; border: 1px solid #D6D3D1; border-radius: 8px; background: #FFFFFF; }
+    .sub-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .sub-form input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 6px; font-size: 0.9rem; }
+    footer { border-top: 1px solid #D6D3D1; padding: 24px 20px; margin-top: 40px; font-size: 0.85rem; opacity: 0.85; }
+    @media (max-width: 640px) { nav { display: none; } }
+  </style>
+<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="#top">Daily Dispatch</a>
+      <nav><a href="#latest">Top Stories</a><a href="http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app//site/daily-dispatch/page/about-us">About &amp; Editorial Standards</a></nav>
+      <a class="btn-primary" href="#subscribe">Subscribe</a>
+    </div>
+  </header>
+  
+  <section class="personal-ad-zone" id="personal-ad-zone" aria-label="Sponsored promotions"></section>
+  <main id="top">
+    <section class="hero" id="hero-section">
+      <div class="meta-date">30 November 2026, Monday</div>
+      <h1>Trusted reporting on global and national affairs</h1>
+      <p>Daily political, civic, and international reporting presented in classic broadsheet style.</p>
+      <div class="cat-bar" id="cat-bar"></div>
+    </section>
+    <section id="article-reader" style="display:none;margin-bottom:28px"></section>
+    <section class="grid" id="articles-grid"></section>
+    
+    <section class="subscribe" id="subscribe">
+      <h2 style="margin:0 0 6px 0">Subscribe to Daily Dispatch newsletter</h2>
+      <p style="margin:0;opacity:0.8;font-size:0.9rem">Get the latest news and feature articles delivered directly to your inbox.</p>
+      <form class="sub-form" id="sub-form">
+        <input type="text" id="sub-name" placeholder="Your name (optional)" />
+        <input type="email" id="sub-email" required placeholder="Your email address" />
+        <button class="btn-primary" type="submit">Subscribe</button>
+      </form>
+      <p id="sub-msg" style="margin:10px 0 0 0;font-size:0.85rem"></p>
+    </section>
+    
+  </main>
+  <footer>
+    <div class="container">Daily Dispatch — Trusted reporting on global and national affairs</div>
+  </footer>
+  <script>
+    const INITIAL_DATA = {"site":{"id":"site-1","name":"Daily Dispatch","slug":"daily-dispatch","customLink":"/site/daily-dispatch","tagline":"Trusted reporting on global and national affairs","description":"Daily political, civic, and international reporting presented in classic broadsheet style.","theme":"editorial","navLinks":[{"id":"nl-1","label":"Top Stories","url":"#latest","openInNewTab":false}]},"categories":[{"id":"cat-1","name":"Society & Politics","slug":"society-and-politics"},{"id":"cat-2","name":"Technology & AI","slug":"technology-and-ai"},{"id":"cat-3","name":"Economy","slug":"economy"},{"id":"cat-4","name":"Culture","slug":"culture"},{"id":"cat-5","name":"Sports","slug":"sports"},{"id":"cat-6","name":"Science & Education","slug":"science-and-education"},{"id":"cat-7","name":"World","slug":"world"},{"id":"cat-8","name":"Analysis","slug":"analysis"}],"articles":[],"ticker":[],"bindings":[],"pages":[{"id":"pg-1","title":"About & Editorial Standards","slug":"about-us","customLink":"/page/about-us","subtitle":"Our newsroom mission, fact-checking standards, and editorial team.","content":"Daily Dispatch is an independent news publication committed to timely, objective, and thoroughly verified journalism. Every report is reviewed against primary records and confirmed directly with sources prior to publication.\n\nOur editorial desk covers civic affairs, infrastructure, education, technology, and international developments. Reader feedback and community tips play a central role in shaping our daily reporting.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Daily Dispatch central newsroom and city skyline.","siteIds":["site-1"],"placement":"header","links":[{"id":"pgl-1","label":"Back to Top Stories","url":"/site/daily-dispatch","openInNewTab":false},{"id":"pgl-2","label":"Contact Page","url":"/site/daily-dispatch/page/contact","openInNewTab":false}],"publishedAt":"2026-11-30T08:00:00.000Z","createdAt":"2026-11-30T08:00:00.000Z","updatedAt":"2026-11-30T08:00:00.000Z"},{"id":"pg-2","title":"Contact & Submit a Tip","slug":"contact","customLink":"/page/contact","subtitle":"Reader inquiries, news tips, and official partnership channels.","content":"You can send our newsroom information about important local events, public initiatives, and community stories. All submissions are reviewed daily by our duty editors.\n\nAddress: 96 Liberty Avenue, Suite 400. Email: newsroom@dailydispatch.news. For advertising or media partnerships, please reach out through our newsletter section.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Newsroom and reader relations desk.","siteIds":["site-1"],"placement":"footer","links":[{"id":"pgl-3","label":"Subscribe to Newsletter","url":"#subscribe","openInNewTab":false}],"publishedAt":"2026-11-30T07:30:00.000Z","createdAt":"2026-11-30T07:30:00.000Z","updatedAt":"2026-11-30T07:30:00.000Z"},{"id":"pg-11","title":"Editorial Policy & Privacy","slug":"editorial-policy","customLink":"/page/editorial-policy","subtitle":"Ethical principles, subscriber data protection, and terms of use.","content":"Our reporting adheres strictly to impartiality, transparent sourcing, and rigorous fact verification across every story we publish.\n\nEmail addresses submitted through our newsletter form are used exclusively to deliver news updates and are never shared with third parties.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Editorial integrity and ethics framework.","siteIds":["site-1"],"placement":"footer","links":[],"publishedAt":"2026-11-30T06:00:00.000Z","createdAt":"2026-11-30T06:00:00.000Z","updatedAt":"2026-11-30T06:00:00.000Z"}],"personalAds":[]};
+    const API_ORIGIN = "http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app/";
+    let activeCat = 'all';
+    let activeArticleId = null;
+    let state = INITIAL_DATA;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function openArticle(id) {
+      activeArticleId = id;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (API_ORIGIN && id) {
+        fetch(API_ORIGIN + '/api/views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'article', siteId: state.site.id, articleId: id }),
+          keepalive: true
+        }).catch(() => {});
+      }
+    }
+
+    function renderPersonalAds() {
+      const zone = document.getElementById('personal-ad-zone');
+      if (!zone) return;
+      const ads = (state.personalAds || []).filter(a => a && a.isActive);
+      if (ads.length === 0) {
+        zone.style.display = 'none';
+        zone.innerHTML = '';
+        return;
+      }
+      zone.style.display = 'block';
+      zone.innerHTML = ads.map(ad => {
+        const imgSrc = ad.imageUrl ? (ad.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + ad.imageUrl : ad.imageUrl) : '';
+        return '<div class="personal-ad-card">' +
+          '<div class="personal-ad-main">' +
+            (imgSrc ? '<a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer"><img class="personal-ad-img" src="' + esc(imgSrc) + '" alt="' + esc(ad.title) + '" referrerpolicy="no-referrer" /></a>' : '') +
+            '<div><span class="personal-ad-badge">Sponsored</span>' +
+            '<div style="font-weight:700;font-size:1.05rem"><a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.title) + '</a></div>' +
+            (ad.subtitle ? '<div style="font-size:0.85rem;opacity:0.78;margin-top:2px">' + esc(ad.subtitle) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<a class="btn-primary" href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.ctaLabel || 'Learn More') + ' ↗</a>' +
+        '</div>';
+      }).join('');
+    }
+
+    function render() {
+      renderPersonalAds();
+      const catMap = Object.fromEntries((state.categories || []).map(c => [c.id, c.name]));
+      const reader = document.getElementById('article-reader');
+      const hero = document.getElementById('hero-section');
+      const grid = document.getElementById('articles-grid');
+
+      if (activeArticleId) {
+        const art = (state.articles || []).find(a => a.id === activeArticleId);
+        if (art) {
+          hero.style.display = 'none';
+          grid.style.display = 'none';
+          reader.style.display = 'block';
+          const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
+          const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
+          reader.innerHTML =
+            '<div style="margin-bottom:16px"><button type="button" id="back-to-feed" class="cat-btn">← Back to all news</button></div>' +
+            '<article class="card">' +
+              (imgSrc ? '<figure class="card-media"><div class="card-img-wrap" style="max-height:420px"><img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" /></div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' : '') +
+              '<div class="card-body" style="padding:28px"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
+              (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
+              '</div><h1 style="margin:6px 0 14px 0">' + esc(art.title) + '</h1><p style="font-size:1.05rem;line-height:1.7">' + esc(art.content) + '</p>' +
+              (links ? '<div class="card-links">' + links + '</div>' : '') +
+              '</div></article>';
+          document.getElementById('back-to-feed').onclick = () => { activeArticleId = null; render(); };
+          return;
+        }
+        activeArticleId = null;
+      }
+
+      hero.style.display = 'block';
+      grid.style.display = 'grid';
+      reader.style.display = 'none';
+
+      const used = new Set((state.articles || []).map(a => a.categoryId));
+      const cats = (state.categories || []).filter(c => used.has(c.id));
+      const bar = document.getElementById('cat-bar');
+      bar.innerHTML = '<button class="cat-btn ' + (activeCat === 'all' ? 'active' : '') + '" data-cat="all">All</button>' +
+        cats.map(c => '<button class="cat-btn ' + (activeCat === c.id ? 'active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
+      bar.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { activeCat = btn.getAttribute('data-cat'); render(); };
+      });
+      const list = (state.articles || []).filter(a => activeCat === 'all' || a.categoryId === activeCat);
+      if (list.length === 0) {
+        grid.style.display = 'block';
+        grid.innerHTML = '<div class="card" style="padding:36px;text-align:center"><h3 style="margin:0 0 8px 0">No news articles published yet.</h3><p style="opacity:0.75">Articles added from the management panel will appear here immediately.</p></div>';
+        return;
+      }
+      grid.innerHTML = list.map(art => {
+        const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
+        const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
+        return '<article class="card">' +
+          '<figure class="card-media"><div class="card-img-wrap">' +
+          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" />' : '') +
+          '</div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' +
+          '<div class="card-body"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
+          (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
+          '</div><h3><a href="#article-' + esc(art.id) + '" class="open-article-link" data-article-id="' + esc(art.id) + '" style="text-decoration:underline;text-underline-offset:4px">' + esc(art.title) + '</a></h3><p>' + esc(art.content) + '</p>' +
+          '<div style="margin-top:6px"><a href="#article-' + esc(art.id) + '" class="card-link open-article-link" data-article-id="' + esc(art.id) + '">Read full article ↗</a></div>' +
+          (links ? '<div class="card-links">' + links + '</div>' : '') +
+          '</div></article>';
+      }).join('');
+      grid.querySelectorAll('.open-article-link').forEach(el => {
+        el.onclick = (ev) => {
+          ev.preventDefault();
+          openArticle(el.getAttribute('data-article-id'));
+        };
+      });
+    }
+
+    render();
+    if (API_ORIGIN) {
+      fetch(API_ORIGIN + '/api/public/sites/' + encodeURIComponent(state.site.slug))
+        .then(r => r.ok ? r.json() : null)
+        .then(fresh => { if (fresh && fresh.articles) { state = fresh; render(); } })
+        .catch(() => {});
+      fetch(API_ORIGIN + '/api/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'site', siteId: state.site.id }),
+        keepalive: true
+      }).catch(() => {});
+    }
+
+    document.getElementById('sub-form').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('sub-email').value.trim();
+      const name = document.getElementById('sub-name').value.trim();
+      const msg = document.getElementById('sub-msg');
+      if (!API_ORIGIN) { msg.textContent = 'A central server connection is required to subscribe.'; return; }
+      fetch(API_ORIGIN + '/api/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ siteId: state.site.id, email, name })
+      }).then(r => r.json()).then(d => {
+        if (d.error) { msg.textContent = d.error; return; }
+        msg.textContent = d.alreadySubscribed ? 'This email is already subscribed.' : 'Your subscription has been confirmed!';
+        if (!d.alreadySubscribed) document.getElementById('sub-email').value = '';
+      }).catch(() => { msg.textContent = 'Network error.'; });
+    };
+  </script>
+</body>
+</html>
