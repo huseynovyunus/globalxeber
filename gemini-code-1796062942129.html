@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Site News Manager — Local Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-600/25">
+          M
+        </div>
+        <div>
+          <div class="font-black text-base sm:text-lg tracking-tight leading-none">
+            MULTI-SITE <span class="text-blue-500">PANEL</span>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 mt-0.5">MANAGE MULTIPLE NEWS SITES</div>
+        </div>
+      </div>
+
+      <!-- Active Site Switcher + Add Site -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="text-xs font-bold text-slate-400">Active Site:</label>
+        <select id="activeSiteSelect"
+          class="rounded-xl bg-slate-100 dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-white outline-none"></select>
+
+        <button id="addSiteBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-plus mr-1"></i> New Site
+        </button>
+
+        <button id="exportBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-download mr-1"></i> Export JSON
+        </button>
+
+        <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-upload mr-1"></i> Import JSON
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
+
+        <a id="openSelectedSiteLink" href="index.html?site=azerportal" target="_blank"
+          class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+          Open Site ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Article & Personal Ad Forms -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- Add / Edit Article Form -->
+      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 id="formHeading" class="font-black text-sm uppercase tracking-wider text-blue-500">
+            <i class="fa-solid fa-plus-circle mr-1.5"></i> Add Article (<span id="formSiteBadge"></span>)
+          </h2>
+          <button id="cancelEditBtn" type="button" class="hidden text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form id="articleForm" class="space-y-3.5">
+          <input type="hidden" id="editId" />
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-300">Title *</label>
+            <input id="artTitleInput" type="text" required placeholder="Article headline..."
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2.5 text-xs outline-none text-white" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-300">Category *</label>
+              <select id="artCategorySelect"
+                class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2.5 text-xs outline-none text-white">
+                <option value="Gündəm">Gündəm</option>
+                <option value="Technology">Technology</option>
+                <option value="Economy">Economy</option>
+                <option value="Sports">Sports</option>
+                <option value="Politics">Politics</option>
+                <option value="World">World</option>
+                <option value="Science">Science</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-300">Date</label>
+              <input id="artDateInput" type="text" placeholder="30 Nov 2026"
+                class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2.5 text-xs outline-none text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-300">Image URL</label>
+            <input id="artImageInput" type="url" placeholder="https://example.com/image.jpg"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2.5 text-xs outline-none text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-300">Image Caption</label>
+            <input id="artCaptionInput" type="text" placeholder="Optional caption..."
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2.5 text-xs outline-none text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-300">Summary (shown inside article view)</label>
+            <textarea id="artSummaryInput" rows="2" placeholder="Short summary..."
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2 text-xs outline-none text-white"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-300">Full Article Body *</label>
+            <textarea id="artBodyInput" rows="5" required placeholder="Write full news text here..."
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2 text-xs outline-none text-white"></textarea>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer pt-1">
+            <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4" />
+            Set as main centered Hero article for this site
+          </label>
+
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg shadow-blue-600/20">
+            <i class="fa-solid fa-check mr-1"></i> Save for Selected Site
+          </button>
+        </form>
+      </section>
+
+      <!-- Top Personal Ad Manager for Active Site -->
+      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 class="font-black text-sm uppercase tracking-wider text-blue-500">
+            <i class="fa-solid fa-bullhorn mr-1.5"></i> Personal Ad (<span id="adSiteBadge"></span>)
+          </h2>
+          <button id="clearAdBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+            Hide / Clear Ad
+          </button>
+        </div>
+
+        <form id="personalAdForm" class="space-y-3">
+          <input id="adTitleInput" type="text" placeholder="Ad title (leave empty to hide)"
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2 text-xs outline-none text-white" />
+          <input id="adSubtitleInput" type="text" placeholder="Short subtitle (optional)"
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3.5 py-2 text-xs outline-none text-white" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="adLinkInput" type="url" placeholder="https://target-link.com"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-white" />
+            <input id="adCtaInput" type="text" placeholder="Button text (Learn More)"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-white" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+            Save Ad for Selected Site
+          </button>
+        </form>
+      </section>
+
+    </div>
+
+    <!-- Right Column: Articles for Selected Site -->
+    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 class="font-black text-sm uppercase tracking-wider text-white">
+          Articles in <span id="listSiteBadge" class="text-blue-400"></span> (<span id="adminCount">0</span>)
+        </h2>
+        <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+          Clear This Site
+        </button>
+      </div>
+
+      <div id="articlesList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const SITES_KEY = 'azerportal_sites_v1';
+    const STORAGE_KEY = 'azerportal_full_news_v1';
+    const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
+    const CHANNEL_NAME = 'azerportal_live_sync_v1';
+    const bus = new BroadcastChannel(CHANNEL_NAME);
+
+    const DEFAULT_SITES = [
+      { id: 'azerportal', name: 'AZERPORTAL' },
+      { id: 'qlobalxeber', name: 'QlobalXeber' }
+    ];
+
+    let sites = [];
+    let currentSiteId = 'azerportal';
+    let articles = [];
+    let personalAds = [];
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function slugifySite(name) {
+      return String(name || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || ('site-' + Date.now());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function loadData() {
+      try {
+        sites = JSON.parse(localStorage.getItem(SITES_KEY) || 'null');
+        if (!Array.isArray(sites) || !sites.length) sites = [...DEFAULT_SITES];
+      } catch {
+        sites = [...DEFAULT_SITES];
+      }
+      currentSiteId = sites[0].id;
+
+      try {
+        articles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(articles)) articles = [];
+        articles = articles.map((a) => ({ siteId: a.siteId || 'azerportal', ...a }));
+      } catch {
+        articles = [];
+      }
+
+      try {
+        personalAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
+        if (!Array.isArray(personalAds)) personalAds = [];
+        personalAds = personalAds.map((ad) => ({ siteId: ad.siteId || 'azerportal', ...ad }));
+      } catch {
+        personalAds = [];
+      }
+    }
+
+    function getSiteArticles() {
+      return articles.filter((a) => (a.siteId || 'azerportal') === currentSiteId);
+    }
+
+    function getSiteAd() {
+      return personalAds.find((ad) => (ad.siteId || 'azerportal') === currentSiteId) || null;
+    }
+
+    function renderSiteSelector() {
+      const sel = document.getElementById('activeSiteSelect');
+      sel.innerHTML = sites.map((s) =>
+        `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)} (${esc(s.id)})</option>`
+      ).join('');
+
+      const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: currentSiteId };
+      document.getElementById('formSiteBadge').textContent = activeSite.name;
+      document.getElementById('adSiteBadge').textContent = activeSite.name;
+      document.getElementById('listSiteBadge').textContent = activeSite.name;
+      document.getElementById('openSelectedSiteLink').href = `index.html?site=${encodeURIComponent(currentSiteId)}`;
+    }
+
+    function syncAll() {
+      localStorage.setItem(SITES_KEY, JSON.stringify(sites));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+      localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(personalAds));
+      bus.postMessage({ sites, articles, personalAds });
+      renderSiteSelector();
+      renderArticlesList();
+      fillAdForm();
+    }
+
+    document.getElementById('activeSiteSelect').onchange = (e) => {
+      currentSiteId = e.target.value;
+      resetArticleForm();
+      renderSiteSelector();
+      renderArticlesList();
+      fillAdForm();
+    };
+
+    document.getElementById('addSiteBtn').onclick = () => {
+      const name = prompt('Enter new site name (e.g., BakuNews):');
+      if (!name || !name.trim()) return;
+      const id = slugifySite(name);
+      if (!sites.some((s) => s.id === id)) {
+        sites.push({ id, name: name.trim() });
+      }
+      currentSiteId = id;
+      resetArticleForm();
+      syncAll();
+      showToast(`Switched to ${name.trim()}`);
+    };
+
+    function renderArticlesList() {
+      const box = document.getElementById('articlesList');
+      const siteList = getSiteArticles();
+      document.getElementById('adminCount').textContent = siteList.length;
+
+      if (!siteList.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No articles for this site yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = siteList.map((a) => `
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            ${a.media?.[0]?.url ? `<img src="${esc(a.media[0].url)}" alt="" class="w-16 h-12 object-cover rounded-lg border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 text-[10px] font-mono">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(a.category)}</span>
+                ${a.isHeadline ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">HERO</span>` : ''}
+                <span class="text-slate-400">${esc(a.date || '')}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white truncate">${esc(a.title)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="editArticle('${esc(a.id)}')"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
+              Edit
+            </button>
+            <button type="button" onclick="deleteArticle('${esc(a.id)}')"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer transition">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetArticleForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('articleForm').reset();
+      const activeSite = sites.find((s) => s.id === currentSiteId) || { name: currentSiteId };
+      document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-plus-circle mr-1.5"></i> Add Article (${esc(activeSite.name)})`;
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    window.editArticle = (id) => {
+      const item = articles.find((x) => x.id === id);
+      if (!item) return;
+      currentSiteId = item.siteId || currentSiteId;
+      renderSiteSelector();
+
+      document.getElementById('editId').value = item.id;
+      document.getElementById('artTitleInput').value = item.title || '';
+      document.getElementById('artCategorySelect').value = item.category || 'Gündəm';
+      document.getElementById('artDateInput').value = item.date || '';
+      document.getElementById('artImageInput').value = item.media?.[0]?.url || '';
+      document.getElementById('artCaptionInput').value = item.media?.[0]?.caption || '';
+      document.getElementById('artSummaryInput').value = item.summary || '';
+      document.getElementById('artBodyInput').value = item.body || '';
+      document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
+
+      document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-pen mr-1.5"></i> Edit Article`;
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteArticle = (id) => {
+      articles = articles.filter((x) => x.id !== id);
+      syncAll();
+      showToast('Article deleted');
+    };
+
+    document.getElementById('cancelEditBtn').onclick = resetArticleForm;
+
+    document.getElementById('articleForm').onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value.trim();
+      const title = document.getElementById('artTitleInput').value.trim();
+      const category = document.getElementById('artCategorySelect').value;
+      const date = document.getElementById('artDateInput').value.trim() ||
+        new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const imageUrl = document.getElementById('artImageInput').value.trim();
+      const caption = document.getElementById('artCaptionInput').value.trim();
+      const summary = document.getElementById('artSummaryInput').value.trim();
+      const body = document.getElementById('artBodyInput').value.trim();
+      const isHeadline = document.getElementById('artHeadlineCheckbox').checked;
+
+      if (!title || !body) return;
+
+      if (isHeadline) {
+        articles = articles.map((a) =>
+          (a.siteId || 'azerportal') === currentSiteId ? { ...a, isHeadline: false } : a
+        );
+      }
+
+      const media = imageUrl ? [{ url: imageUrl, caption }] : [];
+
+      if (editId) {
+        articles = articles.map((a) =>
+          a.id === editId
+            ? { ...a, siteId: currentSiteId, title, category, date, summary, body, isHeadline, media }
+            : a
+        );
+        showToast('Article updated');
+      } else {
+        articles.unshift({
+          id: 'art-' + Date.now(),
+          siteId: currentSiteId,
+          title,
+          category,
+          date,
+          summary,
+          body,
+          isHeadline,
+          views: 0,
+          media
+        });
+        showToast('Article saved');
+      }
+
+      syncAll();
+      resetArticleForm();
+    };
+
+    function fillAdForm() {
+      const ad = getSiteAd() || {};
+      document.getElementById('adTitleInput').value = ad.title || '';
+      document.getElementById('adSubtitleInput').value = ad.subtitle || '';
+      document.getElementById('adLinkInput').value = ad.linkUrl || '';
+      document.getElementById('adCtaInput').value = ad.ctaLabel || '';
+    }
+
+    document.getElementById('personalAdForm').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('adTitleInput').value.trim();
+      const subtitle = document.getElementById('adSubtitleInput').value.trim();
+      const linkUrl = document.getElementById('adLinkInput').value.trim();
+      const ctaLabel = document.getElementById('adCtaInput').value.trim() || 'Learn More';
+
+      personalAds = personalAds.filter((ad) => (ad.siteId || 'azerportal') !== currentSiteId);
+
+      if (title || linkUrl) {
+        personalAds.push({
+          id: 'ad-' + currentSiteId,
+          siteId: currentSiteId,
+          title,
+          subtitle,
+          linkUrl,
+          ctaLabel,
+          isActive: true
+        });
+        showToast('Site ad saved');
+      } else {
+        showToast('Site ad hidden');
+      }
+
+      syncAll();
+    };
+
+    document.getElementById('clearAdBtn').onclick = () => {
+      personalAds = personalAds.filter((ad) => (ad.siteId || 'azerportal') !== currentSiteId);
+      syncAll();
+      showToast('Site ad removed');
+    };
+
+    document.getElementById('clearSiteArticlesBtn').onclick = () => {
+      if (!getSiteArticles().length) return;
+      articles = articles.filter((a) => (a.siteId || 'azerportal') !== currentSiteId);
+      syncAll();
+      showToast('Site articles cleared');
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      const dataStr = JSON.stringify({ sites, articles, personalAds }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'multisite-news-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON exported');
+    };
+
+    document.getElementById('importInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.sites) && parsed.sites.length) sites = parsed.sites;
+          if (Array.isArray(parsed.articles)) {
+            articles = parsed.articles.map((a) => ({ siteId: a.siteId || currentSiteId, ...a }));
+          }
+          if (Array.isArray(parsed.personalAds)) {
+            personalAds = parsed.personalAds.map((ad) => ({ siteId: ad.siteId || currentSiteId, ...ad }));
+          }
+          if (!sites.some((s) => s.id === currentSiteId)) currentSiteId = sites[0].id;
+          syncAll();
+          showToast('JSON imported');
+        } catch {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    loadData();
+    renderSiteSelector();
+    renderArticlesList();
+    fillAdForm();
+  </script>
+</body>
+</html>
