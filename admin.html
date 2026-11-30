@@ -48,7 +48,7 @@
           <div class="font-black text-sm sm:text-lg tracking-tight leading-none text-slate-900 dark:text-white">
             AZER<span class="text-blue-500">PORTAL</span>
           </div>
-          <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 tracking-widest mt-0.5 hidden xs:block sm:block">NEWS AGENCY</div>
+          <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 tracking-widest mt-0.5 hidden sm:block">NEWS AGENCY</div>
         </div>
       </button>
 
@@ -126,8 +126,8 @@
         <span id="artCategory" class="px-3 py-1 rounded-full bg-blue-600 text-white font-bold"></span>
         <span id="artDate" class="text-slate-400 font-mono"></span>
       </div>
-      <h1 id="artTitle" class="text-xl sm:text-4xl font-black leading-tight text-slate-900 dark:text-white"></h1>
-      <p id="artSummary" class="text-sm sm:text-base text-slate-700 dark:text-white/90 border-l-4 border-blue-600 pl-3 sm:pl-4 font-medium"></p>
+      <h1 id="artTitle" class="text-xl sm:text-4xl font-black leading-tight text-slate-900 dark:text-white break-words"></h1>
+      <p id="artSummary" class="text-sm sm:text-base text-slate-700 dark:text-white/90 border-l-4 border-blue-600 pl-3 sm:pl-4 font-medium break-words"></p>
     </div>
 
     <div id="artMediaGallery" class="space-y-4 sm:space-y-6"></div>
@@ -401,7 +401,7 @@
               <span class="px-2.5 sm:px-3 py-0.5 rounded-full bg-blue-600 text-white font-bold">${esc(heroItem.category)}</span>
               <span class="text-slate-400">${esc(heroItem.date)} • <i class="fa-regular fa-eye"></i> ${heroItem.views || 0}</span>
             </div>
-            <h1 class="text-lg sm:text-3xl font-black leading-snug sm:leading-tight text-slate-900 dark:text-white">${esc(heroItem.title)}</h1>
+            <h1 class="text-lg sm:text-3xl font-black leading-snug sm:leading-tight text-slate-900 dark:text-white break-words">${esc(heroItem.title)}</h1>
           </div>
         </article>
       `;
@@ -435,7 +435,7 @@
                   <span class="text-blue-500 dark:text-blue-400 font-bold uppercase truncate">${esc(item.category)}</span>
                   <span class="text-slate-400 shrink-0">${esc(item.date)}</span>
                 </div>
-                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white">${esc(item.title)}</h3>
+                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white break-words">${esc(item.title)}</h3>
               </div>
               <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
                 <span><i class="fa-regular fa-eye mr-1"></i>${item.views || 0}</span>
