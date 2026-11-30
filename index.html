@@ -6,7 +6,7 @@
   <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID) -->
+  <!-- Google AdSense Script (Add your real ca-pub-XXXXXXXXXXXXXXXX ID when ready) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
@@ -17,43 +17,29 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen flex flex-col">
 
-  <!-- 1. Top Personal Ads Zone (Lap yuxarıda şəxsi reklamlar yeri) -->
-  <section id="personalAdZone" class="bg-slate-200/80 dark:bg-[#070b17] border-b border-slate-300 dark:border-slate-800 px-4 py-2.5">
-    <div class="max-w-7xl mx-auto">
-      <div id="personalAdsContainer" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#0b1121] border border-blue-500/30 rounded-xl px-4 py-2.5 shadow-sm">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
-            Sponsored
-          </span>
-          <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-white truncate">
-            Personal Ad Space — Promote your brand, product, or announcement right at the top of the portal.
-          </p>
-        </div>
-        <a href="#contact-ad" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition">
-          Advertise Here ↗
-        </a>
-      </div>
-    </div>
+  <!-- 1. Top Personal Ads Zone (Hidden until a valid personal ad is added) -->
+  <section id="personalAdZone" class="hidden bg-slate-200/80 dark:bg-[#070b17] border-b border-slate-300 dark:border-slate-800 px-4 py-2.5">
+    <div id="personalAdsContainer" class="max-w-7xl mx-auto space-y-2"></div>
   </section>
 
-  <!-- 2. Top Google AdSense Banner -->
-  <div class="max-w-7xl w-full mx-auto px-4 pt-4">
+  <!-- 2. Top Google AdSense Banner (Hidden until real AdSense IDs are configured) -->
+  <div id="topAdSenseBox" class="hidden max-w-7xl w-full mx-auto px-4 pt-4">
     <div class="bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
       <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
-      <!-- Google AdSense Unit -->
-      <ins class="adsbygoogle"
+      <ins id="topAdSenseIns"
+           class="adsbygoogle"
            style="display:block"
            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
            data-ad-slot="1111111111"
            data-ad-format="auto"
            data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
   </div>
 
   <!-- Header -->
   <header class="sticky top-0 z-40 mt-4 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-y border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Logo -->
       <button id="logoHomeBtn" type="button" class="flex items-center gap-3 text-left cursor-pointer shrink-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-600/25">
           A
@@ -66,16 +52,19 @@
         </div>
       </button>
 
-      <div id="searchWrap" class="hidden md:flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:border-blue-500 rounded-full px-4 py-2 w-80 transition">
-        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5"></i>
-        <input id="searchInput" type="search" placeholder="Search news..."
-          class="bg-transparent text-xs w-full outline-none text-slate-900 dark:text-white" />
-      </div>
+      <!-- Right: Search + Dark/Light Toggle -->
+      <div class="flex items-center gap-2.5 ml-auto">
+        <div id="searchWrap" class="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:border-blue-500 rounded-full px-3.5 py-2 w-44 sm:w-72 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
+          <input id="searchInput" type="search" placeholder="Search news..."
+            class="bg-transparent text-xs w-full outline-none text-slate-900 dark:text-white" />
+        </div>
 
-      <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
-        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0">
-        <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
-      </button>
+        <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-blue-600/20 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Categories Navigation -->
@@ -93,31 +82,24 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Published stories in this category will appear here automatically.</p>
     </section>
 
-    <section id="topSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div id="mainHeroBox" class="lg:col-span-8"></div>
-      <aside id="trendingAside" class="hidden lg:block lg:col-span-4 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
-          <h2 class="font-black text-xs uppercase tracking-wider text-blue-500">
-            <i class="fa-solid fa-bolt mr-1.5"></i> Most Read
-          </h2>
-          <span class="text-[10px] font-mono text-slate-400">TOP 5</span>
-        </div>
-        <div id="trendingList" class="divide-y divide-slate-200 dark:divide-slate-800/80"></div>
-      </aside>
+    <!-- Centered Large Hero Card at the Top -->
+    <section id="topSection" class="hidden w-full flex justify-center">
+      <div id="mainHeroBox" class="w-full max-w-4xl mx-auto"></div>
     </section>
 
-    <!-- Mid-Page Google AdSense Unit -->
-    <div class="bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+    <!-- Mid-Page Google AdSense Unit (Hidden until real AdSense IDs are configured) -->
+    <div id="midAdSenseBox" class="hidden bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
       <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
-      <ins class="adsbygoogle"
+      <ins id="midAdSenseIns"
+           class="adsbygoogle"
            style="display:block"
            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
            data-ad-slot="2222222222"
            data-ad-format="auto"
            data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
 
+    <!-- News Grid (Title Only Under Image) -->
     <section id="feedSection" class="hidden space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
         <h2 id="feedHeading" class="font-black text-base uppercase tracking-wide text-slate-900 dark:text-white"></h2>
@@ -213,27 +195,80 @@
     }
 
     function renderPersonalAds() {
+      const zone = document.getElementById('personalAdZone');
       const container = document.getElementById('personalAdsContainer');
-      const activeAds = state.personalAds.filter((ad) => ad && ad.isActive !== false);
-      if (!activeAds.length) return;
+      const activeAds = state.personalAds.filter(
+        (ad) => ad && ad.isActive !== false && (String(ad.title || '').trim() || String(ad.linkUrl || '').trim())
+      );
 
-      const ad = activeAds[0];
-      container.innerHTML = `
-        <div class="flex items-center gap-3 min-w-0">
-          ${ad.imageUrl ? `<img src="${esc(ad.imageUrl)}" alt="${esc(ad.title)}" class="w-14 h-9 object-cover rounded border border-slate-700 shrink-0" />` : ''}
-          <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
-            Sponsored
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(ad.title)}</div>
-            ${ad.subtitle ? `<div class="text-[11px] text-slate-500 dark:text-slate-300 truncate">${esc(ad.subtitle)}</div>` : ''}
+      if (!activeAds.length) {
+        zone.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      zone.classList.remove('hidden');
+      container.innerHTML = activeAds.map((ad) => `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#0b1121] border border-blue-500/30 rounded-xl px-4 py-2.5 shadow-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            ${ad.imageUrl ? `<img src="${esc(ad.imageUrl)}" alt="${esc(ad.title || 'Ad')}" class="w-14 h-9 object-cover rounded border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
+              Sponsored
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(ad.title || ad.linkUrl)}</div>
+              ${ad.subtitle ? `<div class="text-[11px] text-slate-500 dark:text-slate-300 truncate">${esc(ad.subtitle)}</div>` : ''}
+            </div>
           </div>
+          ${ad.linkUrl ? `
+            <a href="${esc(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition">
+              ${esc(ad.ctaLabel || 'Learn More')} ↗
+            </a>
+          ` : ''}
         </div>
-        <a href="${esc(ad.linkUrl || '#')}" target="_blank" rel="noopener noreferrer"
-          class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition">
-          ${esc(ad.ctaLabel || 'Learn More')} ↗
-        </a>
-      `;
+      `).join('');
+    }
+
+    function isValidAdSenseId(val, prefix) {
+      const s = String(val || '').trim();
+      if (!s || s.includes('XXXX') || s.includes('1111') || s.includes('2222')) return false;
+      return prefix ? s.startsWith(prefix) : /^\d{5,}$/.test(s);
+    }
+
+    function initAdSenseUnits() {
+      const units = [
+        { boxId: 'topAdSenseBox', insId: 'topAdSenseIns' },
+        { boxId: 'midAdSenseBox', insId: 'midAdSenseIns' }
+      ];
+
+      units.forEach(({ boxId, insId }) => {
+        const box = document.getElementById(boxId);
+        const ins = document.getElementById(insId);
+        if (!box || !ins) return;
+
+        const client = ins.getAttribute('data-ad-client');
+        const slot = ins.getAttribute('data-ad-slot');
+
+        if (!isValidAdSenseId(client, 'ca-pub-') || !isValidAdSenseId(slot)) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        box.classList.remove('hidden');
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {
+          box.classList.add('hidden');
+        }
+
+        setTimeout(() => {
+          const status = ins.getAttribute('data-ad-status');
+          if (status === 'unfilled' || ins.offsetHeight < 20) {
+            box.classList.add('hidden');
+          }
+        }, 2500);
+      });
     }
 
     function renderCategories() {
@@ -271,54 +306,29 @@
     }
 
     function renderPortal() {
-      const searchWrap = document.getElementById('searchWrap');
       const emptyBox = document.getElementById('emptyStateBox');
       const topSection = document.getElementById('topSection');
-      const trendingAside = document.getElementById('trendingAside');
       const feedSection = document.getElementById('feedSection');
       const heroBox = document.getElementById('mainHeroBox');
       const gridBox = document.getElementById('newsCardsGrid');
 
-      searchWrap.classList.remove('hidden');
-      searchWrap.classList.add('md:flex');
-
       if (!state.articles.length) {
         emptyBox.classList.remove('hidden');
         topSection.classList.add('hidden');
-        topSection.classList.remove('grid');
-        trendingAside.classList.add('hidden');
-        trendingAside.classList.remove('lg:block');
+        topSection.classList.remove('flex');
         feedSection.classList.add('hidden');
         heroBox.innerHTML = '';
         gridBox.innerHTML = '';
-        document.getElementById('trendingList').innerHTML = '';
         return;
       }
 
       emptyBox.classList.add('hidden');
 
-      const top5 = [...state.articles].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
-      trendingAside.classList.remove('hidden');
-      trendingAside.classList.add('lg:block');
-      document.getElementById('trendingList').innerHTML = top5.map((a, idx) => `
-        <div onclick="openArticle('${esc(a.id)}')" class="py-3 first:pt-0 last:pb-0 flex items-start gap-3 cursor-pointer">
-          <span class="text-lg font-black font-mono text-blue-500 w-5 shrink-0">0${idx + 1}</span>
-          <div class="space-y-1 min-w-0">
-            <h3 class="text-xs font-bold leading-snug text-slate-900 dark:text-white line-clamp-2">${esc(a.title)}</h3>
-            <div class="text-[10px] font-mono text-slate-400 flex items-center gap-2">
-              <span>${esc(a.category)}</span>
-              <span>•</span>
-              <span><i class="fa-regular fa-eye"></i> ${a.views || 0}</span>
-            </div>
-          </div>
-        </div>
-      `).join('');
-
       const list = getFilteredArticles();
       if (!list.length) {
         emptyBox.classList.remove('hidden');
         topSection.classList.add('hidden');
-        topSection.classList.remove('grid');
+        topSection.classList.remove('flex');
         feedSection.classList.add('hidden');
         heroBox.innerHTML = '';
         gridBox.innerHTML = '';
@@ -326,12 +336,7 @@
       }
 
       topSection.classList.remove('hidden');
-      topSection.classList.add('grid');
-      feedSection.classList.remove('hidden');
-
-      document.getElementById('feedHeading').textContent =
-        state.activeCategory === 'All' ? 'All News' : `${state.activeCategory} News`;
-      document.getElementById('totalNewsCount').textContent = `${list.length} articles`;
+      topSection.classList.add('flex');
 
       const headlineIdx = list.findIndex((x) => x.isHeadline);
       const heroItem = headlineIdx !== -1 ? list[headlineIdx] : list[0];
@@ -340,29 +345,34 @@
       const heroImg = heroItem.media?.[0];
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition shadow-md group">
+          class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition shadow-md group text-center">
           ${heroImg?.url ? `
             <figure class="bg-black border-b border-slate-800 overflow-hidden">
               <img src="${esc(heroImg.url)}" alt="${esc(heroImg.caption || heroItem.title)}"
-                class="w-full h-72 sm:h-96 object-cover group-hover:scale-[1.03] transition duration-500"
+                class="w-full h-72 sm:h-[440px] object-cover group-hover:scale-[1.03] transition duration-500"
                 onerror="this.closest('figure').classList.add('hidden')" />
-              ${heroImg.caption ? `
-                <figcaption class="px-4 py-2.5 text-xs font-bold text-white bg-slate-950 border-t border-slate-800">
-                  ${esc(heroImg.caption)}
-                </figcaption>
-              ` : ''}
             </figure>
           ` : ''}
-          <div class="p-5 sm:p-6 space-y-3">
-            <div class="flex items-center justify-between text-xs font-mono">
+          <div class="p-6 sm:p-8 space-y-3">
+            <div class="flex items-center justify-center gap-3 text-xs font-mono">
               <span class="px-3 py-0.5 rounded-full bg-blue-600 text-white font-bold">${esc(heroItem.category)}</span>
               <span class="text-slate-400">${esc(heroItem.date)} • <i class="fa-regular fa-eye"></i> ${heroItem.views || 0}</span>
             </div>
             <h1 class="text-xl sm:text-3xl font-black leading-tight text-slate-900 dark:text-white">${esc(heroItem.title)}</h1>
-            ${heroItem.summary ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-white/85 leading-relaxed line-clamp-3">${esc(heroItem.summary)}</p>` : ''}
           </div>
         </article>
       `;
+
+      if (!remainingItems.length) {
+        feedSection.classList.add('hidden');
+        gridBox.innerHTML = '';
+        return;
+      }
+
+      feedSection.classList.remove('hidden');
+      document.getElementById('feedHeading').textContent =
+        state.activeCategory === 'All' ? 'More News' : `${state.activeCategory} News`;
+      document.getElementById('totalNewsCount').textContent = `${remainingItems.length} articles`;
 
       gridBox.innerHTML = remainingItems.map((item) => {
         const img = item.media?.[0];
@@ -372,13 +382,8 @@
             ${img?.url ? `
               <figure class="bg-black border-b border-slate-800 overflow-hidden">
                 <img src="${esc(img.url)}" alt="${esc(img.caption || item.title)}" loading="lazy"
-                  class="w-full h-48 object-cover group-hover:scale-105 transition duration-300"
+                  class="w-full h-52 object-cover group-hover:scale-105 transition duration-300"
                   onerror="this.closest('figure').classList.add('hidden')" />
-                ${img.caption ? `
-                  <figcaption class="px-3.5 py-2 text-xs font-bold text-white bg-slate-950 border-t border-slate-800">
-                    ${esc(img.caption)}
-                  </figcaption>
-                ` : ''}
               </figure>
             ` : ''}
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
@@ -387,8 +392,7 @@
                   <span class="text-blue-400 font-bold uppercase">${esc(item.category)}</span>
                   <span class="text-slate-400">${esc(item.date)}</span>
                 </div>
-                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white line-clamp-2">${esc(item.title)}</h3>
-                ${item.summary ? `<p class="text-xs text-slate-600 dark:text-white/80 line-clamp-2">${esc(item.summary)}</p>` : ''}
+                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white">${esc(item.title)}</h3>
               </div>
               <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
                 <span><i class="fa-regular fa-eye mr-1"></i>${item.views || 0}</span>
@@ -417,7 +421,16 @@
       document.getElementById('artDate').textContent = art.date || '';
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
-      document.getElementById('artSummary').textContent = art.summary || '';
+
+      const summaryEl = document.getElementById('artSummary');
+      if (art.summary) {
+        summaryEl.textContent = art.summary;
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.textContent = '';
+        summaryEl.classList.add('hidden');
+      }
+
       document.getElementById('artBody').textContent = art.body || '';
 
       document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
@@ -494,6 +507,7 @@
 
     loadArticles();
     renderPersonalAds();
+    initAdSenseUnits();
     renderCategories();
     renderPortal();
   </script>
