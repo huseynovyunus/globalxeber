@@ -1,78 +1,561 @@
 <!DOCTYPE html>
-<html lang="az" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AZERPORTAL — Gecə / Gündüz Rejimi</title>
+  <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google AdSense Script (Add your real ca-pub-XXXXXXXXXXXXXXXX ID when ready) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Inter', sans-serif; overflow-x: hidden; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen transition-colors">
+<body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen flex flex-col">
 
-  <header class="border-b border-slate-300 dark:border-slate-800 bg-white dark:bg-[#090d19] p-4 flex items-center justify-between">
-    <h1 class="font-black text-lg text-slate-900 dark:text-white">
-      AZER<span class="text-blue-500">PORTAL</span>
-    </h1>
+  <!-- 1. Top Personal Ads Zone (Hidden until a valid personal ad is added) -->
+  <section id="personalAdZone" class="hidden bg-slate-200/80 dark:bg-[#070b17] border-b border-slate-300 dark:border-slate-800 px-3 sm:px-4 py-2">
+    <div id="personalAdsContainer" class="max-w-7xl mx-auto space-y-2"></div>
+  </section>
 
-    <button id="themeToggleBtn" type="button"
-      class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
-      <i id="themeIcon" class="fa-solid fa-sun text-sky-400"></i>
-      <span id="themeLabel">Gündüz rejimi</span>
-    </button>
+  <!-- 2. Top Google AdSense Banner (Hidden until real AdSense IDs are configured) -->
+  <div id="topAdSenseBox" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4">
+    <div class="bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
+      <ins id="topAdSenseIns"
+           class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="1111111111"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 mt-2 sm:mt-4 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Logo -->
+      <button id="logoHomeBtn" type="button" class="flex items-center gap-2 sm:gap-3 text-left cursor-pointer shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white font-black text-base sm:text-lg shadow-lg shadow-blue-600/25">
+          A
+        </div>
+        <div>
+          <div class="font-black text-sm sm:text-lg tracking-tight leading-none text-slate-900 dark:text-white">
+            AZER<span class="text-blue-500">PORTAL</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 tracking-widest mt-0.5 hidden xs:block sm:block">NEWS AGENCY</div>
+        </div>
+      </button>
+
+      <!-- Right: Search + Dark/Light Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-1 sm:flex-initial justify-end min-w-0">
+        <div id="searchWrap" class="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:border-blue-500 rounded-full px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex-1 max-w-44 sm:max-w-none sm:w-72 transition min-w-0">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-1.5 sm:mr-2 shrink-0"></i>
+          <input id="searchInput" type="search" placeholder="Search..."
+            class="bg-transparent text-xs w-full outline-none text-slate-900 dark:text-white min-w-0" />
+        </div>
+
+        <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-blue-600/20 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Categories Navigation -->
+    <nav id="categoryNav" class="flex max-w-7xl mx-auto px-3 sm:px-4 py-2 items-center gap-1.5 sm:gap-2 overflow-x-auto border-t border-slate-200/70 dark:border-slate-800/70 text-xs"></nav>
   </header>
 
-  <main class="max-w-4xl mx-auto p-6">
-    <div class="rounded-2xl p-6 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800">
-      <h2 class="text-xl font-bold text-slate-900 dark:text-white">Test Kartı</h2>
-      <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-        Düyməyə basanda səhifənin fonu və kart rəngi dəyişməlidir.
-      </p>
+  <!-- Main Content -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-6 sm:space-y-8">
+    <!-- Empty State Message when no articles are loaded -->
+    <section id="emptyStateBox" class="hidden rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 p-7 sm:p-10 text-center space-y-2">
+      <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600/15 text-blue-500 flex items-center justify-center mx-auto text-base sm:text-lg">
+        <i class="fa-regular fa-newspaper"></i>
+      </div>
+      <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">No articles published yet</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Published stories in this category will appear here automatically.</p>
+    </section>
+
+    <!-- Centered Large Hero Card at the Top -->
+    <section id="topSection" class="hidden w-full flex justify-center">
+      <div id="mainHeroBox" class="w-full max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- Mid-Page Google AdSense Unit (Hidden until real AdSense IDs are configured) -->
+    <div id="midAdSenseBox" class="hidden bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
+      <ins id="midAdSenseIns"
+           class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="2222222222"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
     </div>
+
+    <!-- News Grid (Title Only Under Image) -->
+    <section id="feedSection" class="hidden space-y-3 sm:space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2 gap-2">
+        <h2 id="feedHeading" class="font-black text-sm sm:text-base uppercase tracking-wide text-slate-900 dark:text-white truncate"></h2>
+        <span id="totalNewsCount" class="text-[11px] sm:text-xs font-mono text-slate-400 shrink-0"></span>
+      </div>
+      <div id="newsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+    </section>
   </main>
 
+  <!-- Full Article Reader View -->
+  <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-8 space-y-6 sm:space-y-8">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 sm:pb-4 gap-2">
+      <button id="backHomeBtn" type="button"
+        class="px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+        ← Back to News
+      </button>
+      <div class="flex items-center gap-3 text-xs text-slate-400 font-mono">
+        <span><i class="fa-regular fa-eye mr-1"></i> <strong id="artViews">0</strong></span>
+      </div>
+    </div>
+
+    <div class="space-y-3 sm:space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="artCategory" class="px-3 py-1 rounded-full bg-blue-600 text-white font-bold"></span>
+        <span id="artDate" class="text-slate-400 font-mono"></span>
+      </div>
+      <h1 id="artTitle" class="text-xl sm:text-4xl font-black leading-tight text-slate-900 dark:text-white"></h1>
+      <p id="artSummary" class="text-sm sm:text-base text-slate-700 dark:text-white/90 border-l-4 border-blue-600 pl-3 sm:pl-4 font-medium"></p>
+    </div>
+
+    <div id="artMediaGallery" class="space-y-4 sm:space-y-6"></div>
+    <div id="artBody" class="text-sm sm:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+  </article>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#080c17] border-t border-slate-200 dark:border-slate-800 py-4 sm:py-5 px-3 sm:px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="font-black text-slate-900 dark:text-white">AZER<span class="text-blue-500">PORTAL</span></div>
+      <div>© 2026 All Rights Reserved</div>
+    </div>
+  </footer>
+
   <script>
+    const DEFAULT_SITE_ID = 'qlobalxeber';
+    const STORAGE_KEY = 'azerportal_full_news_v1';
+    const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
     const THEME_KEY = 'azerportal_theme_v1';
-    const htmlEl = document.documentElement;
-    const toggleBtn = document.getElementById('themeToggleBtn');
-    const iconEl = document.getElementById('themeIcon');
-    const labelEl = document.getElementById('themeLabel');
+    const CHANNEL_NAME = 'azerportal_live_sync_v1';
+    const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    function setTheme(isDark) {
-      if (isDark) {
-        htmlEl.classList.add('dark');
-      } else {
-        htmlEl.classList.remove('dark');
-      }
+    const DEFAULT_CATEGORIES = [
+      'All',
+      'Gündəm',
+      'Technology',
+      'Economy',
+      'Sports',
+      'Politics',
+      'World',
+      'Science'
+    ];
 
-      if (iconEl) {
-        iconEl.className = isDark
-          ? 'fa-solid fa-sun text-sky-400'
-          : 'fa-solid fa-moon text-slate-700';
-      }
-      if (labelEl) {
-        labelEl.textContent = isDark ? 'Gündüz rejimi' : 'Gecə rejimi';
-      }
+    function getActiveSiteId() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('site') || DEFAULT_SITE_ID).trim();
+    }
 
+    let state = {
+      siteId: getActiveSiteId(),
+      allArticles: [],
+      allPersonalAds: [],
+      articles: [],
+      personalAds: [],
+      activeCategory: 'All',
+      searchQuery: '',
+      currentArticleId: null
+    };
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.className = isDark
+          ? 'fa-solid fa-sun text-sky-400 text-xs'
+          : 'fa-solid fa-moon text-slate-700 text-xs';
+      }
       try {
         localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      } catch (e) {}
+      } catch {}
     }
 
-    let saved = 'dark';
-    try {
-      saved = localStorage.getItem(THEME_KEY) || 'dark';
-    } catch (e) {}
-    setTheme(saved !== 'light');
+    function initTheme() {
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      } catch {}
+      applyTheme(savedTheme !== 'light');
+    }
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const nextIsDark = !htmlEl.classList.contains('dark');
-        setTheme(nextIsDark);
+    function filterBySite() {
+      state.articles = state.allArticles.filter(
+        (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
+      );
+      state.personalAds = state.allPersonalAds.filter(
+        (ad) => (ad.siteId || DEFAULT_SITE_ID) === state.siteId
+      );
+    }
+
+    function loadArticles() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        state.allArticles = Array.isArray(saved) ? saved : [];
+      } catch {
+        state.allArticles = [];
+      }
+      try {
+        const savedAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
+        state.allPersonalAds = Array.isArray(savedAds) ? savedAds : [];
+      } catch {
+        state.allPersonalAds = [];
+      }
+      filterBySite();
+    }
+
+    function saveArticlesSilent() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.allArticles));
+      } catch {}
+    }
+
+    function renderPersonalAds() {
+      const zone = document.getElementById('personalAdZone');
+      const container = document.getElementById('personalAdsContainer');
+      const activeAds = state.personalAds.filter(
+        (ad) => ad && ad.isActive !== false && (String(ad.title || '').trim() || String(ad.linkUrl || '').trim())
+      );
+
+      if (!activeAds.length) {
+        zone.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      zone.classList.remove('hidden');
+      container.innerHTML = activeAds.map((ad) => `
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 bg-white dark:bg-[#0b1121] border border-blue-500/30 rounded-xl px-3.5 py-2 shadow-sm">
+          <div class="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
+            ${ad.imageUrl ? `<img src="${esc(ad.imageUrl)}" alt="${esc(ad.title || 'Ad')}" class="w-12 h-8 object-cover rounded border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
+              Sponsored
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(ad.title || ad.linkUrl)}</div>
+              ${ad.subtitle ? `<div class="text-[11px] text-slate-500 dark:text-slate-300 truncate">${esc(ad.subtitle)}</div>` : ''}
+            </div>
+          </div>
+          ${ad.linkUrl ? `
+            <a href="${esc(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition self-end sm:self-auto">
+              ${esc(ad.ctaLabel || 'Learn More')} ↗
+            </a>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function isValidAdSenseId(val, prefix) {
+      const s = String(val || '').trim();
+      if (!s || s.includes('XXXX') || s.includes('1111') || s.includes('2222')) return false;
+      return prefix ? s.startsWith(prefix) : /^\d{5,}$/.test(s);
+    }
+
+    function initAdSenseUnits() {
+      const units = [
+        { boxId: 'topAdSenseBox', insId: 'topAdSenseIns' },
+        { boxId: 'midAdSenseBox', insId: 'midAdSenseIns' }
+      ];
+
+      units.forEach(({ boxId, insId }) => {
+        const box = document.getElementById(boxId);
+        const ins = document.getElementById(insId);
+        if (!box || !ins) return;
+
+        const client = ins.getAttribute('data-ad-client');
+        const slot = ins.getAttribute('data-ad-slot');
+
+        if (!isValidAdSenseId(client, 'ca-pub-') || !isValidAdSenseId(slot)) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        box.classList.remove('hidden');
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {
+          box.classList.add('hidden');
+        }
+
+        setTimeout(() => {
+          const status = ins.getAttribute('data-ad-status');
+          if (status === 'unfilled' || ins.offsetHeight < 20) {
+            box.classList.add('hidden');
+          }
+        }, 2500);
       });
     }
+
+    function renderCategories() {
+      const nav = document.getElementById('categoryNav');
+      const dynamicCats = state.articles.map((a) => a.category).filter(Boolean);
+      const cats = [...new Set([...DEFAULT_CATEGORIES, ...dynamicCats])];
+
+      nav.innerHTML = cats.map((cat) => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button type="button" onclick="selectCategory('${esc(cat)}')"
+            class="px-3 py-1.5 rounded-full font-bold whitespace-nowrap cursor-pointer transition ${
+              isActive
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+            }">${esc(cat)}</button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = (cat) => {
+      state.activeCategory = cat;
+      showHomeView();
+      renderCategories();
+      renderPortal();
+    };
+
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.articles.filter((a) => {
+        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+    }
+
+    function renderPortal() {
+      const emptyBox = document.getElementById('emptyStateBox');
+      const topSection = document.getElementById('topSection');
+      const feedSection = document.getElementById('feedSection');
+      const heroBox = document.getElementById('mainHeroBox');
+      const gridBox = document.getElementById('newsCardsGrid');
+
+      if (!state.articles.length) {
+        emptyBox.classList.remove('hidden');
+        topSection.classList.add('hidden');
+        topSection.classList.remove('flex');
+        feedSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        gridBox.innerHTML = '';
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+
+      const list = getFilteredArticles();
+      if (!list.length) {
+        emptyBox.classList.remove('hidden');
+        topSection.classList.add('hidden');
+        topSection.classList.remove('flex');
+        feedSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        gridBox.innerHTML = '';
+        return;
+      }
+
+      topSection.classList.remove('hidden');
+      topSection.classList.add('flex');
+
+      const headlineIdx = list.findIndex((x) => x.isHeadline);
+      const heroItem = headlineIdx !== -1 ? list[headlineIdx] : list[0];
+      const remainingItems = list.filter((x) => x.id !== heroItem.id);
+
+      const heroImg = heroItem.media?.[0];
+      heroBox.innerHTML = `
+        <article onclick="openArticle('${esc(heroItem.id)}')"
+          class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition shadow-md group text-center">
+          ${heroImg?.url ? `
+            <figure class="bg-black border-b border-slate-800 overflow-hidden">
+              <img src="${esc(heroImg.url)}" alt="${esc(heroImg.caption || heroItem.title)}"
+                class="w-full h-56 sm:h-72 lg:h-[440px] object-cover group-hover:scale-[1.03] transition duration-500"
+                onerror="this.closest('figure').classList.add('hidden')" />
+            </figure>
+          ` : ''}
+          <div class="p-4 sm:p-8 space-y-2.5 sm:space-y-3">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono">
+              <span class="px-2.5 sm:px-3 py-0.5 rounded-full bg-blue-600 text-white font-bold">${esc(heroItem.category)}</span>
+              <span class="text-slate-400">${esc(heroItem.date)} • <i class="fa-regular fa-eye"></i> ${heroItem.views || 0}</span>
+            </div>
+            <h1 class="text-lg sm:text-3xl font-black leading-snug sm:leading-tight text-slate-900 dark:text-white">${esc(heroItem.title)}</h1>
+          </div>
+        </article>
+      `;
+
+      if (!remainingItems.length) {
+        feedSection.classList.add('hidden');
+        gridBox.innerHTML = '';
+        return;
+      }
+
+      feedSection.classList.remove('hidden');
+      document.getElementById('feedHeading').textContent =
+        state.activeCategory === 'All' ? 'More News' : `${state.activeCategory} News`;
+      document.getElementById('totalNewsCount').textContent = `${remainingItems.length} articles`;
+
+      gridBox.innerHTML = remainingItems.map((item) => {
+        const img = item.media?.[0];
+        return `
+          <article onclick="openArticle('${esc(item.id)}')"
+            class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition flex flex-col shadow-sm group">
+            ${img?.url ? `
+              <figure class="bg-black border-b border-slate-800 overflow-hidden">
+                <img src="${esc(img.url)}" alt="${esc(img.caption || item.title)}" loading="lazy"
+                  class="w-full h-44 sm:h-52 object-cover group-hover:scale-105 transition duration-300"
+                  onerror="this.closest('figure').classList.add('hidden')" />
+              </figure>
+            ` : ''}
+            <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5 sm:space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono gap-2">
+                  <span class="text-blue-500 dark:text-blue-400 font-bold uppercase truncate">${esc(item.category)}</span>
+                  <span class="text-slate-400 shrink-0">${esc(item.date)}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white">${esc(item.title)}</h3>
+              </div>
+              <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span><i class="fa-regular fa-eye mr-1"></i>${item.views || 0}</span>
+                <span class="px-2.5 py-1 rounded bg-blue-600 text-white font-sans font-bold">Read More →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.openArticle = (id) => {
+      const idx = state.allArticles.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+
+      state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
+      saveArticlesSilent();
+      filterBySite();
+
+      const art = state.allArticles[idx];
+      state.currentArticleId = art.id;
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('articleView').classList.remove('hidden');
+
+      document.getElementById('artCategory').textContent = art.category || '';
+      document.getElementById('artDate').textContent = art.date || '';
+      document.getElementById('artViews').textContent = art.views || 0;
+      document.getElementById('artTitle').textContent = art.title || '';
+
+      const summaryEl = document.getElementById('artSummary');
+      if (art.summary) {
+        summaryEl.textContent = art.summary;
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.textContent = '';
+        summaryEl.classList.add('hidden');
+      }
+
+      document.getElementById('artBody').textContent = art.body || '';
+
+      document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
+        <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+          <img src="${esc(m.url)}" alt="${esc(m.caption || art.title)}" class="w-full max-h-[420px] sm:max-h-[560px] object-contain bg-black"
+            onerror="this.closest('figure').classList.add('hidden')" />
+          ${m.caption ? `
+            <figcaption class="px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white bg-slate-900 border-t border-slate-800">
+              ${esc(m.caption)}
+            </figcaption>
+          ` : ''}
+        </figure>
+      `).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function showHomeView() {
+      state.currentArticleId = null;
+      document.getElementById('articleView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+    }
+
+    document.getElementById('backHomeBtn').onclick = () => {
+      showHomeView();
+      renderCategories();
+      renderPortal();
+    };
+
+    document.getElementById('logoHomeBtn').onclick = () => {
+      state.activeCategory = 'All';
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      showHomeView();
+      renderCategories();
+      renderPortal();
+    };
+
+    document.getElementById('searchInput').oninput = (e) => {
+      state.searchQuery = e.target.value;
+      if (state.currentArticleId) showHomeView();
+      renderPortal();
+    };
+
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      applyTheme(nextDark);
+    };
+
+    bus.onmessage = (ev) => {
+      if (ev.data && Array.isArray(ev.data.articles)) {
+        state.allArticles = ev.data.articles;
+        saveArticlesSilent();
+      }
+      if (ev.data && Array.isArray(ev.data.personalAds)) {
+        state.allPersonalAds = ev.data.personalAds;
+        try {
+          localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.allPersonalAds));
+        } catch {}
+      }
+      filterBySite();
+      renderPersonalAds();
+      renderCategories();
+      if (!state.currentArticleId) renderPortal();
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY) {
+        loadArticles();
+        renderPersonalAds();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+    });
+
+    initTheme();
+    loadArticles();
+    renderPersonalAds();
+    initAdSenseUnits();
+    renderCategories();
+    renderPortal();
   </script>
 </body>
 </html>
