@@ -1,775 +1,250 @@
-<!DOCTYPE html>
-<html lang="az">
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mərkəzi İdarəetmə Sistemi — Admin</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Daily Dispatch — Trusted reporting on global and national affairs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600&family=Outfit:wght@600;700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+  
   <style>
-    :root {
-      --bg: #0b1020;
-      --panel: #121a30;
-      --panel-2: #18223d;
-      --line: #263459;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .hidden { display: none !important; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 24px 18px 64px; }
-
-    /* Giriş ekranı */
-    .auth-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
-    }
-    .auth-card h1 { font-size: 20px; margin-bottom: 6px; }
-    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-
-    /* Üst panel */
-    .topbar {
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-    .brand-tag {
-      font-size: 11px;
-      background: rgba(59,130,246,.18);
-      color: #93c5fd;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(59,130,246,.35);
-    }
-    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-
-    /* Düymələr və formalar */
-    button, .btn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      padding: 9px 14px;
-      cursor: pointer;
-      transition: .15s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--line); }
-    .btn-ghost:hover { border-color: #475569; }
-    .btn-danger { background: rgba(239,68,68,.15); color: #fca5a5; border-color: rgba(239,68,68,.35); }
-    .btn-danger:hover { background: rgba(239,68,68,.28); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-
-    .field { margin-bottom: 13px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 110px; resize: vertical; }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
-
-    /* Əsas düzülüş */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Saytlar siyahısı */
-    .site-item {
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: .15s ease;
-    }
-    .site-item.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .site-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .site-name { font-weight: 700; font-size: 14px; }
-    .site-slug { font-size: 12px; color: var(--muted); font-family: monospace; }
-    .site-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 8px; }
-    .site-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-
-    .status-pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .status-active { background: rgba(16,185,129,.16); color: #6ee7b7; }
-    .status-inactive { background: rgba(245,158,11,.16); color: #fcd34d; }
-    .status-published { background: rgba(16,185,129,.16); color: #6ee7b7; }
-    .status-draft { background: rgba(148,163,184,.18); color: #cbd5e1; }
-
-    /* Xəbərlər cədvəli / siyahısı */
-    .article-row {
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .article-main { flex: 1; min-width: 240px; }
-    .article-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .article-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .article-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; }
-    .article-actions { display: flex; gap: 6px; align-items: flex-start; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--panel-2);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      z-index: 50;
-      box-shadow: 0 12px 30px rgba(0,0,0,.4);
-    }
-    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
-    .check-inline { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 10px 0 14px; }
-    .check-inline label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
-    .check-inline input[type="checkbox"] { width: auto; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #FAF8F4; color: #1C1917; font-family: 'Source Serif 4', Georgia, serif; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #D6D3D1; background: #FAF8F4; position: sticky; top: 0; z-index: 20; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 20px; max-width: 1200px; margin: 0 auto; }
+    .brand { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
+    nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+    nav a:hover { text-decoration: underline; }
+    .btn-primary { background: #B91C1C; color: #FFFFFF; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .ticker-bar { display: flex; align-items: center; overflow: hidden; background: #B91C1C; color: #FFFFFF; font-size: 0.85rem; }
+    .ticker-label { background: rgba(0,0,0,0.28); padding: 8px 14px; font-weight: 700; white-space: nowrap; }
+    .ticker-viewport { flex: 1; overflow: hidden; padding: 8px 0; }
+    .ticker-track { display: flex; gap: 24px; width: max-content; animation: scroll 32s linear infinite; padding-left: 16px; }
+    .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+    @keyframes scroll { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+    .personal-ad-zone { max-width: 1200px; margin: 18px auto 0 auto; padding: 0 20px; display: none; }
+    .personal-ad-card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+    .personal-ad-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+    .personal-ad-img { width: 110px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid #D6D3D1; }
+    .personal-ad-badge { display: inline-block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #B91C1C; margin-bottom: 4px; }
+    .adsense-box { margin: 32px 0; border: 1px solid #D6D3D1; border-radius: 8px; padding: 12px; text-align: center; }
+    .adsense-label { margin: 0 0 8px 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; font-weight: 600; }
+    main { padding: 32px 20px; max-width: 1200px; margin: 0 auto; }
+    .hero { border-bottom: 1px solid #D6D3D1; padding-bottom: 24px; margin-bottom: 28px; }
+    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 3.5vw, 3rem); margin: 8px 0; line-height: 1.15; }
+    .meta-date { font-size: 0.8rem; opacity: 0.7; }
+    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .cat-btn { border: 1px solid #D6D3D1; background: transparent; color: inherit; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .cat-btn.active { background: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+    .card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-media { margin: 0; }
+    .card-img-wrap { aspect-ratio: 16/10; overflow: hidden; background: rgba(127,127,127,0.12); }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    figcaption { font-size: 0.78rem; padding: 8px 14px; border-top: 1px solid #D6D3D1; opacity: 0.8; font-style: italic; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-meta { font-size: 0.78rem; display: flex; flex-wrap: wrap; gap: 6px; opacity: 0.85; }
+    .accent { color: #B91C1C; font-weight: 700; }
+    .card h3 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; line-height: 1.25; }
+    .card p { margin: 0; font-size: 0.94rem; opacity: 0.9; }
+    .card-links { margin-top: auto; padding-top: 12px; border-top: 1px solid #D6D3D1; display: flex; flex-wrap: wrap; gap: 12px; }
+    .card-link { color: #B91C1C; font-size: 0.82rem; font-weight: 600; }
+    .card-link:hover { text-decoration: underline; }
+    .subscribe { margin-top: 40px; padding: 28px; border: 1px solid #D6D3D1; border-radius: 8px; background: #FFFFFF; }
+    .sub-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .sub-form input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 6px; font-size: 0.9rem; }
+    footer { border-top: 1px solid #D6D3D1; padding: 24px 20px; margin-top: 40px; font-size: 0.85rem; opacity: 0.85; }
+    @media (max-width: 640px) { nav { display: none; } }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
 <body>
-
-  <!-- 1. GİRİŞ EKRANI -->
-  <div id="authScreen" class="auth-wrap">
-    <form id="loginForm" class="auth-card">
-      <h1>Administrator Girişi</h1>
-      <p>Mərkəzi idarəetmə panelinə daxil olun</p>
-      <div class="field">
-        <label for="loginEmail">E-poçt</label>
-        <input id="loginEmail" type="email" required autocomplete="username" />
-      </div>
-      <div class="field">
-        <label for="loginPassword">Şifrə</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password" />
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Daxil ol</button>
-    </form>
-  </div>
-
-  <!-- 2. İDARƏETMƏ PANELİ -->
-  <div id="panelScreen" class="hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <span>Mərkəzi İdarəetmə Sistemi</span>
-          <span class="brand-tag">ADMIN</span>
-        </div>
-        <div class="user-bar">
-          <span id="adminEmailLabel"></span>
-          <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">Çıxış</button>
-        </div>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="main-grid">
-
-        <!-- SOL SÜTUN: SAYTLARIN İDARƏSİ -->
-        <div>
-          <div class="card">
-            <div class="card-title">
-              <span>Qeydiyyatlı Saytlar (<span id="sitesCount">0</span>)</span>
-              <button id="newSiteBtn" type="button" class="btn btn-primary btn-sm">+ Yeni sayt</button>
-            </div>
-            <div id="sitesList"></div>
-          </div>
-
-          <div id="siteFormCard" class="card">
-            <div class="card-title">
-              <span id="siteFormTitle">Yeni Xəbər Saytı Əlavə Et</span>
-            </div>
-            <form id="siteForm">
-              <input type="hidden" id="siteIdInput" />
-              <div class="field">
-                <label for="siteNameInput">Saytın adı *</label>
-                <input id="siteNameInput" type="text" required />
-              </div>
-              <div class="field">
-                <label for="siteSlugInput">Ünvan kodu / slug (məs: xeber-sayti-1) *</label>
-                <input id="siteSlugInput" type="text" required pattern="[a-z0-9-]+" />
-              </div>
-              <div class="field">
-                <label for="siteLogoInput">Loqo URL</label>
-                <input id="siteLogoInput" type="url" />
-              </div>
-              <div class="field">
-                <label for="siteDescInput">Təsvir</label>
-                <textarea id="siteDescInput" style="min-height:72px;"></textarea>
-              </div>
-              <div class="check-inline">
-                <label><input id="siteActiveInput" type="checkbox" checked /> Sayt aktivdir (yayımda)</label>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn btn-primary">Yadda saxla</button>
-                <button id="cancelSiteEditBtn" type="button" class="btn btn-ghost hidden">Ləğv et</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- SAĞ SÜTUN: SEÇİLMİŞ SAYTIN XƏBƏRLƏRİ -->
-        <div>
-          <div id="noSiteSelectedCard" class="card">
-            <p class="empty">Xəbərləri idarə etmək üçün soldan bir xəbər saytı seçin və ya yeni sayt yaradın.</p>
-          </div>
-
-          <div id="activeSiteWorkspace" class="hidden">
-            <div class="card">
-              <div class="card-title">
-                <div>
-                  <span id="activeSiteName"></span>
-                  <span id="activeSiteUrlHint" class="site-slug" style="margin-left:8px;"></span>
-                </div>
-                <a id="openPublicSiteLink" href="#" target="_blank" class="btn btn-ghost btn-sm">Saytı aç</a>
-              </div>
-              <p id="activeSiteDesc" style="font-size:13px;color:var(--muted);"></p>
-            </div>
-
-            <!-- Yeni xəbər / redaktə formu -->
-            <div class="card">
-              <div class="card-title">
-                <span id="articleFormTitle">Yeni Xəbər Əlavə Et</span>
-                <button id="resetArticleFormBtn" type="button" class="btn btn-ghost btn-sm hidden">Yeni forma</button>
-              </div>
-              <form id="articleForm">
-                <input type="hidden" id="articleIdInput" />
-                <div class="field">
-                  <label for="artTitleInput">Xəbərin başlığı *</label>
-                  <input id="artTitleInput" type="text" required />
-                </div>
-                <div class="field">
-                  <label for="artSummaryInput">Qısa məlumat</label>
-                  <textarea id="artSummaryInput" style="min-height:66px;"></textarea>
-                </div>
-                <div class="field">
-                  <label for="artContentInput">Ətraflı mətn *</label>
-                  <textarea id="artContentInput" required></textarea>
-                </div>
-                <div class="row-2">
-                  <div class="field">
-                    <label for="artCategoryInput">Kateqoriya</label>
-                    <select id="artCategoryInput">
-                      <option value="Gündəm">Gündəm</option>
-                      <option value="Siyasət">Siyasət</option>
-                      <option value="İqtisadiyyat">İqtisadiyyat</option>
-                      <option value="Texnologiya">Texnologiya</option>
-                      <option value="Dünya">Dünya</option>
-                      <option value="İdman">İdman</option>
-                      <option value="Mədəniyyət">Mədəniyyət</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="artDateInput">Tarix və saat</label>
-                    <input id="artDateInput" type="datetime-local" />
-                  </div>
-                </div>
-                <div class="row-2">
-                  <div class="field">
-                    <label for="artImageFileInput">Şəkil faylı yüklə</label>
-                    <input id="artImageFileInput" type="file" accept="image/*" />
-                  </div>
-                  <div class="field">
-                    <label for="artImageUrlInput">Və ya şəkil URL</label>
-                    <input id="artImageUrlInput" type="url" />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="artSourceUrlInput">Mənbə keçidi (URL)</label>
-                  <input id="artSourceUrlInput" type="url" />
-                </div>
-                <div class="row-2">
-                  <div class="field">
-                    <label for="artStatusInput">Vəziyyət</label>
-                    <select id="artStatusInput">
-                      <option value="published">Yayımlanmış</option>
-                      <option value="draft">Qaralama</option>
-                    </select>
-                  </div>
-                  <div class="field" style="display:flex;align-items:flex-end;">
-                    <div class="check-inline" style="margin:0 0 6px;">
-                      <label><input id="artBreakingInput" type="checkbox" /> Son dəqiqə</label>
-                      <label><input id="artHeadlineInput" type="checkbox" /> Manşet</label>
-                    </div>
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Xəbəri yadda saxla</button>
-              </form>
-            </div>
-
-            <!-- Seçilmiş saytın xəbərləri -->
-            <div class="card">
-              <div class="card-title">
-                <span>Bu Saytın Xəbərləri (<span id="siteArticlesCount">0</span>)</span>
-              </div>
-              <div id="articlesList"></div>
-            </div>
-          </div>
-        </div>
-
-      </div>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="#top">Daily Dispatch</a>
+      <nav><a href="#latest">Top Stories</a><a href="http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app//site/daily-dispatch/page/about-us">About &amp; Editorial Standards</a></nav>
+      <a class="btn-primary" href="#subscribe">Subscribe</a>
     </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
+  </header>
+  
+  <section class="personal-ad-zone" id="personal-ad-zone" aria-label="Sponsored promotions"></section>
+  <main id="top">
+    <section class="hero" id="hero-section">
+      <div class="meta-date">30 November 2026, Monday</div>
+      <h1>Trusted reporting on global and national affairs</h1>
+      <p>Daily political, civic, and international reporting presented in classic broadsheet style.</p>
+      <div class="cat-bar" id="cat-bar"></div>
+    </section>
+    <section id="article-reader" style="display:none;margin-bottom:28px"></section>
+    <section class="grid" id="articles-grid"></section>
+    
+    <section class="subscribe" id="subscribe">
+      <h2 style="margin:0 0 6px 0">Subscribe to Daily Dispatch newsletter</h2>
+      <p style="margin:0;opacity:0.8;font-size:0.9rem">Get the latest news and feature articles delivered directly to your inbox.</p>
+      <form class="sub-form" id="sub-form">
+        <input type="text" id="sub-name" placeholder="Your name (optional)" />
+        <input type="email" id="sub-email" required placeholder="Your email address" />
+        <button class="btn-primary" type="submit">Subscribe</button>
+      </form>
+      <p id="sub-msg" style="margin:10px 0 0 0;font-size:0.85rem"></p>
+    </section>
+    
+  </main>
+  <footer>
+    <div class="container">Daily Dispatch — Trusted reporting on global and national affairs</div>
+  </footer>
   <script>
-    const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR-SUPABASE-ANON-KEY';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const INITIAL_DATA = {"site":{"id":"site-1","name":"Daily Dispatch","slug":"daily-dispatch","customLink":"/site/daily-dispatch","tagline":"Trusted reporting on global and national affairs","description":"Daily political, civic, and international reporting presented in classic broadsheet style.","theme":"editorial","navLinks":[{"id":"nl-1","label":"Top Stories","url":"#latest","openInNewTab":false}]},"categories":[{"id":"cat-1","name":"Society & Politics","slug":"society-and-politics"},{"id":"cat-2","name":"Technology & AI","slug":"technology-and-ai"},{"id":"cat-3","name":"Economy","slug":"economy"},{"id":"cat-4","name":"Culture","slug":"culture"},{"id":"cat-5","name":"Sports","slug":"sports"},{"id":"cat-6","name":"Science & Education","slug":"science-and-education"},{"id":"cat-7","name":"World","slug":"world"},{"id":"cat-8","name":"Analysis","slug":"analysis"}],"articles":[],"ticker":[],"bindings":[],"pages":[{"id":"pg-1","title":"About & Editorial Standards","slug":"about-us","customLink":"/page/about-us","subtitle":"Our newsroom mission, fact-checking standards, and editorial team.","content":"Daily Dispatch is an independent news publication committed to timely, objective, and thoroughly verified journalism. Every report is reviewed against primary records and confirmed directly with sources prior to publication.\n\nOur editorial desk covers civic affairs, infrastructure, education, technology, and international developments. Reader feedback and community tips play a central role in shaping our daily reporting.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Daily Dispatch central newsroom and city skyline.","siteIds":["site-1"],"placement":"header","links":[{"id":"pgl-1","label":"Back to Top Stories","url":"/site/daily-dispatch","openInNewTab":false},{"id":"pgl-2","label":"Contact Page","url":"/site/daily-dispatch/page/contact","openInNewTab":false}],"publishedAt":"2026-11-30T08:00:00.000Z","createdAt":"2026-11-30T08:00:00.000Z","updatedAt":"2026-11-30T08:00:00.000Z"},{"id":"pg-2","title":"Contact & Submit a Tip","slug":"contact","customLink":"/page/contact","subtitle":"Reader inquiries, news tips, and official partnership channels.","content":"You can send our newsroom information about important local events, public initiatives, and community stories. All submissions are reviewed daily by our duty editors.\n\nAddress: 96 Liberty Avenue, Suite 400. Email: newsroom@dailydispatch.news. For advertising or media partnerships, please reach out through our newsletter section.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Newsroom and reader relations desk.","siteIds":["site-1"],"placement":"footer","links":[{"id":"pgl-3","label":"Subscribe to Newsletter","url":"#subscribe","openInNewTab":false}],"publishedAt":"2026-11-30T07:30:00.000Z","createdAt":"2026-11-30T07:30:00.000Z","updatedAt":"2026-11-30T07:30:00.000Z"},{"id":"pg-11","title":"Editorial Policy & Privacy","slug":"editorial-policy","customLink":"/page/editorial-policy","subtitle":"Ethical principles, subscriber data protection, and terms of use.","content":"Our reporting adheres strictly to impartiality, transparent sourcing, and rigorous fact verification across every story we publish.\n\nEmail addresses submitted through our newsletter form are used exclusively to deliver news updates and are never shared with third parties.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Editorial integrity and ethics framework.","siteIds":["site-1"],"placement":"footer","links":[],"publishedAt":"2026-11-30T06:00:00.000Z","createdAt":"2026-11-30T06:00:00.000Z","updatedAt":"2026-11-30T06:00:00.000Z"}],"personalAds":[]};
+    const API_ORIGIN = "http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app/";
+    let activeCat = 'all';
+    let activeArticleId = null;
+    let state = INITIAL_DATA;
 
-    let sites = [];
-    let articles = [];
-    let selectedSiteId = null;
-
-    const $ = (id) => document.getElementById(id);
-
-    function showToast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    function toDatetimeLocal(isoStr) {
-      const d = isoStr ? new Date(isoStr) : new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function slugify(val) {
-      return String(val || '')
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    }
-
-    function publicSiteHref(slug) {
-      const base = window.location.pathname.replace(/\/admin(\.html)?$/i, '/');
-      return `${window.location.origin}${base}?site=${encodeURIComponent(slug)}`;
-    }
-
-    // Giriş / Çıxış
-    $('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = $('loginEmail').value.trim();
-      const password = $('loginPassword').value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showToast('Giriş xətası: ' + error.message);
-      showToast('Daxil oldunuz');
-    });
-
-    $('logoutBtn').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      showToast('Çıxış edildi');
-    });
-
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        $('authScreen').classList.add('hidden');
-        $('panelScreen').classList.remove('hidden');
-        $('adminEmailLabel').textContent = session.user.email;
-        await loadAllData();
-        subscribeRealtime();
-      } else {
-        $('panelScreen').classList.add('hidden');
-        $('authScreen').classList.remove('hidden');
-        sites = [];
-        articles = [];
-        selectedSiteId = null;
+    function openArticle(id) {
+      activeArticleId = id;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (API_ORIGIN && id) {
+        fetch(API_ORIGIN + '/api/views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'article', siteId: state.site.id, articleId: id }),
+          keepalive: true
+        }).catch(() => {});
       }
-    });
-
-    async function loadAllData() {
-      const [sitesRes, artsRes] = await Promise.all([
-        sb.from('sites').select('*').order('created_at', { ascending: true }),
-        sb.from('articles').select('*').order('published_at', { ascending: false })
-      ]);
-      if (sitesRes.error) showToast('Saytlar yüklənmədi: ' + sitesRes.error.message);
-      if (artsRes.error) showToast('Xəbərlər yüklənmədi: ' + artsRes.error.message);
-      sites = sitesRes.data || [];
-      articles = artsRes.data || [];
-      if (!selectedSiteId && sites.length) selectedSiteId = sites[0].id;
-      if (selectedSiteId && !sites.some((s) => s.id === selectedSiteId)) {
-        selectedSiteId = sites[0]?.id || null;
-      }
-      renderSites();
-      renderActiveSite();
     }
 
-    function subscribeRealtime() {
-      if (window._realtimeChannel) sb.removeChannel(window._realtimeChannel);
-      window._realtimeChannel = sb
-        .channel('admin-live-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'sites' }, loadAllData)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'articles' }, loadAllData)
-        .subscribe();
-    }
-
-    // Sayt forması
-    function resetSiteForm() {
-      $('siteIdInput').value = '';
-      $('siteFormTitle').textContent = 'Yeni Xəbər Saytı Əlavə Et';
-      $('siteNameInput').value = '';
-      $('siteSlugInput').value = '';
-      $('siteLogoInput').value = '';
-      $('siteDescInput').value = '';
-      $('siteActiveInput').checked = true;
-      $('cancelSiteEditBtn').classList.add('hidden');
-    }
-
-    $('newSiteBtn').addEventListener('click', () => {
-      resetSiteForm();
-      $('siteNameInput').focus();
-    });
-
-    $('cancelSiteEditBtn').addEventListener('click', resetSiteForm);
-
-    $('siteForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = $('siteIdInput').value;
-      const payload = {
-        name: $('siteNameInput').value.trim(),
-        slug: slugify($('siteSlugInput').value),
-        logo_url: $('siteLogoInput').value.trim(),
-        description: $('siteDescInput').value.trim(),
-        is_active: $('siteActiveInput').checked
-      };
-      if (!payload.name || !payload.slug) return showToast('Ad və slug düzgün olmalıdır');
-
-      if (id) {
-        const { error } = await sb.from('sites').update(payload).eq('id', id);
-        if (error) return showToast('Xəta: ' + error.message);
-        showToast('Sayt yeniləndi');
-      } else {
-        const { data, error } = await sb.from('sites').insert(payload).select().single();
-        if (error) return showToast('Xəta: ' + error.message);
-        selectedSiteId = data.id;
-        showToast('Yeni sayt yaradıldı');
-      }
-      resetSiteForm();
-      await loadAllData();
-    });
-
-    function startEditSite(siteId) {
-      const s = sites.find((x) => x.id === siteId);
-      if (!s) return;
-      $('siteIdInput').value = s.id;
-      $('siteFormTitle').textContent = 'Saytı Redaktə Et';
-      $('siteNameInput').value = s.name;
-      $('siteSlugInput').value = s.slug;
-      $('siteLogoInput').value = s.logo_url || '';
-      $('siteDescInput').value = s.description || '';
-      $('siteActiveInput').checked = !!s.is_active;
-      $('cancelSiteEditBtn').classList.remove('hidden');
-    }
-
-    async function toggleSiteActive(siteId) {
-      const s = sites.find((x) => x.id === siteId);
-      if (!s) return;
-      const { error } = await sb.from('sites').update({ is_active: !s.is_active }).eq('id', siteId);
-      if (error) return showToast('Xəta: ' + error.message);
-      showToast(!s.is_active ? 'Sayt aktivləşdirildi' : 'Sayt deaktiv edildi');
-      await loadAllData();
-    }
-
-    async function deleteSite(siteId) {
-      const s = sites.find((x) => x.id === siteId);
-      if (!s) return;
-      if (!confirm(`"${s.name}" saytını və ona aid bütün xəbərləri silmək istəyirsiniz?`)) return;
-      const { error } = await sb.from('sites').delete().eq('id', siteId);
-      if (error) return showToast('Xəta: ' + error.message);
-      if (selectedSiteId === siteId) selectedSiteId = null;
-      showToast('Sayt silindi');
-      await loadAllData();
-    }
-
-    function renderSites() {
-      $('sitesCount').textContent = sites.length;
-      const box = $('sitesList');
-      if (!sites.length) {
-        box.innerHTML = '<p class="empty">Hələ sayt əlavə edilməyib.</p>';
+    function renderPersonalAds() {
+      const zone = document.getElementById('personal-ad-zone');
+      if (!zone) return;
+      const ads = (state.personalAds || []).filter(a => a && a.isActive);
+      if (ads.length === 0) {
+        zone.style.display = 'none';
+        zone.innerHTML = '';
         return;
       }
-
-      box.innerHTML = sites.map((s) => {
-        const count = articles.filter((a) => a.site_id === s.id).length;
-        const pubCount = articles.filter((a) => a.site_id === s.id && a.status === 'published').length;
-        const isSel = s.id === selectedSiteId;
-        return `
-          <div class="site-item ${isSel ? 'selected' : ''}" onclick="selectSite('${s.id}')">
-            <div class="site-top">
-              <span class="site-name">${escapeHtml(s.name)}</span>
-              <span class="status-pill ${s.is_active ? 'status-active' : 'status-inactive'}">
-                ${s.is_active ? 'Aktiv' : 'Deaktiv'}
-              </span>
-            </div>
-            <div class="site-slug">/${escapeHtml(s.slug)}</div>
-            <div class="site-meta">
-              <span>Xəbər: <strong>${count}</strong> (${pubCount} yayımda)</span>
-              <a href="${publicSiteHref(s.slug)}" target="_blank" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm">Bax</a>
-            </div>
-            <div class="site-actions" onclick="event.stopPropagation()">
-              <button type="button" class="btn btn-ghost btn-sm" onclick="startEditSite('${s.id}')">Redaktə</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSiteActive('${s.id}')">
-                ${s.is_active ? 'Deaktiv et' : 'Aktiv et'}
-              </button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteSite('${s.id}')">Sil</button>
-            </div>
-          </div>
-        `;
+      zone.style.display = 'block';
+      zone.innerHTML = ads.map(ad => {
+        const imgSrc = ad.imageUrl ? (ad.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + ad.imageUrl : ad.imageUrl) : '';
+        return '<div class="personal-ad-card">' +
+          '<div class="personal-ad-main">' +
+            (imgSrc ? '<a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer"><img class="personal-ad-img" src="' + esc(imgSrc) + '" alt="' + esc(ad.title) + '" referrerpolicy="no-referrer" /></a>' : '') +
+            '<div><span class="personal-ad-badge">Sponsored</span>' +
+            '<div style="font-weight:700;font-size:1.05rem"><a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.title) + '</a></div>' +
+            (ad.subtitle ? '<div style="font-size:0.85rem;opacity:0.78;margin-top:2px">' + esc(ad.subtitle) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<a class="btn-primary" href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.ctaLabel || 'Learn More') + ' ↗</a>' +
+        '</div>';
       }).join('');
     }
 
-    window.selectSite = (id) => {
-      selectedSiteId = id;
-      resetArticleForm();
-      renderSites();
-      renderActiveSite();
-    };
-    window.startEditSite = startEditSite;
-    window.toggleSiteActive = toggleSiteActive;
-    window.deleteSite = deleteSite;
+    function render() {
+      renderPersonalAds();
+      const catMap = Object.fromEntries((state.categories || []).map(c => [c.id, c.name]));
+      const reader = document.getElementById('article-reader');
+      const hero = document.getElementById('hero-section');
+      const grid = document.getElementById('articles-grid');
 
-    // Xəbər idarəetməsi
-    function resetArticleForm() {
-      $('articleIdInput').value = '';
-      $('articleFormTitle').textContent = 'Yeni Xəbər Əlavə Et';
-      $('artTitleInput').value = '';
-      $('artSummaryInput').value = '';
-      $('artContentInput').value = '';
-      $('artCategoryInput').value = 'Gündəm';
-      $('artDateInput').value = toDatetimeLocal();
-      $('artImageFileInput').value = '';
-      $('artImageUrlInput').value = '';
-      $('artSourceUrlInput').value = '';
-      $('artStatusInput').value = 'published';
-      $('artBreakingInput').checked = false;
-      $('artHeadlineInput').checked = false;
-      $('resetArticleFormBtn').classList.add('hidden');
-    }
-
-    $('resetArticleFormBtn').addEventListener('click', resetArticleForm);
-
-    async function uploadImageIfSelected(siteSlug) {
-      const file = $('artImageFileInput').files?.[0];
-      if (!file) return $('artImageUrlInput').value.trim();
-
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-      const path = `${siteSlug}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await sb.storage.from('news-images').upload(path, file, { upsert: false });
-      if (error) throw new Error('Şəkil yüklənmədi: ' + error.message);
-
-      const { data } = sb.storage.from('news-images').getPublicUrl(path);
-      return data.publicUrl;
-    }
-
-    $('articleForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const site = sites.find((s) => s.id === selectedSiteId);
-      if (!site) return showToast('Əvvəlcə sayt seçin');
-
-      try {
-        const imageUrl = await uploadImageIfSelected(site.slug);
-        const id = $('articleIdInput').value;
-        const payload = {
-          site_id: site.id,
-          title: $('artTitleInput').value.trim(),
-          summary: $('artSummaryInput').value.trim(),
-          content: $('artContentInput').value.trim(),
-          category: $('artCategoryInput').value,
-          published_at: new Date($('artDateInput').value || Date.now()).toISOString(),
-          image_url: imageUrl,
-          source_url: $('artSourceUrlInput').value.trim(),
-          status: $('artStatusInput').value,
-          is_breaking: $('artBreakingInput').checked,
-          is_headline: $('artHeadlineInput').checked
-        };
-
-        if (id) {
-          const { error } = await sb.from('articles').update(payload).eq('id', id).eq('site_id', site.id);
-          if (error) return showToast('Xəta: ' + error.message);
-          showToast('Xəbər yeniləndi');
-        } else {
-          const { error } = await sb.from('articles').insert(payload);
-          if (error) return showToast('Xəta: ' + error.message);
-          showToast('Xəbər əlavə edildi');
+      if (activeArticleId) {
+        const art = (state.articles || []).find(a => a.id === activeArticleId);
+        if (art) {
+          hero.style.display = 'none';
+          grid.style.display = 'none';
+          reader.style.display = 'block';
+          const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
+          const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
+          reader.innerHTML =
+            '<div style="margin-bottom:16px"><button type="button" id="back-to-feed" class="cat-btn">← Back to all news</button></div>' +
+            '<article class="card">' +
+              (imgSrc ? '<figure class="card-media"><div class="card-img-wrap" style="max-height:420px"><img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" /></div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' : '') +
+              '<div class="card-body" style="padding:28px"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
+              (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
+              '</div><h1 style="margin:6px 0 14px 0">' + esc(art.title) + '</h1><p style="font-size:1.05rem;line-height:1.7">' + esc(art.content) + '</p>' +
+              (links ? '<div class="card-links">' + links + '</div>' : '') +
+              '</div></article>';
+          document.getElementById('back-to-feed').onclick = () => { activeArticleId = null; render(); };
+          return;
         }
-
-        resetArticleForm();
-        await loadAllData();
-      } catch (err) {
-        showToast(err.message);
+        activeArticleId = null;
       }
-    });
 
-    window.startEditArticle = (articleId) => {
-      const a = articles.find((x) => x.id === articleId);
-      if (!a) return;
-      $('articleIdInput').value = a.id;
-      $('articleFormTitle').textContent = 'Xəbəri Redaktə Et';
-      $('artTitleInput').value = a.title;
-      $('artSummaryInput').value = a.summary || '';
-      $('artContentInput').value = a.content || '';
-      $('artCategoryInput').value = a.category || 'Gündəm';
-      $('artDateInput').value = toDatetimeLocal(a.published_at);
-      $('artImageFileInput').value = '';
-      $('artImageUrlInput').value = a.image_url || '';
-      $('artSourceUrlInput').value = a.source_url || '';
-      $('artStatusInput').value = a.status || 'draft';
-      $('artBreakingInput').checked = !!a.is_breaking;
-      $('artHeadlineInput').checked = !!a.is_headline;
-      $('resetArticleFormBtn').classList.remove('hidden');
-      $('articleForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+      hero.style.display = 'block';
+      grid.style.display = 'grid';
+      reader.style.display = 'none';
 
-    window.deleteArticle = async (articleId) => {
-      if (!confirm('Bu xəbəri silmək istəyirsiniz?')) return;
-      const { error } = await sb.from('articles').delete().eq('id', articleId);
-      if (error) return showToast('Xəta: ' + error.message);
-      showToast('Xəbər silindi');
-      await loadAllData();
-    };
-
-    function renderActiveSite() {
-      const site = sites.find((s) => s.id === selectedSiteId);
-      if (!site) {
-        $('noSiteSelectedCard').classList.remove('hidden');
-        $('activeSiteWorkspace').classList.add('hidden');
+      const used = new Set((state.articles || []).map(a => a.categoryId));
+      const cats = (state.categories || []).filter(c => used.has(c.id));
+      const bar = document.getElementById('cat-bar');
+      bar.innerHTML = '<button class="cat-btn ' + (activeCat === 'all' ? 'active' : '') + '" data-cat="all">All</button>' +
+        cats.map(c => '<button class="cat-btn ' + (activeCat === c.id ? 'active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
+      bar.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => { activeCat = btn.getAttribute('data-cat'); render(); };
+      });
+      const list = (state.articles || []).filter(a => activeCat === 'all' || a.categoryId === activeCat);
+      if (list.length === 0) {
+        grid.style.display = 'block';
+        grid.innerHTML = '<div class="card" style="padding:36px;text-align:center"><h3 style="margin:0 0 8px 0">No news articles published yet.</h3><p style="opacity:0.75">Articles added from the management panel will appear here immediately.</p></div>';
         return;
       }
-
-      $('noSiteSelectedCard').classList.add('hidden');
-      $('activeSiteWorkspace').classList.remove('hidden');
-      $('activeSiteName').textContent = site.name;
-      $('activeSiteUrlHint').textContent = `/${site.slug}`;
-      $('activeSiteDesc').textContent = site.description || '';
-      $('openPublicSiteLink').href = publicSiteHref(site.slug);
-      if (!$('artDateInput').value) $('artDateInput').value = toDatetimeLocal();
-
-      const siteArts = articles.filter((a) => a.site_id === site.id);
-      $('siteArticlesCount').textContent = siteArts.length;
-
-      const listEl = $('articlesList');
-      if (!siteArts.length) {
-        listEl.innerHTML = '<p class="empty">Bu saytda hələ xəbər yoxdur.</p>';
-        return;
-      }
-
-      listEl.innerHTML = siteArts.map((a) => `
-        <div class="article-row">
-          <div class="article-main">
-            <div class="article-title">${escapeHtml(a.title)}</div>
-            <div class="article-sub">${escapeHtml(a.category)} • ${new Date(a.published_at).toLocaleString('az-AZ')}</div>
-            <div class="article-badges">
-              <span class="status-pill ${a.status === 'published' ? 'status-published' : 'status-draft'}">
-                ${a.status === 'published' ? 'Yayımlanmış' : 'Qaralama'}
-              </span>
-              ${a.is_headline ? '<span class="status-pill status-active">Manşet</span>' : ''}
-              ${a.is_breaking ? '<span class="status-pill status-inactive">Son dəqiqə</span>' : ''}
-            </div>
-          </div>
-          <div class="article-actions">
-            <button type="button" class="btn btn-ghost btn-sm" onclick="startEditArticle('${a.id}')">Redaktə</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteArticle('${a.id}')">Sil</button>
-          </div>
-        </div>
-      `).join('');
+      grid.innerHTML = list.map(art => {
+        const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
+        const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
+        return '<article class="card">' +
+          '<figure class="card-media"><div class="card-img-wrap">' +
+          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" />' : '') +
+          '</div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' +
+          '<div class="card-body"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
+          (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
+          '</div><h3><a href="#article-' + esc(art.id) + '" class="open-article-link" data-article-id="' + esc(art.id) + '" style="text-decoration:underline;text-underline-offset:4px">' + esc(art.title) + '</a></h3><p>' + esc(art.content) + '</p>' +
+          '<div style="margin-top:6px"><a href="#article-' + esc(art.id) + '" class="card-link open-article-link" data-article-id="' + esc(art.id) + '">Read full article ↗</a></div>' +
+          (links ? '<div class="card-links">' + links + '</div>' : '') +
+          '</div></article>';
+      }).join('');
+      grid.querySelectorAll('.open-article-link').forEach(el => {
+        el.onclick = (ev) => {
+          ev.preventDefault();
+          openArticle(el.getAttribute('data-article-id'));
+        };
+      });
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    render();
+    if (API_ORIGIN) {
+      fetch(API_ORIGIN + '/api/public/sites/' + encodeURIComponent(state.site.slug))
+        .then(r => r.ok ? r.json() : null)
+        .then(fresh => { if (fresh && fresh.articles) { state = fresh; render(); } })
+        .catch(() => {});
+      fetch(API_ORIGIN + '/api/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'site', siteId: state.site.id }),
+        keepalive: true
+      }).catch(() => {});
     }
+
+    document.getElementById('sub-form').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('sub-email').value.trim();
+      const name = document.getElementById('sub-name').value.trim();
+      const msg = document.getElementById('sub-msg');
+      if (!API_ORIGIN) { msg.textContent = 'A central server connection is required to subscribe.'; return; }
+      fetch(API_ORIGIN + '/api/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ siteId: state.site.id, email, name })
+      }).then(r => r.json()).then(d => {
+        if (d.error) { msg.textContent = d.error; return; }
+        msg.textContent = d.alreadySubscribed ? 'This email is already subscribed.' : 'Your subscription has been confirmed!';
+        if (!d.alreadySubscribed) document.getElementById('sub-email').value = '';
+      }).catch(() => { msg.textContent = 'Network error.'; });
+    };
   </script>
 </body>
 </html>
