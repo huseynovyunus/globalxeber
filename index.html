@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mərkəzi İdarəetmə Sistemi — Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223d;
+      --line: #263459;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 18px 64px; }
+
+    /* Giriş ekranı */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .auth-card h1 { font-size: 20px; margin-bottom: 6px; }
+    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    /* Üst panel */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand-tag {
+      font-size: 11px;
+      background: rgba(59,130,246,.18);
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(59,130,246,.35);
+    }
+    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+
+    /* Düymələr və formalar */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: .15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+    .btn-ghost:hover { border-color: #475569; }
+    .btn-danger { background: rgba(239,68,68,.15); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+    .btn-danger:hover { background: rgba(239,68,68,.28); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 110px; resize: vertical; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+
+    /* Əsas düzülüş */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Saytlar siyahısı */
+    .site-item {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .site-item.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .site-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .site-name { font-weight: 700; font-size: 14px; }
+    .site-slug { font-size: 12px; color: var(--muted); font-family: monospace; }
+    .site-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .site-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .status-active { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .status-inactive { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .status-published { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .status-draft { background: rgba(148,163,184,.18); color: #cbd5e1; }
+
+    /* Xəbərlər cədvəli / siyahısı */
+    .article-row {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .article-main { flex: 1; min-width: 240px; }
+    .article-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .article-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .article-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; }
+    .article-actions { display: flex; gap: 6px; align-items: flex-start; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 50;
+      box-shadow: 0 12px 30px rgba(0,0,0,.4);
+    }
+    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+    .check-inline { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .check-inline label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+    .check-inline input[type="checkbox"] { width: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. GİRİŞ EKRANI -->
+  <div id="authScreen" class="auth-wrap">
+    <form id="loginForm" class="auth-card">
+      <h1>Administrator Girişi</h1>
+      <p>Mərkəzi idarəetmə panelinə daxil olun</p>
+      <div class="field">
+        <label for="loginEmail">E-poçt</label>
+        <input id="loginEmail" type="email" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Şifrə</label>
+        <input id="loginPassword" type="password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Daxil ol</button>
+    </form>
+  </div>
+
+  <!-- 2. İDARƏETMƏ PANELİ -->
+  <div id="panelScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span>Mərkəzi İdarəetmə Sistemi</span>
+          <span class="brand-tag">ADMIN</span>
+        </div>
+        <div class="user-bar">
+          <span id="adminEmailLabel"></span>
+          <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">Çıxış</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="main-grid">
+
+        <!-- SOL SÜTUN: SAYTLARIN İDARƏSİ -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>Qeydiyyatlı Saytlar (<span id="sitesCount">0</span>)</span>
+              <button id="newSiteBtn" type="button" class="btn btn-primary btn-sm">+ Yeni sayt</button>
+            </div>
+            <div id="sitesList"></div>
+          </div>
+
+          <div id="siteFormCard" class="card">
+            <div class="card-title">
+              <span id="siteFormTitle">Yeni Xəbər Saytı Əlavə Et</span>
+            </div>
+            <form id="siteForm">
+              <input type="hidden" id="siteIdInput" />
+              <div class="field">
+                <label for="siteNameInput">Saytın adı *</label>
+                <input id="siteNameInput" type="text" required />
+              </div>
+              <div class="field">
+                <label for="siteSlugInput">Ünvan kodu / slug (məs: xeber-sayti-1) *</label>
+                <input id="siteSlugInput" type="text" required pattern="[a-z0-9-]+" />
+              </div>
+              <div class="field">
+                <label for="siteLogoInput">Loqo URL</label>
+                <input id="siteLogoInput" type="url" />
+              </div>
+              <div class="field">
+                <label for="siteDescInput">Təsvir</label>
+                <textarea id="siteDescInput" style="min-height:72px;"></textarea>
+              </div>
+              <div class="check-inline">
+                <label><input id="siteActiveInput" type="checkbox" checked /> Sayt aktivdir (yayımda)</label>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">Yadda saxla</button>
+                <button id="cancelSiteEditBtn" type="button" class="btn btn-ghost hidden">Ləğv et</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- SAĞ SÜTUN: SEÇİLMİŞ SAYTIN XƏBƏRLƏRİ -->
+        <div>
+          <div id="noSiteSelectedCard" class="card">
+            <p class="empty">Xəbərləri idarə etmək üçün soldan bir xəbər saytı seçin və ya yeni sayt yaradın.</p>
+          </div>
+
+          <div id="activeSiteWorkspace" class="hidden">
+            <div class="card">
+              <div class="card-title">
+                <div>
+                  <span id="activeSiteName"></span>
+                  <span id="activeSiteUrlHint" class="site-slug" style="margin-left:8px;"></span>
+                </div>
+                <a id="openPublicSiteLink" href="#" target="_blank" class="btn btn-ghost btn-sm">Saytı aç</a>
+              </div>
+              <p id="activeSiteDesc" style="font-size:13px;color:var(--muted);"></p>
+            </div>
+
+            <!-- Yeni xəbər / redaktə formu -->
+            <div class="card">
+              <div class="card-title">
+                <span id="articleFormTitle">Yeni Xəbər Əlavə Et</span>
+                <button id="resetArticleFormBtn" type="button" class="btn btn-ghost btn-sm hidden">Yeni forma</button>
+              </div>
+              <form id="articleForm">
+                <input type="hidden" id="articleIdInput" />
+                <div class="field">
+                  <label for="artTitleInput">Xəbərin başlığı *</label>
+                  <input id="artTitleInput" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="artSummaryInput">Qısa məlumat</label>
+                  <textarea id="artSummaryInput" style="min-height:66px;"></textarea>
+                </div>
+                <div class="field">
+                  <label for="artContentInput">Ətraflı mətn *</label>
+                  <textarea id="artContentInput" required></textarea>
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label for="artCategoryInput">Kateqoriya</label>
+                    <select id="artCategoryInput">
+                      <option value="Gündəm">Gündəm</option>
+                      <option value="Siyasət">Siyasət</option>
+                      <option value="İqtisadiyyat">İqtisadiyyat</option>
+                      <option value="Texnologiya">Texnologiya</option>
+                      <option value="Dünya">Dünya</option>
+                      <option value="İdman">İdman</option>
+                      <option value="Mədəniyyət">Mədəniyyət</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="artDateInput">Tarix və saat</label>
+                    <input id="artDateInput" type="datetime-local" />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label for="artImageFileInput">Şəkil faylı yüklə</label>
+                    <input id="artImageFileInput" type="file" accept="image/*" />
+                  </div>
+                  <div class="field">
+                    <label for="artImageUrlInput">Və ya şəkil URL</label>
+                    <input id="artImageUrlInput" type="url" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="artSourceUrlInput">Mənbə keçidi (URL)</label>
+                  <input id="artSourceUrlInput" type="url" />
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label for="artStatusInput">Vəziyyət</label>
+                    <select id="artStatusInput">
+                      <option value="published">Yayımlanmış</option>
+                      <option value="draft">Qaralama</option>
+                    </select>
+                  </div>
+                  <div class="field" style="display:flex;align-items:flex-end;">
+                    <div class="check-inline" style="margin:0 0 6px;">
+                      <label><input id="artBreakingInput" type="checkbox" /> Son dəqiqə</label>
+                      <label><input id="artHeadlineInput" type="checkbox" /> Manşet</label>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Xəbəri yadda saxla</button>
+              </form>
+            </div>
+
+            <!-- Seçilmiş saytın xəbərləri -->
+            <div class="card">
+              <div class="card-title">
+                <span>Bu Saytın Xəbərləri (<span id="siteArticlesCount">0</span>)</span>
+              </div>
+              <div id="articlesList"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR-SUPABASE-ANON-KEY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let sites = [];
+    let articles = [];
+    let selectedSiteId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function toDatetimeLocal(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function slugify(val) {
+      return String(val || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function publicSiteHref(slug) {
+      const base = window.location.pathname.replace(/\/admin(\.html)?$/i, '/');
+      return `${window.location.origin}${base}?site=${encodeURIComponent(slug)}`;
+    }
+
+    // Giriş / Çıxış
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('loginEmail').value.trim();
+      const password = $('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast('Giriş xətası: ' + error.message);
+      showToast('Daxil oldunuz');
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      showToast('Çıxış edildi');
+    });
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        $('authScreen').classList.add('hidden');
+        $('panelScreen').classList.remove('hidden');
+        $('adminEmailLabel').textContent = session.user.email;
+        await loadAllData();
+        subscribeRealtime();
+      } else {
+        $('panelScreen').classList.add('hidden');
+        $('authScreen').classList.remove('hidden');
+        sites = [];
+        articles = [];
+        selectedSiteId = null;
+      }
+    });
+
+    async function loadAllData() {
+      const [sitesRes, artsRes] = await Promise.all([
+        sb.from('sites').select('*').order('created_at', { ascending: true }),
+        sb.from('articles').select('*').order('published_at', { ascending: false })
+      ]);
+      if (sitesRes.error) showToast('Saytlar yüklənmədi: ' + sitesRes.error.message);
+      if (artsRes.error) showToast('Xəbərlər yüklənmədi: ' + artsRes.error.message);
+      sites = sitesRes.data || [];
+      articles = artsRes.data || [];
+      if (!selectedSiteId && sites.length) selectedSiteId = sites[0].id;
+      if (selectedSiteId && !sites.some((s) => s.id === selectedSiteId)) {
+        selectedSiteId = sites[0]?.id || null;
+      }
+      renderSites();
+      renderActiveSite();
+    }
+
+    function subscribeRealtime() {
+      if (window._realtimeChannel) sb.removeChannel(window._realtimeChannel);
+      window._realtimeChannel = sb
+        .channel('admin-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'sites' }, loadAllData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'articles' }, loadAllData)
+        .subscribe();
+    }
+
+    // Sayt forması
+    function resetSiteForm() {
+      $('siteIdInput').value = '';
+      $('siteFormTitle').textContent = 'Yeni Xəbər Saytı Əlavə Et';
+      $('siteNameInput').value = '';
+      $('siteSlugInput').value = '';
+      $('siteLogoInput').value = '';
+      $('siteDescInput').value = '';
+      $('siteActiveInput').checked = true;
+      $('cancelSiteEditBtn').classList.add('hidden');
+    }
+
+    $('newSiteBtn').addEventListener('click', () => {
+      resetSiteForm();
+      $('siteNameInput').focus();
+    });
+
+    $('cancelSiteEditBtn').addEventListener('click', resetSiteForm);
+
+    $('siteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('siteIdInput').value;
+      const payload = {
+        name: $('siteNameInput').value.trim(),
+        slug: slugify($('siteSlugInput').value),
+        logo_url: $('siteLogoInput').value.trim(),
+        description: $('siteDescInput').value.trim(),
+        is_active: $('siteActiveInput').checked
+      };
+      if (!payload.name || !payload.slug) return showToast('Ad və slug düzgün olmalıdır');
+
+      if (id) {
+        const { error } = await sb.from('sites').update(payload).eq('id', id);
+        if (error) return showToast('Xəta: ' + error.message);
+        showToast('Sayt yeniləndi');
+      } else {
+        const { data, error } = await sb.from('sites').insert(payload).select().single();
+        if (error) return showToast('Xəta: ' + error.message);
+        selectedSiteId = data.id;
+        showToast('Yeni sayt yaradıldı');
+      }
+      resetSiteForm();
+      await loadAllData();
+    });
+
+    function startEditSite(siteId) {
+      const s = sites.find((x) => x.id === siteId);
+      if (!s) return;
+      $('siteIdInput').value = s.id;
+      $('siteFormTitle').textContent = 'Saytı Redaktə Et';
+      $('siteNameInput').value = s.name;
+      $('siteSlugInput').value = s.slug;
+      $('siteLogoInput').value = s.logo_url || '';
+      $('siteDescInput').value = s.description || '';
+      $('siteActiveInput').checked = !!s.is_active;
+      $('cancelSiteEditBtn').classList.remove('hidden');
+    }
+
+    async function toggleSiteActive(siteId) {
+      const s = sites.find((x) => x.id === siteId);
+      if (!s) return;
+      const { error } = await sb.from('sites').update({ is_active: !s.is_active }).eq('id', siteId);
+      if (error) return showToast('Xəta: ' + error.message);
+      showToast(!s.is_active ? 'Sayt aktivləşdirildi' : 'Sayt deaktiv edildi');
+      await loadAllData();
+    }
+
+    async function deleteSite(siteId) {
+      const s = sites.find((x) => x.id === siteId);
+      if (!s) return;
+      if (!confirm(`"${s.name}" saytını və ona aid bütün xəbərləri silmək istəyirsiniz?`)) return;
+      const { error } = await sb.from('sites').delete().eq('id', siteId);
+      if (error) return showToast('Xəta: ' + error.message);
+      if (selectedSiteId === siteId) selectedSiteId = null;
+      showToast('Sayt silindi');
+      await loadAllData();
+    }
+
+    function renderSites() {
+      $('sitesCount').textContent = sites.length;
+      const box = $('sitesList');
+      if (!sites.length) {
+        box.innerHTML = '<p class="empty">Hələ sayt əlavə edilməyib.</p>';
+        return;
+      }
+
+      box.innerHTML = sites.map((s) => {
+        const count = articles.filter((a) => a.site_id === s.id).length;
+        const pubCount = articles.filter((a) => a.site_id === s.id && a.status === 'published').length;
+        const isSel = s.id === selectedSiteId;
+        return `
+          <div class="site-item ${isSel ? 'selected' : ''}" onclick="selectSite('${s.id}')">
+            <div class="site-top">
+              <span class="site-name">${escapeHtml(s.name)}</span>
+              <span class="status-pill ${s.is_active ? 'status-active' : 'status-inactive'}">
+                ${s.is_active ? 'Aktiv' : 'Deaktiv'}
+              </span>
+            </div>
+            <div class="site-slug">/${escapeHtml(s.slug)}</div>
+            <div class="site-meta">
+              <span>Xəbər: <strong>${count}</strong> (${pubCount} yayımda)</span>
+              <a href="${publicSiteHref(s.slug)}" target="_blank" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm">Bax</a>
+            </div>
+            <div class="site-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="startEditSite('${s.id}')">Redaktə</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSiteActive('${s.id}')">
+                ${s.is_active ? 'Deaktiv et' : 'Aktiv et'}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteSite('${s.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectSite = (id) => {
+      selectedSiteId = id;
+      resetArticleForm();
+      renderSites();
+      renderActiveSite();
+    };
+    window.startEditSite = startEditSite;
+    window.toggleSiteActive = toggleSiteActive;
+    window.deleteSite = deleteSite;
+
+    // Xəbər idarəetməsi
+    function resetArticleForm() {
+      $('articleIdInput').value = '';
+      $('articleFormTitle').textContent = 'Yeni Xəbər Əlavə Et';
+      $('artTitleInput').value = '';
+      $('artSummaryInput').value = '';
+      $('artContentInput').value = '';
+      $('artCategoryInput').value = 'Gündəm';
+      $('artDateInput').value = toDatetimeLocal();
+      $('artImageFileInput').value = '';
+      $('artImageUrlInput').value = '';
+      $('artSourceUrlInput').value = '';
+      $('artStatusInput').value = 'published';
+      $('artBreakingInput').checked = false;
+      $('artHeadlineInput').checked = false;
+      $('resetArticleFormBtn').classList.add('hidden');
+    }
+
+    $('resetArticleFormBtn').addEventListener('click', resetArticleForm);
+
+    async function uploadImageIfSelected(siteSlug) {
+      const file = $('artImageFileInput').files?.[0];
+      if (!file) return $('artImageUrlInput').value.trim();
+
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${siteSlug}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from('news-images').upload(path, file, { upsert: false });
+      if (error) throw new Error('Şəkil yüklənmədi: ' + error.message);
+
+      const { data } = sb.storage.from('news-images').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    $('articleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const site = sites.find((s) => s.id === selectedSiteId);
+      if (!site) return showToast('Əvvəlcə sayt seçin');
+
+      try {
+        const imageUrl = await uploadImageIfSelected(site.slug);
+        const id = $('articleIdInput').value;
+        const payload = {
+          site_id: site.id,
+          title: $('artTitleInput').value.trim(),
+          summary: $('artSummaryInput').value.trim(),
+          content: $('artContentInput').value.trim(),
+          category: $('artCategoryInput').value,
+          published_at: new Date($('artDateInput').value || Date.now()).toISOString(),
+          image_url: imageUrl,
+          source_url: $('artSourceUrlInput').value.trim(),
+          status: $('artStatusInput').value,
+          is_breaking: $('artBreakingInput').checked,
+          is_headline: $('artHeadlineInput').checked
+        };
+
+        if (id) {
+          const { error } = await sb.from('articles').update(payload).eq('id', id).eq('site_id', site.id);
+          if (error) return showToast('Xəta: ' + error.message);
+          showToast('Xəbər yeniləndi');
+        } else {
+          const { error } = await sb.from('articles').insert(payload);
+          if (error) return showToast('Xəta: ' + error.message);
+          showToast('Xəbər əlavə edildi');
+        }
+
+        resetArticleForm();
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    window.startEditArticle = (articleId) => {
+      const a = articles.find((x) => x.id === articleId);
+      if (!a) return;
+      $('articleIdInput').value = a.id;
+      $('articleFormTitle').textContent = 'Xəbəri Redaktə Et';
+      $('artTitleInput').value = a.title;
+      $('artSummaryInput').value = a.summary || '';
+      $('artContentInput').value = a.content || '';
+      $('artCategoryInput').value = a.category || 'Gündəm';
+      $('artDateInput').value = toDatetimeLocal(a.published_at);
+      $('artImageFileInput').value = '';
+      $('artImageUrlInput').value = a.image_url || '';
+      $('artSourceUrlInput').value = a.source_url || '';
+      $('artStatusInput').value = a.status || 'draft';
+      $('artBreakingInput').checked = !!a.is_breaking;
+      $('artHeadlineInput').checked = !!a.is_headline;
+      $('resetArticleFormBtn').classList.remove('hidden');
+      $('articleForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.deleteArticle = async (articleId) => {
+      if (!confirm('Bu xəbəri silmək istəyirsiniz?')) return;
+      const { error } = await sb.from('articles').delete().eq('id', articleId);
+      if (error) return showToast('Xəta: ' + error.message);
+      showToast('Xəbər silindi');
+      await loadAllData();
+    };
+
+    function renderActiveSite() {
+      const site = sites.find((s) => s.id === selectedSiteId);
+      if (!site) {
+        $('noSiteSelectedCard').classList.remove('hidden');
+        $('activeSiteWorkspace').classList.add('hidden');
+        return;
+      }
+
+      $('noSiteSelectedCard').classList.add('hidden');
+      $('activeSiteWorkspace').classList.remove('hidden');
+      $('activeSiteName').textContent = site.name;
+      $('activeSiteUrlHint').textContent = `/${site.slug}`;
+      $('activeSiteDesc').textContent = site.description || '';
+      $('openPublicSiteLink').href = publicSiteHref(site.slug);
+      if (!$('artDateInput').value) $('artDateInput').value = toDatetimeLocal();
+
+      const siteArts = articles.filter((a) => a.site_id === site.id);
+      $('siteArticlesCount').textContent = siteArts.length;
+
+      const listEl = $('articlesList');
+      if (!siteArts.length) {
+        listEl.innerHTML = '<p class="empty">Bu saytda hələ xəbər yoxdur.</p>';
+        return;
+      }
+
+      listEl.innerHTML = siteArts.map((a) => `
+        <div class="article-row">
+          <div class="article-main">
+            <div class="article-title">${escapeHtml(a.title)}</div>
+            <div class="article-sub">${escapeHtml(a.category)} • ${new Date(a.published_at).toLocaleString('az-AZ')}</div>
+            <div class="article-badges">
+              <span class="status-pill ${a.status === 'published' ? 'status-published' : 'status-draft'}">
+                ${a.status === 'published' ? 'Yayımlanmış' : 'Qaralama'}
+              </span>
+              ${a.is_headline ? '<span class="status-pill status-active">Manşet</span>' : ''}
+              ${a.is_breaking ? '<span class="status-pill status-inactive">Son dəqiqə</span>' : ''}
+            </div>
+          </div>
+          <div class="article-actions">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startEditArticle('${a.id}')">Redaktə</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteArticle('${a.id}')">Sil</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
