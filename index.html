@@ -143,8 +143,10 @@
   </footer>
 
   <script>
+    const DEFAULT_SITE_ID = 'qlobalxeber';
     const STORAGE_KEY = 'azerportal_full_news_v1';
     const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
+    const THEME_KEY = 'azerportal_theme_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -159,7 +161,15 @@
       'Science'
     ];
 
+    function getActiveSiteId() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('site') || DEFAULT_SITE_ID).trim();
+    }
+
     let state = {
+      siteId: getActiveSiteId(),
+      allArticles: [],
+      allPersonalAds: [],
       articles: [],
       personalAds: [],
       activeCategory: 'All',
@@ -175,23 +185,56 @@
         .replace(/"/g, '&quot;');
     }
 
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.className = isDark
+          ? 'fa-solid fa-sun text-sky-400 text-xs'
+          : 'fa-solid fa-moon text-slate-700 text-xs';
+      }
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch {}
+    }
+
+    function initTheme() {
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      } catch {}
+      applyTheme(savedTheme !== 'light');
+    }
+
+    function filterBySite() {
+      state.articles = state.allArticles.filter(
+        (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
+      );
+      state.personalAds = state.allPersonalAds.filter(
+        (ad) => (ad.siteId || DEFAULT_SITE_ID) === state.siteId
+      );
+    }
+
     function loadArticles() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        state.articles = Array.isArray(saved) ? saved : [];
+        state.allArticles = Array.isArray(saved) ? saved : [];
       } catch {
-        state.articles = [];
+        state.allArticles = [];
       }
       try {
         const savedAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
-        state.personalAds = Array.isArray(savedAds) ? savedAds : [];
+        state.allPersonalAds = Array.isArray(savedAds) ? savedAds : [];
       } catch {
-        state.personalAds = [];
+        state.allPersonalAds = [];
       }
+      filterBySite();
     }
 
     function saveArticlesSilent() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.articles));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.allArticles));
+      } catch {}
     }
 
     function renderPersonalAds() {
@@ -405,13 +448,14 @@
     }
 
     window.openArticle = (id) => {
-      const idx = state.articles.findIndex((x) => x.id === id);
+      const idx = state.allArticles.findIndex((x) => x.id === id);
       if (idx === -1) return;
 
-      state.articles[idx].views = (state.articles[idx].views || 0) + 1;
+      state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
       saveArticlesSilent();
+      filterBySite();
 
-      const art = state.articles[idx];
+      const art = state.allArticles[idx];
       state.currentArticleId = art.id;
 
       document.getElementById('homeView').classList.add('hidden');
@@ -476,27 +520,42 @@
     };
 
     document.getElementById('themeToggleBtn').onclick = () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      document.getElementById('themeIcon').className = isDark
-        ? 'fa-solid fa-sun text-sky-400 text-xs'
-        : 'fa-solid fa-moon text-slate-700 text-xs';
+      const nextDark = !document.documentElement.classList.contains('dark');
+      applyTheme(nextDark);
     };
 
     bus.onmessage = (ev) => {
       if (ev.data && Array.isArray(ev.data.articles)) {
-        state.articles = ev.data.articles;
+        state.allArticles = ev.data.articles;
         saveArticlesSilent();
-        renderCategories();
-        if (!state.currentArticleId) renderPortal();
       }
       if (ev.data && Array.isArray(ev.data.personalAds)) {
-        state.personalAds = ev.data.personalAds;
-        localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.personalAds));
-        renderPersonalAds();
+        state.allPersonalAds = ev.data.personalAds;
+        try {
+          localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.allPersonalAds));
+        } catch {}
       }
+      filterBySite();
+      renderPersonalAds();
+      renderCategories();
+      if (!state.currentArticleId) renderPortal();
     };
 
     window.addEventListener('storage', (e) => {
       if (e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY) {
         loadArticles();
-        render
+        renderPersonalAds();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+    });
+
+    initTheme();
+    loadArticles();
+    renderPersonalAds();
+    initAdSenseUnits();
+    renderCategories();
+    renderPortal();
+  </script>
+</body>
+</html>
