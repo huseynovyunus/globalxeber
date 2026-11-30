@@ -150,7 +150,7 @@
 
     const DEFAULT_CATEGORIES = [
       'All',
-      'Current Affairs',
+      'Gündəm',
       'Technology',
       'Economy',
       'Sports',
@@ -499,17 +499,4 @@
     window.addEventListener('storage', (e) => {
       if (e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY) {
         loadArticles();
-        renderPersonalAds();
-        renderCategories();
-        if (!state.currentArticleId) renderPortal();
-      }
-    });
-
-    loadArticles();
-    renderPersonalAds();
-    initAdSenseUnits();
-    renderCategories();
-    renderPortal();
-  </script>
-</body>
-</html>
+        render
