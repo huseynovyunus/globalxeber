@@ -1,250 +1,501 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Dispatch — Trusted reporting on global and national affairs</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600&family=Outfit:wght@600;700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
-  
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: #FAF8F4; color: #1C1917; font-family: 'Source Serif 4', Georgia, serif; line-height: 1.6; }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-    header { border-bottom: 1px solid #D6D3D1; background: #FAF8F4; position: sticky; top: 0; z-index: 20; }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 20px; max-width: 1200px; margin: 0 auto; }
-    .brand { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
-    nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
-    nav a:hover { text-decoration: underline; }
-    .btn-primary { background: #B91C1C; color: #FFFFFF; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
-    .ticker-bar { display: flex; align-items: center; overflow: hidden; background: #B91C1C; color: #FFFFFF; font-size: 0.85rem; }
-    .ticker-label { background: rgba(0,0,0,0.28); padding: 8px 14px; font-weight: 700; white-space: nowrap; }
-    .ticker-viewport { flex: 1; overflow: hidden; padding: 8px 0; }
-    .ticker-track { display: flex; gap: 24px; width: max-content; animation: scroll 32s linear infinite; padding-left: 16px; }
-    .ticker-bar:hover .ticker-track { animation-play-state: paused; }
-    @keyframes scroll { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
-    .personal-ad-zone { max-width: 1200px; margin: 18px auto 0 auto; padding: 0 20px; display: none; }
-    .personal-ad-card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
-    .personal-ad-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
-    .personal-ad-img { width: 110px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid #D6D3D1; }
-    .personal-ad-badge { display: inline-block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #B91C1C; margin-bottom: 4px; }
-    .adsense-box { margin: 32px 0; border: 1px solid #D6D3D1; border-radius: 8px; padding: 12px; text-align: center; }
-    .adsense-label { margin: 0 0 8px 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; font-weight: 600; }
-    main { padding: 32px 20px; max-width: 1200px; margin: 0 auto; }
-    .hero { border-bottom: 1px solid #D6D3D1; padding-bottom: 24px; margin-bottom: 28px; }
-    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 3.5vw, 3rem); margin: 8px 0; line-height: 1.15; }
-    .meta-date { font-size: 0.8rem; opacity: 0.7; }
-    .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .cat-btn { border: 1px solid #D6D3D1; background: transparent; color: inherit; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
-    .cat-btn.active { background: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
-    .card { background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-    .card-media { margin: 0; }
-    .card-img-wrap { aspect-ratio: 16/10; overflow: hidden; background: rgba(127,127,127,0.12); }
-    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    figcaption { font-size: 0.78rem; padding: 8px 14px; border-top: 1px solid #D6D3D1; opacity: 0.8; font-style: italic; }
-    .card-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .card-meta { font-size: 0.78rem; display: flex; flex-wrap: wrap; gap: 6px; opacity: 0.85; }
-    .accent { color: #B91C1C; font-weight: 700; }
-    .card h3 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; line-height: 1.25; }
-    .card p { margin: 0; font-size: 0.94rem; opacity: 0.9; }
-    .card-links { margin-top: auto; padding-top: 12px; border-top: 1px solid #D6D3D1; display: flex; flex-wrap: wrap; gap: 12px; }
-    .card-link { color: #B91C1C; font-size: 0.82rem; font-weight: 600; }
-    .card-link:hover { text-decoration: underline; }
-    .subscribe { margin-top: 40px; padding: 28px; border: 1px solid #D6D3D1; border-radius: 8px; background: #FFFFFF; }
-    .sub-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .sub-form input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 6px; font-size: 0.9rem; }
-    footer { border-top: 1px solid #D6D3D1; padding: 24px 20px; margin-top: 40px; font-size: 0.85rem; opacity: 0.85; }
-    @media (max-width: 640px) { nav { display: none; } }
-  </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
-<body>
-  <header>
-    <div class="header-inner">
-      <a class="brand" href="#top">Daily Dispatch</a>
-      <nav><a href="#latest">Top Stories</a><a href="http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app//site/daily-dispatch/page/about-us">About &amp; Editorial Standards</a></nav>
-      <a class="btn-primary" href="#subscribe">Subscribe</a>
-    </div>
-  </header>
-  
-  <section class="personal-ad-zone" id="personal-ad-zone" aria-label="Sponsored promotions"></section>
-  <main id="top">
-    <section class="hero" id="hero-section">
-      <div class="meta-date">30 November 2026, Monday</div>
-      <h1>Trusted reporting on global and national affairs</h1>
-      <p>Daily political, civic, and international reporting presented in classic broadsheet style.</p>
-      <div class="cat-bar" id="cat-bar"></div>
-    </section>
-    <section id="article-reader" style="display:none;margin-bottom:28px"></section>
-    <section class="grid" id="articles-grid"></section>
-    
-    <section class="subscribe" id="subscribe">
-      <h2 style="margin:0 0 6px 0">Subscribe to Daily Dispatch newsletter</h2>
-      <p style="margin:0;opacity:0.8;font-size:0.9rem">Get the latest news and feature articles delivered directly to your inbox.</p>
-      <form class="sub-form" id="sub-form">
-        <input type="text" id="sub-name" placeholder="Your name (optional)" />
-        <input type="email" id="sub-email" required placeholder="Your email address" />
-        <button class="btn-primary" type="submit">Subscribe</button>
-      </form>
-      <p id="sub-msg" style="margin:10px 0 0 0;font-size:0.85rem"></p>
-    </section>
-    
-  </main>
-  <footer>
-    <div class="container">Daily Dispatch — Trusted reporting on global and national affairs</div>
-  </footer>
+  <title>AZERPORTAL — News Agency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
-    const INITIAL_DATA = {"site":{"id":"site-1","name":"Daily Dispatch","slug":"daily-dispatch","customLink":"/site/daily-dispatch","tagline":"Trusted reporting on global and national affairs","description":"Daily political, civic, and international reporting presented in classic broadsheet style.","theme":"editorial","navLinks":[{"id":"nl-1","label":"Top Stories","url":"#latest","openInNewTab":false}]},"categories":[{"id":"cat-1","name":"Society & Politics","slug":"society-and-politics"},{"id":"cat-2","name":"Technology & AI","slug":"technology-and-ai"},{"id":"cat-3","name":"Economy","slug":"economy"},{"id":"cat-4","name":"Culture","slug":"culture"},{"id":"cat-5","name":"Sports","slug":"sports"},{"id":"cat-6","name":"Science & Education","slug":"science-and-education"},{"id":"cat-7","name":"World","slug":"world"},{"id":"cat-8","name":"Analysis","slug":"analysis"}],"articles":[],"ticker":[],"bindings":[],"pages":[{"id":"pg-1","title":"About & Editorial Standards","slug":"about-us","customLink":"/page/about-us","subtitle":"Our newsroom mission, fact-checking standards, and editorial team.","content":"Daily Dispatch is an independent news publication committed to timely, objective, and thoroughly verified journalism. Every report is reviewed against primary records and confirmed directly with sources prior to publication.\n\nOur editorial desk covers civic affairs, infrastructure, education, technology, and international developments. Reader feedback and community tips play a central role in shaping our daily reporting.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Daily Dispatch central newsroom and city skyline.","siteIds":["site-1"],"placement":"header","links":[{"id":"pgl-1","label":"Back to Top Stories","url":"/site/daily-dispatch","openInNewTab":false},{"id":"pgl-2","label":"Contact Page","url":"/site/daily-dispatch/page/contact","openInNewTab":false}],"publishedAt":"2026-11-30T08:00:00.000Z","createdAt":"2026-11-30T08:00:00.000Z","updatedAt":"2026-11-30T08:00:00.000Z"},{"id":"pg-2","title":"Contact & Submit a Tip","slug":"contact","customLink":"/page/contact","subtitle":"Reader inquiries, news tips, and official partnership channels.","content":"You can send our newsroom information about important local events, public initiatives, and community stories. All submissions are reviewed daily by our duty editors.\n\nAddress: 96 Liberty Avenue, Suite 400. Email: newsroom@dailydispatch.news. For advertising or media partnerships, please reach out through our newsletter section.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Newsroom and reader relations desk.","siteIds":["site-1"],"placement":"footer","links":[{"id":"pgl-3","label":"Subscribe to Newsletter","url":"#subscribe","openInNewTab":false}],"publishedAt":"2026-11-30T07:30:00.000Z","createdAt":"2026-11-30T07:30:00.000Z","updatedAt":"2026-11-30T07:30:00.000Z"},{"id":"pg-11","title":"Editorial Policy & Privacy","slug":"editorial-policy","customLink":"/page/editorial-policy","subtitle":"Ethical principles, subscriber data protection, and terms of use.","content":"Our reporting adheres strictly to impartiality, transparent sourcing, and rigorous fact verification across every story we publish.\n\nEmail addresses submitted through our newsletter form are used exclusively to deliver news updates and are never shared with third parties.","imageUrl":"/src/assets/images/news_gundem_baku_1796031776805.jpg","imageCaption":"Editorial integrity and ethics framework.","siteIds":["site-1"],"placement":"footer","links":[],"publishedAt":"2026-11-30T06:00:00.000Z","createdAt":"2026-11-30T06:00:00.000Z","updatedAt":"2026-11-30T06:00:00.000Z"}],"personalAds":[]};
-    const API_ORIGIN = "http://ais-dev-5z2higxxyytmbeccxc4p56-304184492238.europe-west2.run.app/";
-    let activeCat = 'all';
-    let activeArticleId = null;
-    let state = INITIAL_DATA;
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen flex flex-col">
+
+  <!-- 1. Top Personal Ads Zone (Lap yuxarıda şəxsi reklamlar yeri) -->
+  <section id="personalAdZone" class="bg-slate-200/80 dark:bg-[#070b17] border-b border-slate-300 dark:border-slate-800 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto">
+      <div id="personalAdsContainer" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#0b1121] border border-blue-500/30 rounded-xl px-4 py-2.5 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
+            Sponsored
+          </span>
+          <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-white truncate">
+            Personal Ad Space — Promote your brand, product, or announcement right at the top of the portal.
+          </p>
+        </div>
+        <a href="#contact-ad" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition">
+          Advertise Here ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Top Google AdSense Banner -->
+  <div class="max-w-7xl w-full mx-auto px-4 pt-4">
+    <div class="bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
+      <!-- Google AdSense Unit -->
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="1111111111"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 mt-4 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <button id="logoHomeBtn" type="button" class="flex items-center gap-3 text-left cursor-pointer shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-600/25">
+          A
+        </div>
+        <div>
+          <div class="font-black text-lg tracking-tight leading-none text-slate-900 dark:text-white">
+            AZER<span class="text-blue-500">PORTAL</span>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 tracking-widest mt-0.5">NEWS AGENCY</div>
+        </div>
+      </button>
+
+      <div id="searchWrap" class="hidden md:flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:border-blue-500 rounded-full px-4 py-2 w-80 transition">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5"></i>
+        <input id="searchInput" type="search" placeholder="Search news..."
+          class="bg-transparent text-xs w-full outline-none text-slate-900 dark:text-white" />
+      </div>
+
+      <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
+        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0">
+        <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
+      </button>
+    </div>
+
+    <!-- Categories Navigation -->
+    <nav id="categoryNav" class="flex max-w-7xl mx-auto px-4 py-2.5 items-center gap-2 overflow-x-auto border-t border-slate-200/70 dark:border-slate-800/70 text-xs"></nav>
+  </header>
+
+  <!-- Main Content -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
+    <!-- Empty State Message when no articles are loaded -->
+    <section id="emptyStateBox" class="hidden rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+      <div class="w-12 h-12 rounded-full bg-blue-600/15 text-blue-500 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-regular fa-newspaper"></i>
+      </div>
+      <h2 class="text-base font-black text-slate-900 dark:text-white">No articles published yet</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Published stories in this category will appear here automatically.</p>
+    </section>
+
+    <section id="topSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="mainHeroBox" class="lg:col-span-8"></div>
+      <aside id="trendingAside" class="hidden lg:block lg:col-span-4 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <h2 class="font-black text-xs uppercase tracking-wider text-blue-500">
+            <i class="fa-solid fa-bolt mr-1.5"></i> Most Read
+          </h2>
+          <span class="text-[10px] font-mono text-slate-400">TOP 5</span>
+        </div>
+        <div id="trendingList" class="divide-y divide-slate-200 dark:divide-slate-800/80"></div>
+      </aside>
+    </section>
+
+    <!-- Mid-Page Google AdSense Unit -->
+    <div class="bg-white dark:bg-[#090e1c] border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1.5">Advertisement</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="2222222222"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <section id="feedSection" class="hidden space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+        <h2 id="feedHeading" class="font-black text-base uppercase tracking-wide text-slate-900 dark:text-white"></h2>
+        <span id="totalNewsCount" class="text-xs font-mono text-slate-400"></span>
+      </div>
+      <div id="newsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <!-- Full Article Reader View -->
+  <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+      <button id="backHomeBtn" type="button"
+        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+        ← Back to News
+      </button>
+      <div class="flex items-center gap-3 text-xs text-slate-400 font-mono">
+        <span><i class="fa-regular fa-eye mr-1"></i> <strong id="artViews">0</strong></span>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="artCategory" class="px-3 py-1 rounded-full bg-blue-600 text-white font-bold"></span>
+        <span id="artDate" class="text-slate-400 font-mono"></span>
+      </div>
+      <h1 id="artTitle" class="text-2xl sm:text-4xl font-black leading-tight text-slate-900 dark:text-white"></h1>
+      <p id="artSummary" class="text-sm sm:text-base text-slate-700 dark:text-white/90 border-l-4 border-blue-600 pl-4 font-medium"></p>
+    </div>
+
+    <div id="artMediaGallery" class="space-y-6"></div>
+    <div id="artBody" class="text-base sm:text-lg leading-8 text-slate-800 dark:text-white whitespace-pre-line"></div>
+  </article>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#080c17] border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="font-black text-slate-900 dark:text-white">AZER<span class="text-blue-500">PORTAL</span></div>
+      <div>© 2026 All Rights Reserved</div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'azerportal_full_news_v1';
+    const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
+    const CHANNEL_NAME = 'azerportal_live_sync_v1';
+    const bus = new BroadcastChannel(CHANNEL_NAME);
+
+    const DEFAULT_CATEGORIES = [
+      'All',
+      'Current Affairs',
+      'Technology',
+      'Economy',
+      'Sports',
+      'Politics',
+      'World',
+      'Science'
+    ];
+
+    let state = {
+      articles: [],
+      personalAds: [],
+      activeCategory: 'All',
+      searchQuery: '',
+      currentArticleId: null
+    };
 
     function esc(s) {
-      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function openArticle(id) {
-      activeArticleId = id;
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (API_ORIGIN && id) {
-        fetch(API_ORIGIN + '/api/views', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'article', siteId: state.site.id, articleId: id }),
-          keepalive: true
-        }).catch(() => {});
+    function loadArticles() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        state.articles = Array.isArray(saved) ? saved : [];
+      } catch {
+        state.articles = [];
       }
+      try {
+        const savedAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
+        state.personalAds = Array.isArray(savedAds) ? savedAds : [];
+      } catch {
+        state.personalAds = [];
+      }
+    }
+
+    function saveArticlesSilent() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.articles));
     }
 
     function renderPersonalAds() {
-      const zone = document.getElementById('personal-ad-zone');
-      if (!zone) return;
-      const ads = (state.personalAds || []).filter(a => a && a.isActive);
-      if (ads.length === 0) {
-        zone.style.display = 'none';
-        zone.innerHTML = '';
-        return;
-      }
-      zone.style.display = 'block';
-      zone.innerHTML = ads.map(ad => {
-        const imgSrc = ad.imageUrl ? (ad.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + ad.imageUrl : ad.imageUrl) : '';
-        return '<div class="personal-ad-card">' +
-          '<div class="personal-ad-main">' +
-            (imgSrc ? '<a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer"><img class="personal-ad-img" src="' + esc(imgSrc) + '" alt="' + esc(ad.title) + '" referrerpolicy="no-referrer" /></a>' : '') +
-            '<div><span class="personal-ad-badge">Sponsored</span>' +
-            '<div style="font-weight:700;font-size:1.05rem"><a href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.title) + '</a></div>' +
-            (ad.subtitle ? '<div style="font-size:0.85rem;opacity:0.78;margin-top:2px">' + esc(ad.subtitle) + '</div>' : '') +
-            '</div>' +
-          '</div>' +
-          '<a class="btn-primary" href="' + esc(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(ad.ctaLabel || 'Learn More') + ' ↗</a>' +
-        '</div>';
+      const container = document.getElementById('personalAdsContainer');
+      const activeAds = state.personalAds.filter((ad) => ad && ad.isActive !== false);
+      if (!activeAds.length) return;
+
+      const ad = activeAds[0];
+      container.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          ${ad.imageUrl ? `<img src="${esc(ad.imageUrl)}" alt="${esc(ad.title)}" class="w-14 h-9 object-cover rounded border border-slate-700 shrink-0" />` : ''}
+          <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px] uppercase tracking-wider shrink-0">
+            Sponsored
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(ad.title)}</div>
+            ${ad.subtitle ? `<div class="text-[11px] text-slate-500 dark:text-slate-300 truncate">${esc(ad.subtitle)}</div>` : ''}
+          </div>
+        </div>
+        <a href="${esc(ad.linkUrl || '#')}" target="_blank" rel="noopener noreferrer"
+          class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition">
+          ${esc(ad.ctaLabel || 'Learn More')} ↗
+        </a>
+      `;
+    }
+
+    function renderCategories() {
+      const nav = document.getElementById('categoryNav');
+      const dynamicCats = state.articles.map((a) => a.category).filter(Boolean);
+      const cats = [...new Set([...DEFAULT_CATEGORIES, ...dynamicCats])];
+
+      nav.innerHTML = cats.map((cat) => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button type="button" onclick="selectCategory('${esc(cat)}')"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap cursor-pointer transition ${
+              isActive
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-800'
+            }">${esc(cat)}</button>
+        `;
       }).join('');
     }
 
-    function render() {
-      renderPersonalAds();
-      const catMap = Object.fromEntries((state.categories || []).map(c => [c.id, c.name]));
-      const reader = document.getElementById('article-reader');
-      const hero = document.getElementById('hero-section');
-      const grid = document.getElementById('articles-grid');
-
-      if (activeArticleId) {
-        const art = (state.articles || []).find(a => a.id === activeArticleId);
-        if (art) {
-          hero.style.display = 'none';
-          grid.style.display = 'none';
-          reader.style.display = 'block';
-          const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
-          const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
-          reader.innerHTML =
-            '<div style="margin-bottom:16px"><button type="button" id="back-to-feed" class="cat-btn">← Back to all news</button></div>' +
-            '<article class="card">' +
-              (imgSrc ? '<figure class="card-media"><div class="card-img-wrap" style="max-height:420px"><img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" /></div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' : '') +
-              '<div class="card-body" style="padding:28px"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
-              (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
-              '</div><h1 style="margin:6px 0 14px 0">' + esc(art.title) + '</h1><p style="font-size:1.05rem;line-height:1.7">' + esc(art.content) + '</p>' +
-              (links ? '<div class="card-links">' + links + '</div>' : '') +
-              '</div></article>';
-          document.getElementById('back-to-feed').onclick = () => { activeArticleId = null; render(); };
-          return;
-        }
-        activeArticleId = null;
-      }
-
-      hero.style.display = 'block';
-      grid.style.display = 'grid';
-      reader.style.display = 'none';
-
-      const used = new Set((state.articles || []).map(a => a.categoryId));
-      const cats = (state.categories || []).filter(c => used.has(c.id));
-      const bar = document.getElementById('cat-bar');
-      bar.innerHTML = '<button class="cat-btn ' + (activeCat === 'all' ? 'active' : '') + '" data-cat="all">All</button>' +
-        cats.map(c => '<button class="cat-btn ' + (activeCat === c.id ? 'active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>').join('');
-      bar.querySelectorAll('button').forEach(btn => {
-        btn.onclick = () => { activeCat = btn.getAttribute('data-cat'); render(); };
-      });
-      const list = (state.articles || []).filter(a => activeCat === 'all' || a.categoryId === activeCat);
-      if (list.length === 0) {
-        grid.style.display = 'block';
-        grid.innerHTML = '<div class="card" style="padding:36px;text-align:center"><h3 style="margin:0 0 8px 0">No news articles published yet.</h3><p style="opacity:0.75">Articles added from the management panel will appear here immediately.</p></div>';
-        return;
-      }
-      grid.innerHTML = list.map(art => {
-        const imgSrc = art.imageUrl ? (art.imageUrl.startsWith('/') && API_ORIGIN ? API_ORIGIN + art.imageUrl : art.imageUrl) : '';
-        const links = (art.links || []).map(l => '<a class="card-link" href="' + esc(l.url) + '">' + esc(l.label) + ' ↗</a>').join('');
-        return '<article class="card">' +
-          '<figure class="card-media"><div class="card-img-wrap">' +
-          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(art.imageCaption || art.title) + '" referrerpolicy="no-referrer" />' : '') +
-          '</div><figcaption>' + esc(art.imageCaption || art.title) + '</figcaption></figure>' +
-          '<div class="card-body"><div class="card-meta"><span class="accent">' + esc(catMap[art.categoryId] || 'General') + '</span>' +
-          (art.isBreaking ? '<span>·</span><span class="accent">Breaking</span>' : '') +
-          '</div><h3><a href="#article-' + esc(art.id) + '" class="open-article-link" data-article-id="' + esc(art.id) + '" style="text-decoration:underline;text-underline-offset:4px">' + esc(art.title) + '</a></h3><p>' + esc(art.content) + '</p>' +
-          '<div style="margin-top:6px"><a href="#article-' + esc(art.id) + '" class="card-link open-article-link" data-article-id="' + esc(art.id) + '">Read full article ↗</a></div>' +
-          (links ? '<div class="card-links">' + links + '</div>' : '') +
-          '</div></article>';
-      }).join('');
-      grid.querySelectorAll('.open-article-link').forEach(el => {
-        el.onclick = (ev) => {
-          ev.preventDefault();
-          openArticle(el.getAttribute('data-article-id'));
-        };
-      });
-    }
-
-    render();
-    if (API_ORIGIN) {
-      fetch(API_ORIGIN + '/api/public/sites/' + encodeURIComponent(state.site.slug))
-        .then(r => r.ok ? r.json() : null)
-        .then(fresh => { if (fresh && fresh.articles) { state = fresh; render(); } })
-        .catch(() => {});
-      fetch(API_ORIGIN + '/api/views', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'site', siteId: state.site.id }),
-        keepalive: true
-      }).catch(() => {});
-    }
-
-    document.getElementById('sub-form').onsubmit = function(e) {
-      e.preventDefault();
-      const email = document.getElementById('sub-email').value.trim();
-      const name = document.getElementById('sub-name').value.trim();
-      const msg = document.getElementById('sub-msg');
-      if (!API_ORIGIN) { msg.textContent = 'A central server connection is required to subscribe.'; return; }
-      fetch(API_ORIGIN + '/api/subscribers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ siteId: state.site.id, email, name })
-      }).then(r => r.json()).then(d => {
-        if (d.error) { msg.textContent = d.error; return; }
-        msg.textContent = d.alreadySubscribed ? 'This email is already subscribed.' : 'Your subscription has been confirmed!';
-        if (!d.alreadySubscribed) document.getElementById('sub-email').value = '';
-      }).catch(() => { msg.textContent = 'Network error.'; });
+    window.selectCategory = (cat) => {
+      state.activeCategory = cat;
+      showHomeView();
+      renderCategories();
+      renderPortal();
     };
+
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.articles.filter((a) => {
+        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+    }
+
+    function renderPortal() {
+      const searchWrap = document.getElementById('searchWrap');
+      const emptyBox = document.getElementById('emptyStateBox');
+      const topSection = document.getElementById('topSection');
+      const trendingAside = document.getElementById('trendingAside');
+      const feedSection = document.getElementById('feedSection');
+      const heroBox = document.getElementById('mainHeroBox');
+      const gridBox = document.getElementById('newsCardsGrid');
+
+      searchWrap.classList.remove('hidden');
+      searchWrap.classList.add('md:flex');
+
+      if (!state.articles.length) {
+        emptyBox.classList.remove('hidden');
+        topSection.classList.add('hidden');
+        topSection.classList.remove('grid');
+        trendingAside.classList.add('hidden');
+        trendingAside.classList.remove('lg:block');
+        feedSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        gridBox.innerHTML = '';
+        document.getElementById('trendingList').innerHTML = '';
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+
+      const top5 = [...state.articles].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+      trendingAside.classList.remove('hidden');
+      trendingAside.classList.add('lg:block');
+      document.getElementById('trendingList').innerHTML = top5.map((a, idx) => `
+        <div onclick="openArticle('${esc(a.id)}')" class="py-3 first:pt-0 last:pb-0 flex items-start gap-3 cursor-pointer">
+          <span class="text-lg font-black font-mono text-blue-500 w-5 shrink-0">0${idx + 1}</span>
+          <div class="space-y-1 min-w-0">
+            <h3 class="text-xs font-bold leading-snug text-slate-900 dark:text-white line-clamp-2">${esc(a.title)}</h3>
+            <div class="text-[10px] font-mono text-slate-400 flex items-center gap-2">
+              <span>${esc(a.category)}</span>
+              <span>•</span>
+              <span><i class="fa-regular fa-eye"></i> ${a.views || 0}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const list = getFilteredArticles();
+      if (!list.length) {
+        emptyBox.classList.remove('hidden');
+        topSection.classList.add('hidden');
+        topSection.classList.remove('grid');
+        feedSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        gridBox.innerHTML = '';
+        return;
+      }
+
+      topSection.classList.remove('hidden');
+      topSection.classList.add('grid');
+      feedSection.classList.remove('hidden');
+
+      document.getElementById('feedHeading').textContent =
+        state.activeCategory === 'All' ? 'All News' : `${state.activeCategory} News`;
+      document.getElementById('totalNewsCount').textContent = `${list.length} articles`;
+
+      const headlineIdx = list.findIndex((x) => x.isHeadline);
+      const heroItem = headlineIdx !== -1 ? list[headlineIdx] : list[0];
+      const remainingItems = list.filter((x) => x.id !== heroItem.id);
+
+      const heroImg = heroItem.media?.[0];
+      heroBox.innerHTML = `
+        <article onclick="openArticle('${esc(heroItem.id)}')"
+          class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition shadow-md group">
+          ${heroImg?.url ? `
+            <figure class="bg-black border-b border-slate-800 overflow-hidden">
+              <img src="${esc(heroImg.url)}" alt="${esc(heroImg.caption || heroItem.title)}"
+                class="w-full h-72 sm:h-96 object-cover group-hover:scale-[1.03] transition duration-500"
+                onerror="this.closest('figure').classList.add('hidden')" />
+              ${heroImg.caption ? `
+                <figcaption class="px-4 py-2.5 text-xs font-bold text-white bg-slate-950 border-t border-slate-800">
+                  ${esc(heroImg.caption)}
+                </figcaption>
+              ` : ''}
+            </figure>
+          ` : ''}
+          <div class="p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="px-3 py-0.5 rounded-full bg-blue-600 text-white font-bold">${esc(heroItem.category)}</span>
+              <span class="text-slate-400">${esc(heroItem.date)} • <i class="fa-regular fa-eye"></i> ${heroItem.views || 0}</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-black leading-tight text-slate-900 dark:text-white">${esc(heroItem.title)}</h1>
+            ${heroItem.summary ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-white/85 leading-relaxed line-clamp-3">${esc(heroItem.summary)}</p>` : ''}
+          </div>
+        </article>
+      `;
+
+      gridBox.innerHTML = remainingItems.map((item) => {
+        const img = item.media?.[0];
+        return `
+          <article onclick="openArticle('${esc(item.id)}')"
+            class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 hover:border-blue-500 cursor-pointer transition flex flex-col shadow-sm group">
+            ${img?.url ? `
+              <figure class="bg-black border-b border-slate-800 overflow-hidden">
+                <img src="${esc(img.url)}" alt="${esc(img.caption || item.title)}" loading="lazy"
+                  class="w-full h-48 object-cover group-hover:scale-105 transition duration-300"
+                  onerror="this.closest('figure').classList.add('hidden')" />
+                ${img.caption ? `
+                  <figcaption class="px-3.5 py-2 text-xs font-bold text-white bg-slate-950 border-t border-slate-800">
+                    ${esc(img.caption)}
+                  </figcaption>
+                ` : ''}
+              </figure>
+            ` : ''}
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                  <span class="text-blue-400 font-bold uppercase">${esc(item.category)}</span>
+                  <span class="text-slate-400">${esc(item.date)}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-black leading-snug text-slate-900 dark:text-white line-clamp-2">${esc(item.title)}</h3>
+                ${item.summary ? `<p class="text-xs text-slate-600 dark:text-white/80 line-clamp-2">${esc(item.summary)}</p>` : ''}
+              </div>
+              <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span><i class="fa-regular fa-eye mr-1"></i>${item.views || 0}</span>
+                <span class="px-2.5 py-1 rounded bg-blue-600 text-white font-sans font-bold">Read More →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.openArticle = (id) => {
+      const idx = state.articles.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+
+      state.articles[idx].views = (state.articles[idx].views || 0) + 1;
+      saveArticlesSilent();
+
+      const art = state.articles[idx];
+      state.currentArticleId = art.id;
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('articleView').classList.remove('hidden');
+
+      document.getElementById('artCategory').textContent = art.category || '';
+      document.getElementById('artDate').textContent = art.date || '';
+      document.getElementById('artViews').textContent = art.views || 0;
+      document.getElementById('artTitle').textContent = art.title || '';
+      document.getElementById('artSummary').textContent = art.summary || '';
+      document.getElementById('artBody').textContent = art.body || '';
+
+      document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
+        <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+          <img src="${esc(m.url)}" alt="${esc(m.caption || art.title)}" class="w-full max-h-[560px] object-contain bg-black"
+            onerror="this.closest('figure').classList.add('hidden')" />
+          ${m.caption ? `
+            <figcaption class="px-4 py-3 text-xs sm:text-sm font-bold text-white bg-slate-900 border-t border-slate-800">
+              ${esc(m.caption)}
+            </figcaption>
+          ` : ''}
+        </figure>
+      `).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function showHomeView() {
+      state.currentArticleId = null;
+      document.getElementById('articleView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+    }
+
+    document.getElementById('backHomeBtn').onclick = () => {
+      showHomeView();
+      renderCategories();
+      renderPortal();
+    };
+
+    document.getElementById('logoHomeBtn').onclick = () => {
+      state.activeCategory = 'All';
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      showHomeView();
+      renderCategories();
+      renderPortal();
+    };
+
+    document.getElementById('searchInput').oninput = (e) => {
+      state.searchQuery = e.target.value;
+      if (state.currentArticleId) showHomeView();
+      renderPortal();
+    };
+
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').className = isDark
+        ? 'fa-solid fa-sun text-sky-400 text-xs'
+        : 'fa-solid fa-moon text-slate-700 text-xs';
+    };
+
+    bus.onmessage = (ev) => {
+      if (ev.data && Array.isArray(ev.data.articles)) {
+        state.articles = ev.data.articles;
+        saveArticlesSilent();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+      if (ev.data && Array.isArray(ev.data.personalAds)) {
+        state.personalAds = ev.data.personalAds;
+        localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.personalAds));
+        renderPersonalAds();
+      }
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY) {
+        loadArticles();
+        renderPersonalAds();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+    });
+
+    loadArticles();
+    renderPersonalAds();
+    renderCategories();
+    renderPortal();
   </script>
 </body>
 </html>
