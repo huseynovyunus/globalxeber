@@ -132,8 +132,8 @@
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
-    <div id="artMediaGallery" class="space-y-4"></div>
+  <article id="articleView" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <div id="artMediaGallery" class="space-y-3 max-w-2xl mx-auto"></div>
 
     <div class="space-y-2 pt-1">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -900,12 +900,12 @@
       document.getElementById('artBody').textContent = art.body || '';
 
       document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lg">
+        <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-md">
           <img src="${esc(m.url)}" alt="${esc(m.caption || art.title)}"
-            class="w-full max-h-[440px] sm:max-h-[560px] object-contain bg-black"
+            class="w-full max-h-[280px] sm:max-h-[340px] object-contain bg-black"
             onerror="this.closest('figure').classList.add('hidden')" />
           ${m.caption ? `
-            <figcaption class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 border-t border-slate-800">
+            <figcaption class="px-3.5 py-2 text-xs font-bold text-white bg-slate-900 border-t border-slate-800">
               ${esc(m.caption)}
             </figcaption>
           ` : ''}
