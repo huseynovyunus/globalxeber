@@ -674,7 +674,7 @@
     window.selectCategory = (cat) => {
       state.activeCategory = cat;
       state.heroIndex = 0;
-      showHomeView();
+      showHomeView(false);
       renderCategories();
       renderPortal();
     };
@@ -876,15 +876,19 @@
       ensureHeroAutoSlide();
     }
 
-    window.openArticle = (id) => {
-      const idx = state.allArticles.findIndex((x) => x.id === id);
-      if (idx === -1) return;
+    function renderArticleView(art, incrementView = false) {
+      if (!art) return;
 
-      state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
-      saveArticlesSilent();
-      filterBySite();
+      if (incrementView) {
+        const idx = state.allArticles.findIndex((x) => x.id === art.id);
+        if (idx !== -1) {
+          state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
+          saveArticlesSilent();
+          filterBySite();
+          art = state.allArticles[idx];
+        }
+      }
 
-      const art = state.allArticles[idx];
       state.currentArticleId = art.id;
 
       document.getElementById('homeView').classList.add('hidden');
@@ -921,19 +925,73 @@
 
       refreshAdSense();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openArticle = (id, pushHistory = true) => {
+      const art = state.allArticles.find((x) => x.id === id);
+      if (!art) return;
+
+      if (pushHistory) {
+        try {
+          const targetUrl = `${window.location.pathname}${window.location.search}#article=${encodeURIComponent(id)}`;
+          window.history.pushState({ articleId: id }, '', targetUrl);
+        } catch {}
+      }
+
+      renderArticleView(art, pushHistory);
     };
 
-    function showHomeView() {
+    function showHomeView(syncHistory = false) {
       state.currentArticleId = null;
       document.getElementById('articleView').classList.add('hidden');
       document.getElementById('homeView').classList.remove('hidden');
+
+      if (syncHistory) {
+        try {
+          const cleanUrl = `${window.location.pathname}${window.location.search}`;
+          window.history.pushState({ articleId: null }, '', cleanUrl);
+        } catch {}
+      }
+
       ensureHeroAutoSlide();
     }
 
-    document.getElementById('backHomeBtn').onclick = () => {
-      showHomeView();
+    window.addEventListener('popstate', (event) => {
+      const stateId = event.state?.articleId;
+      if (stateId) {
+        const art = state.allArticles.find((x) => x.id === stateId);
+        if (art) {
+          renderArticleView(art, false);
+          return;
+        }
+      }
+      syncRouteFromLocation();
+    });
+
+    function syncRouteFromLocation() {
+      const h = window.location.hash || '';
+      const match = h.match(/^#article=(.+)$/);
+      if (match && match[1]) {
+        const id = decodeURIComponent(match[1]);
+        const art = state.allArticles.find((x) => x.id === id);
+        if (art) {
+          renderArticleView(art, false);
+          return;
+        }
+      }
+      showHomeView(false);
       renderCategories();
       renderPortal();
+    }
+
+    document.getElementById('backHomeBtn').onclick = () => {
+      if (window.history.length > 1 && (window.location.hash || '').startsWith('#article=')) {
+        window.history.back();
+      } else {
+        showHomeView(true);
+        renderCategories();
+        renderPortal();
+      }
     };
 
     document.getElementById('logoHomeBtn').onclick = () => {
@@ -941,7 +999,7 @@
       state.searchQuery = '';
       state.heroIndex = 0;
       document.getElementById('searchInput').value = '';
-      showHomeView();
+      showHomeView(true);
       renderCategories();
       renderPortal();
     };
@@ -950,6 +1008,7 @@
       state.activeCategory = 'All';
       state.searchQuery = '';
       document.getElementById('searchInput').value = '';
+      showHomeView(true);
       renderCategories();
       renderPortal();
       document.getElementById('featuredSection').scrollIntoView({ behavior: 'smooth' });
@@ -958,7 +1017,7 @@
     document.getElementById('searchInput').oninput = (e) => {
       state.searchQuery = e.target.value;
       state.heroIndex = 0;
-      if (state.currentArticleId) showHomeView();
+      if (state.currentArticleId) showHomeView(true);
       renderPortal();
     };
 
@@ -1005,8 +1064,7 @@
       lastStorageSnapshot = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
     } catch {}
     renderPersonalAds();
-    renderCategories();
-    renderPortal();
+    syncRouteFromLocation();
   </script>
 </body>
 </html>
