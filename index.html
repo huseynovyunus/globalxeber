@@ -25,37 +25,6 @@
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
-  <!-- Top Utility / Live Strip -->
-  <div class="bg-[#060c1d] text-slate-300 border-b border-blue-500/20 px-3 sm:px-6 py-1.5 text-[11px]">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <span id="liveDateText" class="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-regular fa-calendar text-sky-400"></i>
-          <span>November 30, 2026</span>
-        </span>
-        <span id="liveClockText" class="inline-flex items-center gap-1 font-medium tabular-nums whitespace-nowrap">
-          <i class="fa-regular fa-clock text-sky-400"></i>
-          <span>12:15</span>
-        </span>
-        <span class="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-location-dot text-sky-400"></i>
-          <span>Baku, Azerbaijan</span>
-        </span>
-      </div>
-
-      <div id="topLiveTicker" class="flex items-center gap-2 min-w-0">
-        <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-black text-[10px] tracking-wider uppercase inline-flex items-center gap-1 shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-          LIVE
-        </span>
-        <span id="liveTickerText" class="text-slate-200 font-semibold truncate">
-          Azerbaijan's GDP growth reached 4.8%
-        </span>
-        <i class="fa-solid fa-arrow-trend-up text-emerald-400 shrink-0"></i>
-      </div>
-    </div>
-  </div>
-
   <!-- Optional Personal / Ordered Ads Bar -->
   <section id="personalAdZone" class="hidden bg-blue-600/15 dark:bg-blue-950/50 border-b border-blue-500/25 px-3 sm:px-6 py-2">
     <div id="personalAdsContainer" class="max-w-7xl mx-auto space-y-1.5"></div>
@@ -378,25 +347,6 @@
         savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
       } catch {}
       applyTheme(savedTheme !== 'light');
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const dateEl = document.querySelector('#liveDateText span');
-      const clockEl = document.querySelector('#liveClockText span');
-      if (dateEl) {
-        dateEl.textContent = now.toLocaleDateString('en-US', {
-          month: 'long',
-          day: 'numeric',
-          year: 'numeric'
-        });
-      }
-      if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString('en-GB', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
     }
 
     function filterBySite() {
@@ -834,8 +784,6 @@
     });
 
     initTheme();
-    updateClock();
-    setInterval(updateClock, 30000);
     loadArticles();
     renderPersonalAds();
     initAdSenseUnits();
