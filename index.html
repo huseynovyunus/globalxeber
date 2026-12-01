@@ -132,24 +132,24 @@
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <div class="flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-4 gap-2">
-      <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-        <i class="fa-regular fa-eye text-[11px]"></i>
-        <strong id="artViews">0</strong>
+  <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <div id="artMediaGallery" class="space-y-4"></div>
+
+    <div class="space-y-2 pt-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-bold"></span>
+          <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+        </div>
+        <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+          <i class="fa-regular fa-eye text-[11px]"></i>
+          <strong id="artViews">0</strong>
+        </div>
       </div>
+      <h1 id="artTitle" class="text-xl sm:text-3xl font-black leading-snug text-slate-900 dark:text-white break-words"></h1>
+      <p id="artSummary" class="text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
 
-    <div class="space-y-3">
-      <div class="flex flex-wrap items-center gap-2.5 text-xs">
-        <span id="artCategory" class="px-3 py-1 rounded-full bg-blue-600 text-white font-bold"></span>
-        <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
-      </div>
-      <h1 id="artTitle" class="text-2xl sm:text-4xl font-black leading-tight text-slate-900 dark:text-white break-words"></h1>
-      <p id="artSummary" class="text-sm sm:text-base text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3.5 font-medium break-words"></p>
-    </div>
-
-    <div id="artMediaGallery" class="space-y-5"></div>
     <div id="artBody" class="text-sm sm:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
 
     <!-- AdSense Slot: Article Reader Bottom -->
@@ -905,7 +905,7 @@
             class="w-full max-h-[440px] sm:max-h-[560px] object-contain bg-black"
             onerror="this.closest('figure').classList.add('hidden')" />
           ${m.caption ? `
-            <figcaption class="px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 border-t border-slate-800">
+            <figcaption class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 border-t border-slate-800">
               ${esc(m.caption)}
             </figcaption>
           ` : ''}
