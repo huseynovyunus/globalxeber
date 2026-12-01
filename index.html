@@ -226,7 +226,6 @@
         body: 'Baku continues to expand its urban infrastructure, smart transit systems, and coastal public spaces while welcoming international investment and cultural initiatives.',
         date: 'November 30, 2026',
         views: 25600,
-        comments: 128,
         isHeadline: true,
         media: [{ url: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1400&q=80', caption: 'Baku skyline' }]
       },
@@ -341,7 +340,6 @@
         body: String(raw.body || raw.content || raw.text || '').trim(),
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
         views: Number(raw.views || 0),
-        comments: Number(raw.comments || 0),
         media: mediaList
       };
     }
@@ -488,8 +486,6 @@
         (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
       );
 
-      // If no explicit ?site= parameter was passed and the filtered list is empty while articles exist,
-      // show all published articles so admin updates never appear blank.
       if (!state.hasExplicitSiteParam && siteArticles.length === 0 && state.allArticles.length > 0) {
         state.articles = [...state.allArticles];
       } else {
@@ -507,7 +503,6 @@
     }
 
     function readFallbackPayload() {
-      // Check URL hash (#sync=...) or window.name for cross-tab file:// transfers
       try {
         if (window.location.hash && window.location.hash.startsWith('#sync=')) {
           const decoded = decodeURIComponent(window.location.hash.slice(6));
@@ -785,10 +780,6 @@
                       <i class="fa-regular fa-eye text-sky-400"></i>
                       <span>${formatViews(heroItem.views)}</span>
                     </span>
-                    <span class="inline-flex items-center gap-1.5">
-                      <i class="fa-regular fa-comment text-sky-400"></i>
-                      <span>${heroItem.comments || 0}</span>
-                    </span>
                   </div>
 
                   <span class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-lg shadow-blue-600/30">
@@ -976,19 +967,16 @@
       applyTheme(nextDark);
     };
 
-    // Listen to BroadcastChannel messages in any format from admin panel
     bus.onmessage = (ev) => {
       const data = ev.data?.payload || ev.data;
       applyIncomingData(data);
     };
 
-    // Also listen to postMessage if opened via window.open or iframe
     window.addEventListener('message', (ev) => {
       const data = ev.data?.payload || ev.data;
       applyIncomingData(data);
     });
 
-    // Listen to localStorage changes across tabs
     window.addEventListener('storage', (e) => {
       if (!e.key || e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY || e.key === ACTIVE_SITE_KEY) {
         loadArticles();
@@ -998,7 +986,6 @@
       }
     });
 
-    // Lightweight periodic sync check (every 1.5s) in case browser throttles storage events
     setInterval(() => {
       try {
         const snap = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
