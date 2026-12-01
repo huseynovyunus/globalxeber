@@ -65,7 +65,7 @@
         </div>
       </div>
 
-      <!-- Single Theme Toggle Button (Sun in Dark Mode, Moon in Light Mode) -->
+      <!-- Single Theme Toggle Button -->
       <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
         class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
         <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
@@ -180,13 +180,15 @@
     const DEFAULT_SITE_ID = 'qlobalxeber';
     const STORAGE_KEY = 'azerportal_full_news_v1';
     const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
+    const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
     const THEME_KEY = 'azerportal_theme_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Continuous right-to-left hero slide interval (independent of arrows/hover)
+    // Continuous right-to-left hero slide interval
     const HERO_AUTO_INTERVAL = 5000;
     let heroTimer = null;
+    let lastStorageSnapshot = '';
 
     // 4 small cards per row on desktop; show AdSense block after every 4 rows
     const CARDS_PER_ROW = 4;
@@ -309,11 +311,44 @@
 
     function getActiveSiteId() {
       const params = new URLSearchParams(window.location.search);
-      return (params.get('site') || DEFAULT_SITE_ID).trim();
+      const fromUrl = (params.get('site') || params.get('siteId') || '').trim();
+      if (fromUrl) return fromUrl;
+      try {
+        const storedSite = (localStorage.getItem(ACTIVE_SITE_KEY) || '').trim();
+        if (storedSite) return storedSite;
+      } catch {}
+      return DEFAULT_SITE_ID;
+    }
+
+    function normalizeArticle(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      let mediaList = [];
+      if (Array.isArray(raw.media)) {
+        mediaList = raw.media.map((m) =>
+          typeof m === 'string' ? { url: m, caption: '' } : m
+        ).filter((m) => m && m.url);
+      } else if (raw.image || raw.imageUrl || raw.img || raw.photo) {
+        mediaList = [{ url: raw.image || raw.imageUrl || raw.img || raw.photo, caption: '' }];
+      }
+
+      return {
+        ...raw,
+        id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        siteId: String(raw.siteId || raw.site || DEFAULT_SITE_ID).trim(),
+        category: String(raw.category || 'Gündəm').trim(),
+        title: String(raw.title || raw.headline || '').trim(),
+        summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
+        body: String(raw.body || raw.content || raw.text || '').trim(),
+        date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
+        views: Number(raw.views || 0),
+        comments: Number(raw.comments || 0),
+        media: mediaList
+      };
     }
 
     let state = {
       siteId: getActiveSiteId(),
+      hasExplicitSiteParam: new URLSearchParams(window.location.search).has('site') || new URLSearchParams(window.location.search).has('siteId'),
       allArticles: [],
       allPersonalAds: [],
       articles: [],
@@ -448,29 +483,117 @@
     }
 
     function filterBySite() {
-      state.articles = state.allArticles.filter(
+      state.siteId = getActiveSiteId();
+      const siteArticles = state.allArticles.filter(
         (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
       );
-      state.personalAds = state.allPersonalAds.filter(
+
+      // If no explicit ?site= parameter was passed and the filtered list is empty while articles exist,
+      // show all published articles so admin updates never appear blank.
+      if (!state.hasExplicitSiteParam && siteArticles.length === 0 && state.allArticles.length > 0) {
+        state.articles = [...state.allArticles];
+      } else {
+        state.articles = siteArticles;
+      }
+
+      const siteAds = state.allPersonalAds.filter(
         (ad) => (ad.siteId || DEFAULT_SITE_ID) === state.siteId
       );
+      if (!state.hasExplicitSiteParam && siteAds.length === 0 && state.allPersonalAds.length > 0) {
+        state.personalAds = [...state.allPersonalAds];
+      } else {
+        state.personalAds = siteAds;
+      }
+    }
+
+    function readFallbackPayload() {
+      // Check URL hash (#sync=...) or window.name for cross-tab file:// transfers
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+          const decoded = decodeURIComponent(window.location.hash.slice(6));
+          const parsed = JSON.parse(decoded);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch {}
+      try {
+        if (window.name && window.name.startsWith('AZERPORTAL_SYNC:')) {
+          const parsed = JSON.parse(window.name.slice('AZERPORTAL_SYNC:'.length));
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch {}
+      return null;
+    }
+
+    function applyIncomingData(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      let changed = false;
+
+      if (payload.activeSiteId || payload.siteId) {
+        state.siteId = String(payload.activeSiteId || payload.siteId).trim();
+        try {
+          localStorage.setItem(ACTIVE_SITE_KEY, state.siteId);
+        } catch {}
+      }
+
+      const incomingArticles = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload.articles)
+          ? payload.articles
+          : Array.isArray(payload.news)
+            ? payload.news
+            : null;
+
+      if (incomingArticles) {
+        state.allArticles = incomingArticles.map(normalizeArticle).filter(Boolean);
+        saveArticlesSilent();
+        changed = true;
+      }
+
+      const incomingAds = Array.isArray(payload.personalAds)
+        ? payload.personalAds
+        : Array.isArray(payload.ads)
+          ? payload.ads
+          : null;
+
+      if (incomingAds) {
+        state.allPersonalAds = incomingAds;
+        try {
+          localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.allPersonalAds));
+        } catch {}
+        changed = true;
+      }
+
+      if (changed) {
+        filterBySite();
+        renderPersonalAds();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+      return changed;
     }
 
     function loadArticles() {
+      const fallback = readFallbackPayload();
+      if (fallback) {
+        applyIncomingData(fallback);
+      }
+
       let hasStoredArticles = false;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw !== null) {
           hasStoredArticles = true;
           const saved = JSON.parse(raw || '[]');
-          state.allArticles = Array.isArray(saved) ? saved : [];
+          state.allArticles = Array.isArray(saved)
+            ? saved.map(normalizeArticle).filter(Boolean)
+            : [];
         }
       } catch {
         state.allArticles = [];
       }
 
-      if (!hasStoredArticles) {
-        state.allArticles = [...SAMPLE_ARTICLES];
+      if (!hasStoredArticles && !state.allArticles.length) {
+        state.allArticles = SAMPLE_ARTICLES.map(normalizeArticle).filter(Boolean);
       }
 
       try {
@@ -531,9 +654,10 @@
         .map((a) => a.category)
         .filter((c) => c && !CATEGORY_META.some((m) => m.name === c));
 
+      const uniqueExtra = [...new Set(extraCats)];
       const items = [
         ...CATEGORY_META,
-        ...extraCats.map((c) => ({ name: c, label: c, icon: 'fa-tag' }))
+        ...uniqueExtra.map((c) => ({ name: c, label: c, icon: 'fa-tag' }))
       ];
 
       nav.innerHTML = items.map((item) => {
@@ -750,7 +874,6 @@
           </div>
         `;
 
-        // After every 4 rows of small cards, render an AdSense block below them
         if ((rowIdx + 1) % AD_ROW_INTERVAL === 0) {
           feedHtml += buildEveryFourRowsAdHtml(adBlockIndex);
           adBlockIndex += 1;
@@ -853,25 +976,21 @@
       applyTheme(nextDark);
     };
 
+    // Listen to BroadcastChannel messages in any format from admin panel
     bus.onmessage = (ev) => {
-      if (ev.data && Array.isArray(ev.data.articles)) {
-        state.allArticles = ev.data.articles;
-        saveArticlesSilent();
-      }
-      if (ev.data && Array.isArray(ev.data.personalAds)) {
-        state.allPersonalAds = ev.data.personalAds;
-        try {
-          localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.allPersonalAds));
-        } catch {}
-      }
-      filterBySite();
-      renderPersonalAds();
-      renderCategories();
-      if (!state.currentArticleId) renderPortal();
+      const data = ev.data?.payload || ev.data;
+      applyIncomingData(data);
     };
 
+    // Also listen to postMessage if opened via window.open or iframe
+    window.addEventListener('message', (ev) => {
+      const data = ev.data?.payload || ev.data;
+      applyIncomingData(data);
+    });
+
+    // Listen to localStorage changes across tabs
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY) {
+      if (!e.key || e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY || e.key === ACTIVE_SITE_KEY) {
         loadArticles();
         renderPersonalAds();
         renderCategories();
@@ -879,8 +998,25 @@
       }
     });
 
+    // Lightweight periodic sync check (every 1.5s) in case browser throttles storage events
+    setInterval(() => {
+      try {
+        const snap = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
+        if (snap !== lastStorageSnapshot) {
+          lastStorageSnapshot = snap;
+          loadArticles();
+          renderPersonalAds();
+          renderCategories();
+          if (!state.currentArticleId) renderPortal();
+        }
+      } catch {}
+    }, 1500);
+
     initTheme();
     loadArticles();
+    try {
+      lastStorageSnapshot = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
+    } catch {}
     renderPersonalAds();
     renderCategories();
     renderPortal();
