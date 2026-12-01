@@ -727,10 +727,7 @@
         </article>
       `;
 
-      const heroIds = new Set(heroSlides.map((x) => x.id));
-      const remainingItems = list.filter((x) => !heroIds.has(x.id));
-      const sideItems = remainingItems.slice(0, 3);
-
+      const sideItems = list.filter((x) => x.id !== heroItem.id).slice(0, 3);
       sideBox.innerHTML = sideItems.map((item) => {
         const thumb = item.media?.[0]?.url || '';
         return `
@@ -767,8 +764,7 @@
         <span>${state.activeCategory === 'All' ? 'Most Read News' : `${state.activeCategory} News`}</span>
       `;
 
-      const sideIds = new Set(sideItems.map((x) => x.id));
-      const gridItems = remainingItems.filter((x) => !sideIds.has(x.id));
+      const gridItems = list.filter((x) => x.id !== heroItem.id);
       const rows = [];
       for (let i = 0; i < gridItems.length; i += CARDS_PER_ROW) {
         rows.push(gridItems.slice(i, i + CARDS_PER_ROW));
