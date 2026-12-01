@@ -21,29 +21,16 @@
       background: rgba(10, 17, 34, 0.82);
       backdrop-filter: blur(12px);
     }
-    @keyframes slideRightToLeft {
-      0% {
-        opacity: 0.25;
-        transform: translateX(36px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-    .hero-slide-rtl {
-      animation: slideRightToLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
   <!-- Main Header & Navigation -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-6">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
       <!-- Logo -->
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 group-hover:scale-105 transition">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
           A
         </div>
         <div>
@@ -73,11 +60,11 @@
     </div>
 
     <!-- Category Pills -->
-    <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
+    <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
   <!-- Home Portal View -->
-  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-4 space-y-5">
 
     <!-- Empty State -->
     <section id="emptyStateBox" class="hidden rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
@@ -88,10 +75,27 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Add articles from the admin panel or switch site/category.</p>
     </section>
 
-    <!-- Featured Split: Left Hero (Big Image) + Right Side Stories -->
-    <section id="featuredSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+    <!-- Featured Split: Left Hero + Right AdSense Slot -->
+    <section id="featuredSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
       <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
-      <aside id="sideFeaturedBox" class="lg:col-span-4 flex flex-col justify-between gap-2.5 min-w-0"></aside>
+      <aside id="sideFeaturedBox" class="lg:col-span-4 min-w-0 flex">
+        <div class="w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 p-3.5 flex flex-col justify-between shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center pb-2 border-b border-slate-200/80 dark:border-white/10">
+            Advertisement
+          </div>
+          <div class="flex-1 flex items-center justify-center py-3 min-h-[220px]">
+            <ins class="adsbygoogle block w-full"
+              style="display:block"
+              data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+              data-ad-slot="1111111111"
+              data-ad-format="auto"
+              data-full-width-responsive="true"></ins>
+          </div>
+          <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
+            Sponsored Space
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- AdSense Slot: Mid Section Banner -->
@@ -167,10 +171,9 @@
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Continuous right-to-left hero slide interval
+    // Continuous hero slide interval
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
-    const SIDE_STORIES_LIMIT = 4;
     let heroTimer = null;
     let lastStorageSnapshot = '';
 
@@ -404,7 +407,7 @@
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
-                class="w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
           </div>
@@ -627,7 +630,6 @@
       const emptyBox = document.getElementById('emptyStateBox');
       const featuredSection = document.getElementById('featuredSection');
       const heroBox = document.getElementById('heroFeaturedBox');
-      const sideBox = document.getElementById('sideFeaturedBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
 
@@ -638,7 +640,6 @@
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
         heroBox.innerHTML = '';
-        sideBox.innerHTML = '';
         gridBox.innerHTML = '';
         return;
       }
@@ -656,11 +657,11 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 hover:border-sky-400 cursor-pointer group shadow-xl bg-[#081229]">
-          <div key="${esc(heroItem.id)}-${safeHeroIdx}" class="hero-slide-rtl relative w-full h-full">
+          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
-                class="w-full h-full object-cover brightness-110 group-hover:scale-105 transition duration-500"
+                class="w-full h-full object-cover"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
             <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/70 via-[#040814]/15 to-[#040814]/25"></div>
@@ -718,39 +719,6 @@
           ` : ''}
         </article>
       `;
-
-      // Right side shows up to 4 latest items (excluding currently active hero)
-      const sideItems = list.filter((x) => x.id !== heroItem.id).slice(0, SIDE_STORIES_LIMIT);
-      sideBox.innerHTML = sideItems.map((item) => {
-        const thumb = item.media?.[0]?.url || '';
-        return `
-          <article onclick="openArticle('${esc(item.id)}')"
-            class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 p-2 flex items-center gap-3 cursor-pointer transition group shadow-sm">
-            <div class="w-24 sm:w-28 aspect-video rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-slate-700/60">
-              ${thumb ? `
-                <img src="${esc(thumb)}" alt="${esc(item.title)}" loading="lazy"
-                  class="w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
-                  onerror="this.classList.add('hidden')" />
-              ` : ''}
-            </div>
-            <div class="min-w-0 flex-1 space-y-1">
-              <h2 class="text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
-                ${esc(item.title)}
-              </h2>
-              <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-                <span class="inline-flex items-center gap-1">
-                  <i class="fa-regular fa-calendar"></i>
-                  <span>${esc(item.date || '')}</span>
-                </span>
-                <span class="inline-flex items-center gap-1">
-                  <i class="fa-regular fa-eye"></i>
-                  <span>${formatViews(item.views)}</span>
-                </span>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
 
       document.getElementById('feedHeading').innerHTML = `
         <i class="fa-solid fa-fire text-orange-500"></i>
@@ -822,7 +790,7 @@
       document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
         <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
-            class="w-full h-full object-cover brightness-105"
+            class="w-full h-full object-cover"
             onerror="this.closest('figure').classList.add('hidden')" />
         </figure>
       `).join('');
