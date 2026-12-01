@@ -493,18 +493,18 @@
           class="relative h-full min-h-[340px] sm:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 hover:border-sky-400 cursor-pointer group shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
-              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              class="absolute inset-0 w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-500"
               onerror="this.classList.add('hidden')" />
           ` : ''}
-          <div class="absolute inset-0 bg-gradient-to-t from-[#040814] via-[#040814]/55 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/90 via-[#040814]/25 to-transparent"></div>
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/65 hover:bg-blue-600 text-white border border-white/20 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-blue-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/65 hover:bg-blue-600 text-white border border-white/20 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-blue-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
@@ -515,17 +515,17 @@
                 ${esc(heroItem.category || 'NEWS')}
               </span>
             </div>
-            <h1 class="text-2xl sm:text-4xl font-black leading-tight text-white max-w-2xl">
+            <h1 class="text-2xl sm:text-4xl font-black leading-tight text-white max-w-2xl drop-shadow">
               ${esc(heroItem.title)}
             </h1>
             ${heroItem.summary ? `
-              <p class="text-xs sm:text-sm text-slate-200/90 max-w-xl line-clamp-2">
+              <p class="text-xs sm:text-sm text-slate-100 max-w-xl line-clamp-2 drop-shadow">
                 ${esc(heroItem.summary)}
               </p>
             ` : ''}
 
             <div class="pt-2 flex items-center justify-between gap-3 flex-wrap">
-              <div class="flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-300 font-medium tabular-nums">
+              <div class="flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
                 <span class="inline-flex items-center gap-1.5">
                   <i class="fa-regular fa-calendar text-sky-400"></i>
                   <span>${esc(heroItem.date || '')}</span>
@@ -555,10 +555,10 @@
         return `
           <article onclick="openArticle('${esc(item.id)}')"
             class="flex-1 rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 p-3 flex items-center gap-3.5 cursor-pointer transition group shadow-sm">
-            <div class="w-24 sm:w-28 h-20 sm:h-24 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-slate-800">
+            <div class="w-24 sm:w-28 h-20 sm:h-24 rounded-xl overflow-hidden bg-slate-800 shrink-0 border border-slate-700/60">
               ${thumb ? `
                 <img src="${esc(thumb)}" alt="${esc(item.title)}" loading="lazy"
-                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  class="w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
                   onerror="this.classList.add('hidden')" />
               ` : ''}
             </div>
@@ -595,10 +595,10 @@
             class="relative h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md bg-[#081229]">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
-                class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                class="absolute inset-0 w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814] via-[#040814]/45 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/90 via-[#040814]/20 to-transparent"></div>
 
             <div class="relative z-10 h-full p-4 flex flex-col justify-between">
               <div>
@@ -608,10 +608,10 @@
               </div>
 
               <div class="space-y-2">
-                <h3 class="text-sm sm:text-base font-extrabold leading-snug text-white line-clamp-2">
+                <h3 class="text-sm sm:text-base font-extrabold leading-snug text-white line-clamp-2 drop-shadow">
                   ${esc(item.title)}
                 </h3>
-                <div class="flex items-center justify-between text-[11px] text-slate-300 font-medium tabular-nums pt-1 border-t border-white/15">
+                <div class="flex items-center justify-between text-[11px] text-slate-200 font-medium tabular-nums pt-1 border-t border-white/15">
                   <span class="inline-flex items-center gap-1">
                     <i class="fa-regular fa-calendar"></i>
                     <span>${esc(item.date || '')}</span>
