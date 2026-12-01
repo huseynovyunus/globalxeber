@@ -57,13 +57,10 @@
         </div>
       </div>
 
-      <!-- Theme Switch -->
-      <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
-        class="h-9 px-2.5 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 flex items-center gap-2 cursor-pointer shrink-0 transition">
-        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs shadow">
-          <i id="themeIcon" class="fa-solid fa-sun"></i>
-        </span>
-        <i class="fa-regular fa-moon text-slate-500 dark:text-slate-300 text-xs hidden sm:inline"></i>
+      <!-- Single Theme Toggle Button (Sun in Dark Mode, Moon in Light Mode) -->
+      <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
+        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+        <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
       </button>
     </div>
 
@@ -332,9 +329,15 @@
 
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeToggleBtn');
       const icon = document.getElementById('themeIcon');
       if (icon) {
-        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        icon.className = isDark
+          ? 'fa-solid fa-sun text-amber-400 text-sm'
+          : 'fa-solid fa-moon text-slate-700 text-sm';
+      }
+      if (btn) {
+        btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
       }
       try {
         localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
