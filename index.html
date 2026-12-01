@@ -94,14 +94,6 @@
       <aside id="sideFeaturedBox" class="lg:col-span-4 flex flex-col justify-between gap-3 min-w-0"></aside>
     </section>
 
-    <!-- Personal / Ordered Ad (Wider Banner Layout) -->
-    <section id="personalAdZone" class="hidden w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 px-4 sm:px-7 py-3.5 shadow-sm">
-      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center mb-2">
-        Sponsored
-      </div>
-      <div id="personalAdsContainer" class="space-y-2.5"></div>
-    </section>
-
     <!-- AdSense Slot: Mid Section Banner -->
     <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
       <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
@@ -175,7 +167,6 @@
   <script>
     const DEFAULT_SITE_ID = 'qlobalxeber';
     const STORAGE_KEY = 'azerportal_full_news_v1';
-    const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
     const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
     const THEME_KEY = 'azerportal_theme_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
@@ -344,9 +335,7 @@
       siteId: getActiveSiteId(),
       hasExplicitSiteParam: new URLSearchParams(window.location.search).has('site') || new URLSearchParams(window.location.search).has('siteId'),
       allArticles: [],
-      allPersonalAds: [],
       articles: [],
-      personalAds: [],
       activeCategory: 'All',
       searchQuery: '',
       currentArticleId: null,
@@ -486,15 +475,6 @@
       } else {
         state.articles = siteArticles;
       }
-
-      const siteAds = state.allPersonalAds.filter(
-        (ad) => (ad.siteId || DEFAULT_SITE_ID) === state.siteId
-      );
-      if (!state.hasExplicitSiteParam && siteAds.length === 0 && state.allPersonalAds.length > 0) {
-        state.personalAds = [...state.allPersonalAds];
-      } else {
-        state.personalAds = siteAds;
-      }
     }
 
     function readFallbackPayload() {
@@ -539,23 +519,8 @@
         changed = true;
       }
 
-      const incomingAds = Array.isArray(payload.personalAds)
-        ? payload.personalAds
-        : Array.isArray(payload.ads)
-          ? payload.ads
-          : null;
-
-      if (incomingAds) {
-        state.allPersonalAds = incomingAds;
-        try {
-          localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(state.allPersonalAds));
-        } catch {}
-        changed = true;
-      }
-
       if (changed) {
         filterBySite();
-        renderPersonalAds();
         renderCategories();
         if (!state.currentArticleId) renderPortal();
       }
@@ -586,13 +551,6 @@
         state.allArticles = SAMPLE_ARTICLES.map(normalizeArticle).filter(Boolean);
       }
 
-      try {
-        const savedAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
-        state.allPersonalAds = Array.isArray(savedAds) ? savedAds : [];
-      } catch {
-        state.allPersonalAds = [];
-      }
-
       filterBySite();
     }
 
@@ -600,42 +558,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.allArticles));
       } catch {}
-    }
-
-    function renderPersonalAds() {
-      const zone = document.getElementById('personalAdZone');
-      const container = document.getElementById('personalAdsContainer');
-      const activeAds = state.personalAds.filter(
-        (ad) => ad && ad.isActive !== false && (String(ad.title || '').trim() || String(ad.linkUrl || '').trim())
-      );
-
-      if (!activeAds.length) {
-        zone.classList.add('hidden');
-        container.innerHTML = '';
-        return;
-      }
-
-      zone.classList.remove('hidden');
-      container.innerHTML = activeAds.map((ad) => `
-        <div class="w-full min-h-[104px] sm:min-h-[120px] flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 dark:bg-[#060d1f] border border-slate-200 dark:border-blue-500/20 rounded-xl px-5 sm:px-7 py-4">
-          <div class="text-center sm:text-left flex-1 min-w-0 space-y-1">
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-              ${esc(ad.title || ad.linkUrl)}
-            </div>
-            ${ad.subtitle ? `
-              <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
-                ${esc(ad.subtitle)}
-              </div>
-            ` : ''}
-          </div>
-          ${ad.linkUrl ? `
-            <a href="${esc(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"
-              class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold whitespace-nowrap transition shrink-0 shadow-sm">
-              ${esc(ad.ctaLabel || 'Learn More')} →
-            </a>
-          ` : ''}
-        </div>
-      `).join('');
     }
 
     function renderCategories() {
@@ -1010,9 +932,8 @@
     });
 
     window.addEventListener('storage', (e) => {
-      if (!e.key || e.key === STORAGE_KEY || e.key === PERSONAL_ADS_KEY || e.key === ACTIVE_SITE_KEY) {
+      if (!e.key || e.key === STORAGE_KEY || e.key === ACTIVE_SITE_KEY) {
         loadArticles();
-        renderPersonalAds();
         renderCategories();
         if (!state.currentArticleId) renderPortal();
       }
@@ -1020,11 +941,10 @@
 
     setInterval(() => {
       try {
-        const snap = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
+        const snap = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
         if (snap !== lastStorageSnapshot) {
           lastStorageSnapshot = snap;
           loadArticles();
-          renderPersonalAds();
           renderCategories();
           if (!state.currentArticleId) renderPortal();
         }
@@ -1034,9 +954,8 @@
     initTheme();
     loadArticles();
     try {
-      lastStorageSnapshot = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(PERSONAL_ADS_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
+      lastStorageSnapshot = `${localStorage.getItem(STORAGE_KEY) || ''}::${localStorage.getItem(ACTIVE_SITE_KEY) || ''}`;
     } catch {}
-    renderPersonalAds();
     syncRouteFromLocation();
   </script>
 </body>
