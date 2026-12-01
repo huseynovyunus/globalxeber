@@ -133,11 +133,7 @@
 
   <!-- Full Article Reader View -->
   <article id="articleView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 gap-2">
-      <button id="backHomeBtn" type="button"
-        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-        ← Back to News
-      </button>
+    <div class="flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-4 gap-2">
       <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
         <i class="fa-regular fa-eye text-[11px]"></i>
         <strong id="artViews">0</strong>
@@ -983,16 +979,6 @@
       renderCategories();
       renderPortal();
     }
-
-    document.getElementById('backHomeBtn').onclick = () => {
-      if (window.history.length > 1 && (window.location.hash || '').startsWith('#article=')) {
-        window.history.back();
-      } else {
-        showHomeView(true);
-        renderCategories();
-        renderPortal();
-      }
-    };
 
     document.getElementById('logoHomeBtn').onclick = () => {
       state.activeCategory = 'All';
