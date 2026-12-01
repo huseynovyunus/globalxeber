@@ -169,6 +169,7 @@
 
     // Continuous right-to-left hero slide interval
     const HERO_AUTO_INTERVAL = 5000;
+    const HERO_LATEST_LIMIT = 5;
     let heroTimer = null;
     let lastStorageSnapshot = '';
 
@@ -356,13 +357,20 @@
       return BADGE_COLORS[key] || 'bg-sky-600 text-white';
     }
 
+    function getHeroSlides(list = getFilteredArticles()) {
+      if (!Array.isArray(list) || !list.length) return [];
+      const withMedia = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m?.url));
+      const pool = withMedia.length ? withMedia : list;
+      return pool.slice(0, HERO_LATEST_LIMIT);
+    }
+
     function ensureHeroAutoSlide() {
       if (heroTimer) return;
       heroTimer = setInterval(() => {
         if (state.currentArticleId) return;
-        const currentList = getFilteredArticles();
-        if (currentList.length <= 1) return;
-        state.heroIndex = (state.heroIndex + 1) % currentList.length;
+        const heroSlides = getHeroSlides();
+        if (heroSlides.length <= 1) return;
+        state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
         renderPortal();
       }, HERO_AUTO_INTERVAL);
     }
@@ -591,9 +599,10 @@
       renderPortal();
     };
 
+    // Latest loaded articles come first (left-to-right, top-to-bottom)
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
-      return state.articles.filter((a) => {
+      return [...state.articles].reverse().filter((a) => {
         const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
         const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
         return catMatch && qMatch;
@@ -605,9 +614,9 @@
         ev.preventDefault();
         ev.stopPropagation();
       }
-      const list = getFilteredArticles();
-      if (!list.length) return;
-      state.heroIndex = (state.heroIndex + dir + list.length) % list.length;
+      const heroSlides = getHeroSlides();
+      if (!heroSlides.length) return;
+      state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
       renderPortal();
     };
 
@@ -616,9 +625,9 @@
         ev.preventDefault();
         ev.stopPropagation();
       }
-      const list = getFilteredArticles();
-      if (!list.length) return;
-      state.heroIndex = ((idx % list.length) + list.length) % list.length;
+      const heroSlides = getHeroSlides();
+      if (!heroSlides.length) return;
+      state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
       renderPortal();
     };
 
@@ -646,11 +655,12 @@
       featuredSection.classList.remove('hidden');
       mostReadSection.classList.remove('hidden');
 
-      const safeHeroIdx = ((state.heroIndex % list.length) + list.length) % list.length;
+      const heroSlides = getHeroSlides(list);
+      const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
       state.heroIndex = safeHeroIdx;
-      const heroItem = list[safeHeroIdx];
+      const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
-      const hasMultiple = list.length > 1;
+      const hasMultiple = heroSlides.length > 1;
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
@@ -706,7 +716,7 @@
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
             <div class="flex items-center gap-1.5 absolute top-5 right-4 z-20">
-              ${list.map((_, i) => `
+              ${heroSlides.map((_, i) => `
                 <button type="button" onclick="goToHeroSlide(${i}, event)" aria-label="Slide ${i + 1}"
                   class="h-2 rounded-full transition-all cursor-pointer ${
                     i === safeHeroIdx ? 'w-6 bg-sky-400' : 'w-2 bg-white/45 hover:bg-white/75'
@@ -717,7 +727,10 @@
         </article>
       `;
 
-      const sideItems = list.filter((x) => x.id !== heroItem.id).slice(0, 3);
+      const heroIds = new Set(heroSlides.map((x) => x.id));
+      const remainingItems = list.filter((x) => !heroIds.has(x.id));
+      const sideItems = remainingItems.slice(0, 3);
+
       sideBox.innerHTML = sideItems.map((item) => {
         const thumb = item.media?.[0]?.url || '';
         return `
@@ -754,7 +767,8 @@
         <span>${state.activeCategory === 'All' ? 'Most Read News' : `${state.activeCategory} News`}</span>
       `;
 
-      const gridItems = list.filter((x) => x.id !== heroItem.id);
+      const sideIds = new Set(sideItems.map((x) => x.id));
+      const gridItems = remainingItems.filter((x) => !sideIds.has(x.id));
       const rows = [];
       for (let i = 0; i < gridItems.length; i += CARDS_PER_ROW) {
         rows.push(gridItems.slice(i, i + CARDS_PER_ROW));
