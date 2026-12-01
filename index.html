@@ -43,14 +43,14 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-6">
       <!-- Logo -->
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/30 group-hover:scale-105 transition">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 group-hover:scale-105 transition">
           A
         </div>
         <div>
-          <div class="font-black text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
             AZER<span class="text-sky-400">PORTAL</span>
           </div>
-          <div class="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] text-slate-500 dark:text-slate-400 mt-1">
+          <div class="text-[9px] sm:text-[10px] font-medium tracking-[0.22em] text-slate-500 dark:text-slate-400 mt-1">
             NEWS AGENCY
           </div>
         </div>
@@ -84,7 +84,7 @@
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
-      <h2 class="text-base font-black text-slate-900 dark:text-white">No articles published yet</h2>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">No articles published yet</h2>
       <p class="text-xs text-slate-500 dark:text-slate-400">Add articles from the admin panel or switch site/category.</p>
     </section>
 
@@ -96,7 +96,7 @@
 
     <!-- AdSense Slot: Mid Section Banner -->
     <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
       <ins class="adsbygoogle block"
         style="display:block"
         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
@@ -108,7 +108,7 @@
     <!-- Most Read News (Small Cards Grid + AdSense Every 4 Rows) -->
     <section id="mostReadSection" class="space-y-3.5">
       <div class="flex items-center justify-between gap-2">
-        <h2 id="feedHeading" class="flex items-center gap-2 font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+        <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
           <i class="fa-solid fa-fire text-orange-500"></i>
           <span>Most Read News</span>
         </h2>
@@ -125,23 +125,23 @@
     <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-bold"></span>
+          <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold"></span>
           <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
         </div>
         <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
           <i class="fa-regular fa-eye text-[11px]"></i>
-          <strong id="artViews">0</strong>
+          <strong id="artViews" class="font-semibold">0</strong>
         </div>
       </div>
-      <h1 id="artTitle" class="text-xl sm:text-3xl font-black leading-snug text-slate-900 dark:text-white break-words"></h1>
+      <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
       <p id="artSummary" class="text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
 
-    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
 
     <!-- AdSense Slot: Article Reader Bottom -->
     <div id="articleAdZone" class="w-full lg:w-8/12 mx-auto rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
       <ins class="adsbygoogle block"
         style="display:block"
         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
@@ -154,7 +154,7 @@
   <!-- Footer -->
   <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="font-black text-slate-900 dark:text-white">AZER<span class="text-sky-400">PORTAL</span></div>
+      <div class="font-bold text-slate-900 dark:text-white">AZER<span class="text-sky-400">PORTAL</span></div>
       <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
@@ -190,15 +190,7 @@
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
 
-    const BADGE_COLORS = {
-      ECONOMY: 'bg-sky-600 text-white',
-      SPORTS: 'bg-emerald-600 text-white',
-      TECHNOLOGY: 'bg-violet-600 text-white',
-      POLITICS: 'bg-indigo-600 text-white',
-      WORLD: 'bg-blue-600 text-white',
-      SCIENCE: 'bg-teal-600 text-white',
-      GÜNDƏM: 'bg-amber-600 text-white'
-    };
+    const FIXED_CATEGORY_BADGE = 'bg-sky-600 text-white';
 
     const SAMPLE_ARTICLES = [
       {
@@ -353,9 +345,8 @@
       return String(n);
     }
 
-    function getBadgeStyle(cat) {
-      const key = String(cat || '').toUpperCase();
-      return BADGE_COLORS[key] || 'bg-sky-600 text-white';
+    function getBadgeStyle() {
+      return FIXED_CATEGORY_BADGE;
     }
 
     function getHeroSlides(list = getFilteredArticles()) {
@@ -391,7 +382,7 @@
       const slotId = GRID_AD_SLOTS[adIndex % GRID_AD_SLOTS.length];
       return `
         <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
             Google AdSense • Every ${AD_ROW_INTERVAL} Rows
           </div>
           <ins class="adsbygoogle block"
@@ -420,10 +411,10 @@
 
           <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
             <div class="space-y-2">
-              <span class="inline-block px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-black uppercase tracking-wider">
+              <span class="inline-block px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-semibold uppercase tracking-wider">
                 ${esc(catUpper)}
               </span>
-              <h3 class="text-sm sm:text-base font-extrabold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
+              <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
                 ${esc(item.title)}
               </h3>
             </div>
@@ -580,9 +571,9 @@
         const active = state.activeCategory === item.name;
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="px-3.5 py-1.5 rounded-lg font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
+            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
               active
-                ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-600/30'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
             }">
             <i class="fa-solid ${esc(item.icon)} text-[11px] ${active ? 'text-white' : 'text-sky-400'}"></i>
@@ -677,14 +668,14 @@
             <div class="relative z-10 h-full px-12 sm:px-14 py-5 sm:py-6 flex flex-col justify-between gap-4">
               <!-- Top Category Row -->
               <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-md bg-sky-500 text-white font-black text-[10px] sm:text-xs tracking-wider uppercase shadow">
+                <span class="px-3 py-1 rounded-md ${getBadgeStyle(heroItem.category)} font-semibold text-[10px] sm:text-xs tracking-wider uppercase shadow">
                   ${esc(heroItem.category || 'NEWS')}
                 </span>
               </div>
 
               <!-- Bottom Title, Summary & Meta -->
               <div class="space-y-2.5">
-                <h1 class="text-xl sm:text-3xl lg:text-4xl font-black leading-tight text-white max-w-2xl drop-shadow">
+                <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold leading-snug text-white max-w-2xl drop-shadow">
                   ${esc(heroItem.title)}
                 </h1>
                 ${heroItem.summary ? `
@@ -709,11 +700,11 @@
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-blue-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-blue-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
             <div class="flex items-center gap-1.5 absolute top-5 right-4 z-20">
@@ -743,7 +734,7 @@
               ` : ''}
             </div>
             <div class="min-w-0 flex-1 space-y-1">
-              <h2 class="text-xs sm:text-sm font-extrabold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
+              <h2 class="text-xs sm:text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
                 ${esc(item.title)}
               </h2>
               <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">
