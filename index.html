@@ -63,7 +63,7 @@
     <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
-  <!-- AdSense Slot 1: Header Below Banner -->
+  <!-- AdSense Slot 1: Top Below Header -->
   <div id="headerAdZone" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
     <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-2.5 text-center shadow-sm">
       <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
@@ -88,14 +88,19 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Add articles from the admin panel or switch site/category.</p>
     </section>
 
-    <!-- Featured Split: Left Hero + Right 3 Side Stories -->
+    <!-- Featured Split: Left Hero (Big Image) + Right 3 Side Stories -->
     <section id="featuredSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
       <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
       <aside id="sideFeaturedBox" class="lg:col-span-4 flex flex-col justify-between gap-3 min-w-0"></aside>
     </section>
 
-    <!-- AdSense Slot 2: After Featured Section -->
-    <section id="afterFeaturedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+    <!-- Personal / Ordered Ad Directly Below Big Featured Image -->
+    <section id="personalAdZone" class="hidden rounded-2xl overflow-hidden border border-sky-400/40 bg-gradient-to-r from-[#08193d] via-[#0c2d6b] to-[#08193d] shadow-lg shadow-blue-950/30 p-3.5 sm:p-4">
+      <div id="personalAdsContainer" class="space-y-2"></div>
+    </section>
+
+    <!-- AdSense Slot 2: Mid Section Banner -->
+    <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
       <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
       <ins class="adsbygoogle block"
         style="display:block"
@@ -105,23 +110,7 @@
         data-full-width-responsive="true"></ins>
     </section>
 
-    <!-- Personal / Ordered Ads Banner -->
-    <section id="personalAdZone" class="hidden rounded-2xl overflow-hidden border border-sky-400/40 bg-gradient-to-r from-[#08193d] via-[#0c2d6b] to-[#08193d] shadow-lg shadow-blue-950/30 p-3.5 sm:p-4">
-      <div id="personalAdsContainer" class="space-y-2"></div>
-    </section>
-
-    <!-- AdSense Slot 3: Mid Feed Banner -->
-    <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Sponsored Placement</div>
-      <ins class="adsbygoogle block"
-        style="display:block"
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-        data-ad-slot="3333333333"
-        data-ad-format="fluid"
-        data-ad-layout-key="-fb+5w+4e-db+86"></ins>
-    </section>
-
-    <!-- Most Read News (4 Columns on Desktop + Periodic In-Feed AdSense Below Cards) -->
+    <!-- Most Read News (Small Cards Grid + AdSense Every 4 Rows) -->
     <section id="mostReadSection" class="space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <h2 id="feedHeading" class="flex items-center gap-2 font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
@@ -135,7 +124,7 @@
         </button>
       </div>
 
-      <div id="newsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
 
@@ -164,13 +153,13 @@
     <div id="artMediaGallery" class="space-y-5"></div>
     <div id="artBody" class="text-sm sm:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
 
-    <!-- AdSense Slot 4: Article Bottom Banner -->
+    <!-- AdSense Slot 3: Article Reader Bottom -->
     <div id="articleAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
       <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
       <ins class="adsbygoogle block"
         style="display:block"
         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-        data-ad-slot="4444444444"
+        data-ad-slot="3333333333"
         data-ad-format="auto"
         data-full-width-responsive="true"></ins>
     </div>
@@ -192,9 +181,10 @@
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Show a Google AdSense unit below every N small news cards as articles grow
-    const AD_CARD_INTERVAL = 4;
-    const IN_FEED_AD_SLOTS = ['5555555555', '6666666666', '7777777777'];
+    // 4 small cards per row on desktop; show AdSense block after every 4 rows
+    const CARDS_PER_ROW = 4;
+    const AD_ROW_INTERVAL = 4;
+    const GRID_AD_SLOTS = ['4444444444', '5555555555', '6666666666'];
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -357,12 +347,12 @@
       } catch {}
     }
 
-    function buildBelowCardsAdHtml(blockIndex) {
-      const slotId = IN_FEED_AD_SLOTS[blockIndex % IN_FEED_AD_SLOTS.length];
+    function buildEveryFourRowsAdHtml(adIndex) {
+      const slotId = GRID_AD_SLOTS[adIndex % GRID_AD_SLOTS.length];
       return `
-        <div class="col-span-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+        <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
-            Google AdSense • After ${AD_CARD_INTERVAL} Cards
+            Google AdSense • Every ${AD_ROW_INTERVAL} Rows
           </div>
           <ins class="adsbygoogle block"
             style="display:block"
@@ -371,6 +361,46 @@
             data-ad-format="auto"
             data-full-width-responsive="true"></ins>
         </div>
+      `;
+    }
+
+    function buildSmallCardHtml(item) {
+      const img = item.media?.[0]?.url || '';
+      const catUpper = String(item.category || 'NEWS').toUpperCase();
+      return `
+        <article onclick="openArticle('${esc(item.id)}')"
+          class="relative h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md bg-[#081229]">
+          ${img ? `
+            <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
+              onerror="this.classList.add('hidden')" />
+          ` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/90 via-[#040814]/20 to-transparent"></div>
+
+          <div class="relative z-10 h-full p-4 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-black uppercase tracking-wider">
+                ${esc(catUpper)}
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-sm sm:text-base font-extrabold leading-snug text-white line-clamp-2 drop-shadow">
+                ${esc(item.title)}
+              </h3>
+              <div class="flex items-center justify-between text-[11px] text-slate-200 font-medium tabular-nums pt-1 border-t border-white/15">
+                <span class="inline-flex items-center gap-1">
+                  <i class="fa-regular fa-calendar"></i>
+                  <span>${esc(item.date || '')}</span>
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <i class="fa-regular fa-eye"></i>
+                  <span>${formatViews(item.views)}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
       `;
     }
 
@@ -665,57 +695,29 @@
       `;
 
       const gridItems = list.filter((x) => x.id !== heroItem.id);
-      let gridHtml = '';
-      let adBlockCount = 0;
+      const rows = [];
+      for (let i = 0; i < gridItems.length; i += CARDS_PER_ROW) {
+        rows.push(gridItems.slice(i, i + CARDS_PER_ROW));
+      }
 
-      gridItems.forEach((item, index) => {
-        const img = item.media?.[0]?.url || '';
-        const catUpper = String(item.category || 'NEWS').toUpperCase();
+      let feedHtml = '';
+      let adBlockIndex = 0;
 
-        gridHtml += `
-          <article onclick="openArticle('${esc(item.id)}')"
-            class="relative h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md bg-[#081229]">
-            ${img ? `
-              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
-                class="absolute inset-0 w-full h-full object-cover brightness-105 group-hover:scale-105 transition duration-300"
-                onerror="this.classList.add('hidden')" />
-            ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/90 via-[#040814]/20 to-transparent"></div>
-
-            <div class="relative z-10 h-full p-4 flex flex-col justify-between">
-              <div>
-                <span class="px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-black uppercase tracking-wider">
-                  ${esc(catUpper)}
-                </span>
-              </div>
-
-              <div class="space-y-2">
-                <h3 class="text-sm sm:text-base font-extrabold leading-snug text-white line-clamp-2 drop-shadow">
-                  ${esc(item.title)}
-                </h3>
-                <div class="flex items-center justify-between text-[11px] text-slate-200 font-medium tabular-nums pt-1 border-t border-white/15">
-                  <span class="inline-flex items-center gap-1">
-                    <i class="fa-regular fa-calendar"></i>
-                    <span>${esc(item.date || '')}</span>
-                  </span>
-                  <span class="inline-flex items-center gap-1">
-                    <i class="fa-regular fa-eye"></i>
-                    <span>${formatViews(item.views)}</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </article>
+      rows.forEach((rowCards, rowIdx) => {
+        feedHtml += `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+          </div>
         `;
 
-        // After every AD_CARD_INTERVAL small cards, insert an AdSense slot below them
-        if ((index + 1) % AD_CARD_INTERVAL === 0) {
-          gridHtml += buildBelowCardsAdHtml(adBlockCount);
-          adBlockCount += 1;
+        // After every 4 rows of small cards, render an AdSense block below them
+        if ((rowIdx + 1) % AD_ROW_INTERVAL === 0) {
+          feedHtml += buildEveryFourRowsAdHtml(adBlockIndex);
+          adBlockIndex += 1;
         }
       });
 
-      gridBox.innerHTML = gridHtml;
+      gridBox.innerHTML = feedHtml;
       refreshAdSense();
     }
 
