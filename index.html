@@ -900,15 +900,10 @@
       document.getElementById('artBody').textContent = art.body || '';
 
       document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-md">
-          <img src="${esc(m.url)}" alt="${esc(m.caption || art.title)}"
-            class="w-full max-h-[280px] sm:max-h-[340px] object-contain bg-black"
+        <figure class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md">
+          <img src="${esc(m.url)}" alt="${esc(art.title)}"
+            class="w-full max-h-[280px] sm:max-h-[340px] object-cover"
             onerror="this.closest('figure').classList.add('hidden')" />
-          ${m.caption ? `
-            <figcaption class="px-3.5 py-2 text-xs font-bold text-white bg-slate-900 border-t border-slate-800">
-              ${esc(m.caption)}
-            </figcaption>
-          ` : ''}
         </figure>
       `).join('');
 
