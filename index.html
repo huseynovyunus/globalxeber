@@ -63,6 +63,19 @@
     <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
+  <!-- AdSense Slot 1: Header Below Banner -->
+  <div id="headerAdZone" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
+    <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-2.5 text-center shadow-sm">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="1111111111"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
+  </div>
+
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
 
@@ -81,12 +94,34 @@
       <aside id="sideFeaturedBox" class="lg:col-span-4 flex flex-col justify-between gap-3 min-w-0"></aside>
     </section>
 
+    <!-- AdSense Slot 2: After Featured Section -->
+    <section id="afterFeaturedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="2222222222"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </section>
+
     <!-- Personal / Ordered Ads Banner -->
     <section id="personalAdZone" class="hidden rounded-2xl overflow-hidden border border-sky-400/40 bg-gradient-to-r from-[#08193d] via-[#0c2d6b] to-[#08193d] shadow-lg shadow-blue-950/30 p-3.5 sm:p-4">
       <div id="personalAdsContainer" class="space-y-2"></div>
     </section>
 
-    <!-- Most Read News (4 Columns on Desktop) -->
+    <!-- AdSense Slot 3: Mid Feed Banner -->
+    <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Sponsored Placement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="3333333333"
+        data-ad-format="fluid"
+        data-ad-layout-key="-fb+5w+4e-db+86"></ins>
+    </section>
+
+    <!-- Most Read News (4 Columns on Desktop + Periodic In-Feed AdSense Below Cards) -->
     <section id="mostReadSection" class="space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <h2 id="feedHeading" class="flex items-center gap-2 font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
@@ -128,6 +163,17 @@
 
     <div id="artMediaGallery" class="space-y-5"></div>
     <div id="artBody" class="text-sm sm:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+
+    <!-- AdSense Slot 4: Article Bottom Banner -->
+    <div id="articleAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="4444444444"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
   </article>
 
   <!-- Footer -->
@@ -145,6 +191,10 @@
     const THEME_KEY = 'azerportal_theme_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
+
+    // Show a Google AdSense unit below every N small news cards as articles grow
+    const AD_CARD_INTERVAL = 4;
+    const IN_FEED_AD_SLOTS = ['5555555555', '6666666666', '7777777777'];
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -294,6 +344,34 @@
     function getBadgeStyle(cat) {
       const key = String(cat || '').toUpperCase();
       return BADGE_COLORS[key] || 'bg-sky-600 text-white';
+    }
+
+    function refreshAdSense() {
+      try {
+        const slots = document.querySelectorAll('ins.adsbygoogle');
+        slots.forEach((ins) => {
+          if (!ins.getAttribute('data-adsbygoogle-status')) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          }
+        });
+      } catch {}
+    }
+
+    function buildBelowCardsAdHtml(blockIndex) {
+      const slotId = IN_FEED_AD_SLOTS[blockIndex % IN_FEED_AD_SLOTS.length];
+      return `
+        <div class="col-span-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+            Google AdSense • After ${AD_CARD_INTERVAL} Cards
+          </div>
+          <ins class="adsbygoogle block"
+            style="display:block"
+            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="${esc(slotId)}"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </div>
+      `;
     }
 
     function applyTheme(isDark) {
@@ -587,10 +665,14 @@
       `;
 
       const gridItems = list.filter((x) => x.id !== heroItem.id);
-      gridBox.innerHTML = gridItems.map((item) => {
+      let gridHtml = '';
+      let adBlockCount = 0;
+
+      gridItems.forEach((item, index) => {
         const img = item.media?.[0]?.url || '';
         const catUpper = String(item.category || 'NEWS').toUpperCase();
-        return `
+
+        gridHtml += `
           <article onclick="openArticle('${esc(item.id)}')"
             class="relative h-56 sm:h-60 rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md bg-[#081229]">
             ${img ? `
@@ -625,7 +707,16 @@
             </div>
           </article>
         `;
-      }).join('');
+
+        // After every AD_CARD_INTERVAL small cards, insert an AdSense slot below them
+        if ((index + 1) % AD_CARD_INTERVAL === 0) {
+          gridHtml += buildBelowCardsAdHtml(adBlockCount);
+          adBlockCount += 1;
+        }
+      });
+
+      gridBox.innerHTML = gridHtml;
+      refreshAdSense();
     }
 
     window.openArticle = (id) => {
@@ -671,6 +762,7 @@
         </figure>
       `).join('');
 
+      refreshAdSense();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
