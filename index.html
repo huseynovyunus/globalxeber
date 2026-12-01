@@ -112,11 +112,6 @@
           <i class="fa-solid fa-fire text-orange-500"></i>
           <span>Most Read News</span>
         </h2>
-        <button id="viewAllNewsBtn" type="button"
-          class="text-xs font-bold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 cursor-pointer transition">
-          <span>View All News</span>
-          <span>→</span>
-        </button>
       </div>
 
       <div id="newsCardsGrid" class="space-y-4"></div>
@@ -897,16 +892,6 @@
       showHomeView(true);
       renderCategories();
       renderPortal();
-    };
-
-    document.getElementById('viewAllNewsBtn').onclick = () => {
-      state.activeCategory = 'All';
-      state.searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      showHomeView(true);
-      renderCategories();
-      renderPortal();
-      document.getElementById('featuredSection').scrollIntoView({ behavior: 'smooth' });
     };
 
     document.getElementById('searchInput').oninput = (e) => {
