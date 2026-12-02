@@ -168,7 +168,7 @@
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Optional remote API endpoint (leave empty '' until you connect a server/API)
+    // Optional remote JSON feed URL (leave empty '' until connected to a remote JSON/API endpoint)
     const REMOTE_FEED_URL = '';
 
     // Continuous hero slide interval
@@ -452,10 +452,10 @@
       renderPortal();
     };
 
-    // Latest loaded articles come first (left-to-right, top-to-bottom)
+    // Admin adds new items with unshift(), so latest loaded items are already first
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
-      return [...state.articles].reverse().filter((a) => {
+      return state.articles.filter((a) => {
         const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
         const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
         return catMatch && qMatch;
