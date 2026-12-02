@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Site News Manager — QlobalXeber Admin</title>
+  <title>Sadə Admin Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -17,130 +17,85 @@
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white font-black text-base sm:text-lg shadow-lg shadow-blue-600/25 shrink-0">
-          M
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-base shrink-0">
+          A
         </div>
         <div class="min-w-0">
-          <div class="font-black text-sm sm:text-lg tracking-tight leading-none text-slate-900 dark:text-white truncate">
-            MULTI-SITE <span class="text-blue-500">PANEL</span>
+          <div class="font-black text-sm sm:text-base tracking-tight truncate">
+            ADMIN <span class="text-blue-500">PANEL</span>
           </div>
-          <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-0.5 truncate">GITHUB PAGES • QlobalXeber</div>
+          <div id="activeSiteLabel" class="text-[11px] font-mono text-slate-400 truncate">QlobalXeber</div>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button id="openArticleModalBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1 cursor-pointer">
-          <i class="fa-solid fa-pen-to-square"></i> Yeni Yazı
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-plus mr-1"></i> Yeni Yazı
         </button>
 
         <button id="toggleSitesViewBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1 cursor-pointer">
-          <i id="sitesViewIcon" class="fa-solid fa-globe"></i>
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i id="sitesViewIcon" class="fa-solid fa-globe mr-1"></i>
           <span id="sitesViewLabel">Saytlar</span>
         </button>
 
         <button id="exportBtn" type="button"
-          class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition cursor-pointer shrink-0">
-          <i class="fa-solid fa-download mr-1"></i> Export JSON
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-download mr-1"></i> Export
         </button>
 
-        <label class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition cursor-pointer shrink-0">
-          <i class="fa-solid fa-upload mr-1"></i> Import JSON
+        <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-upload mr-1"></i> Import
           <input id="importInput" type="file" accept="application/json" class="hidden" />
         </label>
 
-        <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Mode"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600/20 flex items-center justify-center cursor-pointer shrink-0 transition">
+        <button id="themeToggleBtn" type="button" title="Tema"
+          class="w-9 h-9 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600/20 flex items-center justify-center cursor-pointer transition">
           <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
-        </button>
-
-        <button id="openSelectedSiteBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-          Open Site ↗
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Admin Workspace -->
-  <main id="adminView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-
-    <!-- Left Column: Personal Ad Manager for Active Site -->
-    <div class="lg:col-span-5 space-y-4 sm:space-y-6 min-w-0">
-      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
-          <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-blue-500 truncate">
-            <i class="fa-solid fa-bullhorn mr-1"></i> Personal Ad (<span id="adSiteBadge"></span>)
-          </h2>
-          <button id="clearAdBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
-            Hide / Clear
-          </button>
-        </div>
-
-        <form id="personalAdForm" class="space-y-2.5 sm:space-y-3">
-          <input id="adTitleInput" type="text" placeholder="Ad title (leave empty to hide)"
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          <input id="adSubtitleInput" type="text" placeholder="Short subtitle (optional)"
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <input id="adLinkInput" type="url" placeholder="https://target-link.com"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-            <input id="adCtaInput" type="text" placeholder="Button text (Learn More)"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          </div>
-          <button type="submit"
-            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-            Save Ad for Selected Site
-          </button>
-        </form>
-      </section>
-    </div>
-
-    <!-- Right Column: Articles for Selected Site -->
-    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm min-w-0">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
-        <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 dark:text-white truncate">
-          Articles in <span id="listSiteBadge" class="text-blue-500 dark:text-blue-400"></span> (<span id="adminCount">0</span>)
+  <!-- Articles View -->
+  <main id="adminView" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6">
+    <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
+        <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider truncate">
+          Yazılar — <span id="listSiteBadge" class="text-blue-500"></span> (<span id="adminCount">0</span>)
         </h2>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="openArticleModalInlineBtn" type="button"
-            class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
-            + Yazı
-          </button>
-          <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-            Clear Site
-          </button>
-        </div>
+        <button id="clearSiteArticlesBtn" type="button"
+          class="text-xs font-bold text-slate-400 hover:text-red-500 cursor-pointer shrink-0">
+          Hamısını Sil
+        </button>
       </div>
 
-      <div id="articlesList" class="space-y-2.5 sm:space-y-3"></div>
+      <div id="articlesList" class="space-y-2.5"></div>
     </section>
-
   </main>
 
-  <!-- Sites View (Inside Same HTML) -->
-  <section id="sitesView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-5">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <!-- Sites View -->
+  <section id="sitesView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-4">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
       <h1 class="text-sm sm:text-base font-black uppercase tracking-wider text-blue-500">
-        Əlavə Edilmiş Saytlar (<span id="sitesTotal">0</span>)
+        Saytlar (<span id="sitesTotal">0</span>)
       </h1>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <select id="activeSiteSelect" aria-label="Active Site"
-          class="min-w-44 max-w-64 rounded-xl bg-white dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none truncate"></select>
+        <select id="activeSiteSelect" aria-label="Sayt seç"
+          class="min-w-44 max-w-64 rounded-xl bg-white dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold outline-none truncate"></select>
 
         <button id="addSiteBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shrink-0">
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
           <i class="fa-solid fa-plus mr-1"></i> Yeni Sayt
         </button>
 
         <button id="backToAdminBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer shrink-0">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Adminə Qayıt
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Geri
         </button>
       </div>
     </div>
@@ -152,12 +107,12 @@
   <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
     <div id="articleModalBackdrop" class="fixed inset-0"></div>
     <div class="relative z-10 w-full max-w-xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
-        <h2 id="modalTitleText" class="font-black text-sm sm:text-base uppercase tracking-wider text-blue-500">
-          Yeni Yazı Əlavə Et
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 id="modalTitleText" class="font-black text-sm uppercase tracking-wider text-blue-500">
+          Yeni Yazı
         </h2>
         <button id="closeArticleModalBtn" type="button" aria-label="Bağla"
-          class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer transition">
+          class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -166,16 +121,16 @@
         <input type="hidden" id="editId" />
 
         <div>
-          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Title *</label>
-          <input id="artTitleInput" type="text" required placeholder="Article headline..."
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+          <label class="block text-xs font-bold mb-1">Başlıq *</label>
+          <input id="artTitleInput" type="text" required placeholder="Yazı başlığı..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Category *</label>
+            <label class="block text-xs font-bold mb-1">Kateqoriya</label>
             <select id="artCategorySelect"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white">
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none">
               <option value="Gündəm">Gündəm</option>
               <option value="Technology">Technology</option>
               <option value="Economy">Economy</option>
@@ -187,36 +142,36 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Date</label>
-            <input id="artDateInput" type="text" placeholder="30 Nov 2026"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+            <label class="block text-xs font-bold mb-1">Tarix</label>
+            <input id="artDateInput" type="text" placeholder="02 Dec 2026"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Image URL</label>
+          <label class="block text-xs font-bold mb-1">Şəkil URL</label>
           <input id="artImageInput" type="url" placeholder="https://example.com/image.jpg"
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Full Article Body *</label>
-          <textarea id="artBodyInput" rows="5" required placeholder="Write full news text here..."
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white"></textarea>
+          <label class="block text-xs font-bold mb-1">Mətn *</label>
+          <textarea id="artBodyInput" rows="5" required placeholder="Yazı mətni..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none"></textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer pt-0.5">
-          <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4 shrink-0" />
-          <span>Set as main centered Hero article for this site</span>
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer pt-0.5">
+          <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4" />
+          <span>Əsas (Hero) yazı olsun</span>
         </label>
 
         <div class="flex items-center gap-2 pt-2">
           <button type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg shadow-blue-600/20">
-            <i class="fa-solid fa-check mr-1"></i> Save for Selected Site
+            class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer">
+            Yadda Saxla
           </button>
           <button id="cancelEditBtn" type="button"
-            class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold transition cursor-pointer">
+            class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold transition cursor-pointer">
             Bağla
           </button>
         </div>
@@ -224,88 +179,33 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl text-center sm:text-left"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl"></div>
 
   <script>
     const DEFAULT_SITE_ID = 'QlobalXeber';
     const SITES_KEY = 'azerportal_sites_v1';
     const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
     const STORAGE_KEY = 'azerportal_full_news_v1';
-    const PERSONAL_ADS_KEY = 'azerportal_personal_ads_v1';
     const THEME_KEY = 'azerportal_theme_v1';
-    const CHANNEL_NAME = 'azerportal_live_sync_v1';
-    const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    const DEFAULT_SITES = [
-      { id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }
-    ];
-
-    let sites = [];
+    let sites = [{ id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }];
     let currentSiteId = DEFAULT_SITE_ID;
     let articles = [];
-    let personalAds = [];
-    let openedSiteWindow = null;
     let isSitesViewOpen = false;
 
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getSiteUrl(siteId) {
-      if (/^https?:\/\//i.test(siteId)) return siteId;
-      return `./index.html?site=${encodeURIComponent(siteId)}`;
-    }
+    const esc = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function openArticleModal(isEdit = false) {
-      const modal = document.getElementById('articleModal');
-      document.getElementById('modalTitleText').textContent = isEdit ? 'Yazını Redaktə Et' : 'Yeni Yazı Əlavə Et';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('artTitleInput')?.focus(), 50);
-    }
-
-    function closeArticleModal() {
-      const modal = document.getElementById('articleModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      resetArticleForm();
-    }
-
-    function setSitesView(open) {
-      isSitesViewOpen = Boolean(open);
-      const adminEl = document.getElementById('adminView');
-      const sitesEl = document.getElementById('sitesView');
-      const labelEl = document.getElementById('sitesViewLabel');
-      const iconEl = document.getElementById('sitesViewIcon');
-
-      if (isSitesViewOpen) {
-        adminEl.classList.add('hidden');
-        adminEl.classList.remove('grid');
-        sitesEl.classList.remove('hidden');
-        if (labelEl) labelEl.textContent = 'Admin';
-        if (iconEl) iconEl.className = 'fa-solid fa-sliders';
-        renderSiteSelector();
-        renderSitesView();
-      } else {
-        sitesEl.classList.add('hidden');
-        adminEl.classList.remove('hidden');
-        adminEl.classList.add('grid');
-        if (labelEl) labelEl.textContent = 'Saytlar';
-        if (iconEl) iconEl.className = 'fa-solid fa-globe';
-      }
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function applyTheme(isDark) {
@@ -316,26 +216,7 @@
           ? 'fa-solid fa-sun text-sky-400 text-xs'
           : 'fa-solid fa-moon text-slate-700 text-xs';
       }
-      try {
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      } catch {}
-    }
-
-    function initTheme() {
-      let savedTheme = 'dark';
-      try {
-        savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
-      } catch {}
-      applyTheme(savedTheme !== 'light');
-    }
-
-    function getSiteParam() {
-      try {
-        const s = new URLSearchParams(window.location.search).get('site');
-        return s ? s.trim() : '';
-      } catch {
-        return '';
-      }
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     }
 
     function loadData() {
@@ -343,88 +224,119 @@
         const rawSites = JSON.parse(localStorage.getItem(SITES_KEY) || 'null');
         if (Array.isArray(rawSites) && rawSites.length) {
           sites = rawSites.map((s) => {
-            const val = String(s.name || s.id || '').trim();
-            return { id: val, name: val };
+            const v = String(s.name || s.id || '').trim();
+            return { id: v, name: v };
           }).filter((s) => s.id);
         }
-        if (!sites.length) sites = [...DEFAULT_SITES];
-      } catch {
-        sites = [...DEFAULT_SITES];
-      }
-
-      const paramSite = getSiteParam();
-      let savedSite = '';
-      try {
-        savedSite = localStorage.getItem(ACTIVE_SITE_KEY) || '';
       } catch {}
-
-      const preferred = paramSite || savedSite || sites[0].id;
-      if (paramSite && !sites.some((s) => s.id === paramSite)) {
-        sites.unshift({ id: paramSite, name: paramSite });
-      }
-      currentSiteId = sites.some((s) => s.id === preferred) ? preferred : sites[0].id;
+      if (!sites.length) sites = [{ id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }];
 
       try {
-        articles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (!Array.isArray(articles)) articles = [];
-        articles = articles.map((a) => ({ siteId: a.siteId || currentSiteId, ...a }));
+        const saved = localStorage.getItem(ACTIVE_SITE_KEY);
+        currentSiteId = sites.some((s) => s.id === saved) ? saved : sites[0].id;
+      } catch {
+        currentSiteId = sites[0].id;
+      }
+
+      try {
+        const rawArts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        articles = Array.isArray(rawArts) ? rawArts : [];
       } catch {
         articles = [];
       }
+    }
 
+    function saveData() {
       try {
-        personalAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
-        if (!Array.isArray(personalAds)) personalAds = [];
-        personalAds = personalAds.map((ad) => ({ siteId: ad.siteId || currentSiteId, ...ad }));
-      } catch {
-        personalAds = [];
-      }
+        localStorage.setItem(SITES_KEY, JSON.stringify(sites));
+        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+      } catch {}
+      render();
     }
 
-    function getSiteArticles(siteId = currentSiteId) {
-      return articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) === siteId);
+    function setSitesView(open) {
+      isSitesViewOpen = Boolean(open);
+      document.getElementById('adminView').classList.toggle('hidden', isSitesViewOpen);
+      document.getElementById('sitesView').classList.toggle('hidden', !isSitesViewOpen);
+      document.getElementById('sitesViewLabel').textContent = isSitesViewOpen ? 'Admin' : 'Saytlar';
+      document.getElementById('sitesViewIcon').className = isSitesViewOpen ? 'fa-solid fa-sliders mr-1' : 'fa-solid fa-globe mr-1';
+      render();
     }
 
-    function getSiteAd() {
-      return personalAds.find((ad) => (ad.siteId || DEFAULT_SITE_ID) === currentSiteId) || null;
+    function openModal(isEdit = false) {
+      document.getElementById('modalTitleText').textContent = isEdit ? 'Yazını Redaktə Et' : 'Yeni Yazı';
+      const m = document.getElementById('articleModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
-    function getPayload() {
-      return {
-        activeSiteId: currentSiteId,
-        sites,
-        articles,
-        personalAds
-      };
+    function closeModal() {
+      const m = document.getElementById('articleModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.getElementById('editId').value = '';
+      document.getElementById('articleForm').reset();
     }
 
-    function renderSitesView() {
-      document.getElementById('sitesTotal').textContent = sites.length;
-      const box = document.getElementById('sitesList');
+    function render() {
+      document.getElementById('activeSiteLabel').textContent = currentSiteId;
+      document.getElementById('listSiteBadge').textContent = currentSiteId;
 
-      box.innerHTML = sites.map((s) => {
-        const count = getSiteArticles(s.id).length;
-        const isCurrent = s.id === currentSiteId;
-        return `
-          <div class="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border ${
-            isCurrent ? 'border-blue-500' : 'border-slate-200 dark:border-slate-800'
-          } flex items-center justify-between gap-3 shadow-sm">
+      const sel = document.getElementById('activeSiteSelect');
+      sel.innerHTML = sites.map((s) =>
+        `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
+      ).join('');
+
+      const siteArts = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) === currentSiteId);
+      document.getElementById('adminCount').textContent = siteArts.length;
+
+      const listEl = document.getElementById('articlesList');
+      if (!siteArts.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Bu sayt üçün hələ yazı yoxdur.</div>`;
+      } else {
+        listEl.innerHTML = siteArts.map((a) => `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">${esc(s.name)}</div>
-              <div class="text-xs text-slate-400 mt-0.5">${count} məqalə</div>
+              <div class="flex items-center gap-2 text-[10px] font-mono mb-1">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(a.category)}</span>
+                ${a.isHeadline ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">HERO</span>` : ''}
+                <span class="text-slate-400">${esc(a.date || '')}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold truncate">${esc(a.title)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editArt('${esc(a.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+                Edit
+              </button>
+              <button type="button" onclick="delArt('${esc(a.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
+                Sil
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('sitesTotal').textContent = sites.length;
+      document.getElementById('sitesList').innerHTML = sites.map((s) => {
+        const count = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) === s.id).length;
+        const active = s.id === currentSiteId;
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border ${active ? 'border-blue-500' : 'border-slate-200 dark:border-slate-800'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black truncate">${esc(s.name)}</div>
+              <div class="text-xs text-slate-400">${count} yazı</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="selectSiteAndReturn('${esc(s.id)}')"
-                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
+              <button type="button" onclick="chooseSite('${esc(s.id)}')"
+                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
                 Seç
               </button>
-              <a href="${esc(getSiteUrl(s.id))}" target="_blank" rel="noopener noreferrer"
-                class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition">
-                Aç ↗
-              </a>
               ${sites.length > 1 ? `
-                <button type="button" onclick="removeSiteFromView('${esc(s.id)}')" title="Sil"
-                  class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-xs font-bold cursor-pointer transition">
+                <button type="button" onclick="removeSite('${esc(s.id)}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-xs font-bold cursor-pointer">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               ` : ''}
@@ -434,189 +346,23 @@
       }).join('');
     }
 
-    window.selectSiteAndReturn = (id) => {
-      if (!sites.some((s) => s.id === id)) return;
+    window.chooseSite = (id) => {
       currentSiteId = id;
-      try {
-        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
-      } catch {}
-      resetArticleForm();
-      renderSiteSelector();
-      renderArticlesList();
-      fillAdForm();
-      pushToLiveTargets();
       setSitesView(false);
+      saveData();
     };
 
-    window.removeSiteFromView = (id) => {
+    window.removeSite = (id) => {
       if (sites.length <= 1) return;
       sites = sites.filter((s) => s.id !== id);
       if (currentSiteId === id) currentSiteId = sites[0].id;
-      syncAll();
-      renderSitesView();
+      saveData();
       showToast('Sayt silindi');
     };
 
-    function renderSiteSelector() {
-      const sel = document.getElementById('activeSiteSelect');
-      if (sel) {
-        sel.innerHTML = sites.map((s) =>
-          `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
-        ).join('');
-      }
-
-      const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: currentSiteId };
-      document.getElementById('adSiteBadge').textContent = activeSite.name;
-      document.getElementById('listSiteBadge').textContent = activeSite.name;
-    }
-
-    function pushToLiveTargets() {
-      const payload = getPayload();
-      bus.postMessage(payload);
-      if (openedSiteWindow && !openedSiteWindow.closed) {
-        try {
-          openedSiteWindow.postMessage(payload, '*');
-        } catch {}
-      }
-    }
-
-    function syncAll() {
-      try {
-        localStorage.setItem(SITES_KEY, JSON.stringify(sites));
-        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
-        localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(personalAds));
-      } catch {}
-      pushToLiveTargets();
-      renderSiteSelector();
-      renderArticlesList();
-      fillAdForm();
-      if (isSitesViewOpen) renderSitesView();
-    }
-
-    document.getElementById('openArticleModalBtn').onclick = () => {
-      resetArticleForm();
-      setSitesView(false);
-      openArticleModal(false);
-    };
-
-    document.getElementById('openArticleModalInlineBtn').onclick = () => {
-      resetArticleForm();
-      openArticleModal(false);
-    };
-
-    document.getElementById('closeArticleModalBtn').onclick = closeArticleModal;
-    document.getElementById('articleModalBackdrop').onclick = closeArticleModal;
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !document.getElementById('articleModal').classList.contains('hidden')) {
-        closeArticleModal();
-      }
-    });
-
-    document.getElementById('toggleSitesViewBtn').onclick = () => {
-      setSitesView(!isSitesViewOpen);
-    };
-
-    document.getElementById('backToAdminBtn').onclick = () => {
-      setSitesView(false);
-    };
-
-    document.getElementById('openSelectedSiteBtn').onclick = () => {
-      const payload = getPayload();
-      let targetUrl = getSiteUrl(currentSiteId);
-      try {
-        const encoded = encodeURIComponent(JSON.stringify(payload));
-        if (encoded.length < 30000) {
-          targetUrl += `#sync=${encoded}`;
-        }
-      } catch {}
-
-      openedSiteWindow = window.open(targetUrl, '_blank');
-      setTimeout(pushToLiveTargets, 500);
-      setTimeout(pushToLiveTargets, 1400);
-    };
-
-    document.getElementById('themeToggleBtn').onclick = () => {
-      const nextDark = !document.documentElement.classList.contains('dark');
-      applyTheme(nextDark);
-    };
-
-    document.getElementById('activeSiteSelect').onchange = (e) => {
-      currentSiteId = e.target.value;
-      try {
-        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
-      } catch {}
-      resetArticleForm();
-      renderSiteSelector();
-      renderArticlesList();
-      fillAdForm();
-      pushToLiveTargets();
-      if (isSitesViewOpen) renderSitesView();
-    };
-
-    document.getElementById('addSiteBtn').onclick = () => {
-      const rawInput = prompt('Sayt adı və ya linkini daxil et:');
-      if (!rawInput || !rawInput.trim()) return;
-      const value = rawInput.trim();
-      if (!sites.some((s) => s.id === value)) {
-        sites.push({ id: value, name: value });
-      }
-      currentSiteId = value;
-      resetArticleForm();
-      syncAll();
-      showToast(`Əlavə edildi: ${value}`);
-    };
-
-    function renderArticlesList() {
-      const box = document.getElementById('articlesList');
-      const siteList = getSiteArticles();
-      document.getElementById('adminCount').textContent = siteList.length;
-
-      if (!siteList.length) {
-        box.innerHTML = `<div class="p-6 sm:p-8 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">No articles for this site yet.</div>`;
-        return;
-      }
-
-      box.innerHTML = siteList.map((a) => `
-        <div class="p-3.5 sm:p-4 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            ${a.media?.[0]?.url ? `<img src="${esc(a.media[0].url)}" alt="" class="w-14 h-10 sm:w-16 sm:h-12 object-cover rounded-lg border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] font-mono">
-                <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(a.category)}</span>
-                ${a.isHeadline ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">HERO</span>` : ''}
-                <span class="text-slate-400">${esc(a.date || '')}</span>
-              </div>
-              <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white break-words">${esc(a.title)}</div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-            <button type="button" onclick="editArticle('${esc(a.id)}')"
-              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
-              Edit
-            </button>
-            <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-              class="px-3 py-1.5 rounded-lg bg-slate-700 dark:bg-slate-800 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer transition">
-              Delete
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function resetArticleForm() {
-      document.getElementById('editId').value = '';
-      document.getElementById('articleForm').reset();
-    }
-
-    window.editArticle = (id) => {
-      const item = articles.find((x) => x.id === id);
+    window.editArt = (id) => {
+      const item = articles.find((a) => a.id === id);
       if (!item) return;
-      currentSiteId = item.siteId || currentSiteId;
-      renderSiteSelector();
-
       document.getElementById('editId').value = item.id;
       document.getElementById('artTitleInput').value = item.title || '';
       document.getElementById('artCategorySelect').value = item.category || 'Gündəm';
@@ -624,18 +370,47 @@
       document.getElementById('artImageInput').value = item.media?.[0]?.url || '';
       document.getElementById('artBodyInput').value = item.body || '';
       document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
+      openModal(true);
+    };
 
+    window.delArt = (id) => {
+      articles = articles.filter((a) => a.id !== id);
+      saveData();
+      showToast('Yazı silindi');
+    };
+
+    document.getElementById('openArticleModalBtn').onclick = () => {
+      closeModal();
       setSitesView(false);
-      openArticleModal(true);
+      openModal(false);
+    };
+    document.getElementById('closeArticleModalBtn').onclick = closeModal;
+    document.getElementById('articleModalBackdrop').onclick = closeModal;
+    document.getElementById('cancelEditBtn').onclick = closeModal;
+
+    document.getElementById('toggleSitesViewBtn').onclick = () => setSitesView(!isSitesViewOpen);
+    document.getElementById('backToAdminBtn').onclick = () => setSitesView(false);
+
+    document.getElementById('activeSiteSelect').onchange = (e) => {
+      currentSiteId = e.target.value;
+      saveData();
     };
 
-    window.deleteArticle = (id) => {
-      articles = articles.filter((x) => x.id !== id);
-      syncAll();
-      showToast('Article deleted');
+    document.getElementById('addSiteBtn').onclick = () => {
+      const val = prompt('Sayt adı və ya linki:');
+      if (!val || !val.trim()) return;
+      const name = val.trim();
+      if (!sites.some((s) => s.id === name)) sites.push({ id: name, name });
+      currentSiteId = name;
+      saveData();
+      showToast('Sayt əlavə edildi');
     };
 
-    document.getElementById('cancelEditBtn').onclick = closeArticleModal;
+    document.getElementById('clearSiteArticlesBtn').onclick = () => {
+      articles = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) !== currentSiteId);
+      saveData();
+      showToast('Yazılar silindi');
+    };
 
     document.getElementById('articleForm').onsubmit = (e) => {
       e.preventDefault();
@@ -644,104 +419,41 @@
       const category = document.getElementById('artCategorySelect').value;
       const date = document.getElementById('artDateInput').value.trim() ||
         new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const imageUrl = document.getElementById('artImageInput').value.trim();
+      const img = document.getElementById('artImageInput').value.trim();
       const body = document.getElementById('artBodyInput').value.trim();
       const isHeadline = document.getElementById('artHeadlineCheckbox').checked;
-
       if (!title || !body) return;
 
       if (isHeadline) {
-        articles = articles.map((a) =>
-          (a.siteId || DEFAULT_SITE_ID) === currentSiteId ? { ...a, isHeadline: false } : a
-        );
+        articles = articles.map((a) => (a.siteId || DEFAULT_SITE_ID) === currentSiteId ? { ...a, isHeadline: false } : a);
       }
 
-      const media = imageUrl ? [{ url: imageUrl }] : [];
-
+      const media = img ? [{ url: img }] : [];
       if (editId) {
-        articles = articles.map((a) =>
-          a.id === editId
-            ? { ...a, siteId: currentSiteId, title, category, date, body, isHeadline, media }
-            : a
-        );
-        showToast('Article updated');
+        articles = articles.map((a) => a.id === editId ? { ...a, siteId: currentSiteId, title, category, date, body, isHeadline, media } : a);
+        showToast('Yeniləndi');
       } else {
-        articles.unshift({
-          id: 'art-' + Date.now(),
-          siteId: currentSiteId,
-          title,
-          category,
-          date,
-          body,
-          isHeadline,
-          views: 0,
-          media
-        });
-        showToast('Article saved');
+        articles.unshift({ id: 'art-' + Date.now(), siteId: currentSiteId, title, category, date, body, isHeadline, media });
+        showToast('Əlavə edildi');
       }
 
-      syncAll();
-      closeArticleModal();
+      saveData();
+      closeModal();
     };
 
-    function fillAdForm() {
-      const ad = getSiteAd() || {};
-      document.getElementById('adTitleInput').value = ad.title || '';
-      document.getElementById('adSubtitleInput').value = ad.subtitle || '';
-      document.getElementById('adLinkInput').value = ad.linkUrl || '';
-      document.getElementById('adCtaInput').value = ad.ctaLabel || '';
-    }
-
-    document.getElementById('personalAdForm').onsubmit = (e) => {
-      e.preventDefault();
-      const title = document.getElementById('adTitleInput').value.trim();
-      const subtitle = document.getElementById('adSubtitleInput').value.trim();
-      const linkUrl = document.getElementById('adLinkInput').value.trim();
-      const ctaLabel = document.getElementById('adCtaInput').value.trim() || 'Learn More';
-
-      personalAds = personalAds.filter((ad) => (ad.siteId || DEFAULT_SITE_ID) !== currentSiteId);
-
-      if (title || linkUrl) {
-        personalAds.push({
-          id: 'ad-' + currentSiteId,
-          siteId: currentSiteId,
-          title,
-          subtitle,
-          linkUrl,
-          ctaLabel,
-          isActive: true
-        });
-        showToast('Site ad saved');
-      } else {
-        showToast('Site ad hidden');
-      }
-
-      syncAll();
-    };
-
-    document.getElementById('clearAdBtn').onclick = () => {
-      personalAds = personalAds.filter((ad) => (ad.siteId || DEFAULT_SITE_ID) !== currentSiteId);
-      syncAll();
-      showToast('Site ad removed');
-    };
-
-    document.getElementById('clearSiteArticlesBtn').onclick = () => {
-      if (!getSiteArticles().length) return;
-      articles = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) !== currentSiteId);
-      syncAll();
-      showToast('Site articles cleared');
+    document.getElementById('themeToggleBtn').onclick = () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
     };
 
     document.getElementById('exportBtn').onclick = () => {
-      const dataStr = JSON.stringify(getPayload(), null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ activeSiteId: currentSiteId, sites, articles }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'multisite-news-data.json';
+      a.download = 'admin-data.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('JSON exported');
+      showToast('Export olundu');
     };
 
     document.getElementById('importInput').onchange = (e) => {
@@ -750,41 +462,30 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.sites) && parsed.sites.length) {
-            sites = parsed.sites.map((s) => {
-              const val = String(s.name || s.id || '').trim();
-              return { id: val, name: val };
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.sites) && data.sites.length) {
+            sites = data.sites.map((s) => {
+              const v = String(s.name || s.id || '').trim();
+              return { id: v, name: v };
             }).filter((s) => s.id);
           }
-          if (Array.isArray(parsed.articles)) {
-            articles = parsed.articles.map((a) => ({ siteId: a.siteId || currentSiteId, ...a }));
-          }
-          if (Array.isArray(parsed.personalAds)) {
-            personalAds = parsed.personalAds.map((ad) => ({ siteId: ad.siteId || currentSiteId, ...ad }));
-          }
-          if (!sites.some((s) => s.id === currentSiteId)) currentSiteId = sites[0].id;
-          syncAll();
-          showToast('JSON imported');
+          if (Array.isArray(data.articles)) articles = data.articles;
+          if (data.activeSiteId && sites.some((s) => s.id === data.activeSiteId)) currentSiteId = data.activeSiteId;
+          saveData();
+          showToast('Import olundu');
         } catch {
-          showToast('Invalid JSON file');
+          showToast('Səhv JSON');
         }
       };
       reader.readAsText(file);
       e.target.value = '';
     };
 
-    bus.onmessage = (ev) => {
-      if (ev.data?.type === 'REQUEST_SYNC') {
-        pushToLiveTargets();
-      }
-    };
-
-    initTheme();
+    let isDarkInit = true;
+    try { isDarkInit = (localStorage.getItem(THEME_KEY) || 'dark') !== 'light'; } catch {}
+    applyTheme(isDarkInit);
     loadData();
-    renderSiteSelector();
-    renderArticlesList();
-    fillAdForm();
+    render();
   </script>
 </body>
 </html>
