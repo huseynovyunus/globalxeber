@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sayt paneli</title>
+  <title>Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, 'Inter', sans-serif; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.14), transparent 45%),
+        linear-gradient(160deg, #1b2432 0%, #243044 55%, #1a2230 100%);
+      color: #f8fafc;
+    }
   </style>
 </head>
-<body class="bg-[#334155] text-[#f1f5f9] min-h-screen flex flex-col">
-
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-30 bg-[#3b4a61]/95 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-      <div class="font-black text-sm sm:text-base tracking-tight truncate text-[#f8fafc]">
-        Sayt paneli
-      </div>
-    </div>
-  </header>
+<body class="min-h-screen flex flex-col">
 
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
     <!-- Form -->
-    <section class="lg:col-span-5 bg-[#475569] border border-[#64748b]/60 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-      <div class="flex items-center justify-between border-b border-[#64748b]/60 pb-3">
-        <h2 id="formTitle" class="font-bold text-sm text-[#f8fafc]">Yazı</h2>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-[#cbd5e1] hover:text-white cursor-pointer">
+    <section class="lg:col-span-5 bg-white/[0.06] border border-white/15 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 id="formTitle" class="font-bold text-sm text-white">Yazı</h2>
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-white/70 hover:text-white cursor-pointer">
           Ləğv et
         </button>
       </div>
@@ -37,223 +37,11 @@
         <input type="hidden" id="editId" />
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Başlıq</label>
+          <label class="block text-xs font-semibold mb-1 text-white/85">Başlıq</label>
           <input id="titleInput" type="text" required
-            class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none" />
+            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Kateqoriya</label>
-            <select id="categoryInput"
-              class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none">
-              <option value="Gündəm">Gündəm</option>
-              <option value="Technology">Technology</option>
-              <option value="Economy">Economy</option>
-              <option value="Sports">Sports</option>
-              <option value="Politics">Politics</option>
-              <option value="World">World</option>
-              <option value="Science">Science</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Tarix</label>
-            <input id="dateInput" type="text"
-              class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Şəkil URL</label>
-          <input id="imageInput" type="url"
-            class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Embed</label>
-          <textarea id="embedInput" rows="3"
-            class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-[#e2e8f0]">Mətn</label>
-          <textarea id="bodyInput" rows="5" required
-            class="w-full rounded-xl bg-[#334155] border border-[#64748b]/70 focus:border-[#93c5fd] px-3 py-2 text-xs text-white outline-none"></textarea>
-        </div>
-
-        <label class="flex items-center gap-2 text-xs font-semibold text-[#e2e8f0] cursor-pointer pt-0.5">
-          <input id="headlineInput" type="checkbox" class="rounded accent-[#3b82f6] w-4 h-4" />
-          <span>Hero</span>
-        </label>
-
-        <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-bold transition cursor-pointer">
-          Yadda saxla
-        </button>
-      </form>
-    </section>
-
-    <!-- Articles Card -->
-    <section class="lg:col-span-7 bg-[#475569] border border-[#64748b]/60 rounded-2xl p-4 sm:p-5 shadow-sm min-w-0">
-      <div id="articlesList" class="space-y-3"></div>
-    </section>
-
-  </main>
-
-  <script>
-    const STORAGE_KEY = 'single_site_articles_v1';
-
-    let articles = [];
-
-    const esc = (s) => String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-
-    function sanitizeEmbed(html) {
-      const raw = String(html || '').trim();
-      if (!raw) return '';
-      const tpl = document.createElement('template');
-      tpl.innerHTML = raw;
-      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
-      tpl.content.querySelectorAll('*').forEach((el) => {
-        [...el.attributes].forEach((attr) => {
-          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
-        });
-      });
-      return tpl.innerHTML;
-    }
-
-    function loadArticles() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        articles = Array.isArray(raw) ? raw : [];
-      } catch {
-        articles = [];
-      }
-    }
-
-    function saveArticles() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(articles)); } catch {}
-      renderArticles();
-    }
-
-    function resetForm() {
-      document.getElementById('editId').value = '';
-      document.getElementById('formTitle').textContent = 'Yazı';
-      document.getElementById('cancelEditBtn').classList.add('hidden');
-      document.getElementById('articleForm').reset();
-    }
-
-    function renderArticles() {
-      const box = document.getElementById('articlesList');
-
-      if (!articles.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-[#cbd5e1] border border-dashed border-[#64748b]/70 rounded-xl">Yazı yoxdur.</div>`;
-        return;
-      }
-
-      const ordered = [...articles].sort((a, b) => Number(Boolean(b.isHeadline)) - Number(Boolean(a.isHeadline)));
-
-      box.innerHTML = ordered.map((a) => {
-        const statusText = a.isHeadline ? 'hero' : 'yazı';
-        const safeEmbed = sanitizeEmbed(a.embedCode);
-        return `
-          <div class="p-3.5 rounded-xl bg-[#334155] border border-[#64748b]/60 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-[#3b82f6] text-white' : 'bg-[#475569] text-[#f1f5f9]'} font-semibold">${statusText}</span>
-                <span class="text-[#e2e8f0]">${esc(a.category)}</span>
-                <span class="text-[#cbd5e1]">${esc(a.date || '')}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer">
-                  Edit
-                </button>
-                <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-[#52627a] hover:bg-[#dc2626] text-white text-xs font-semibold cursor-pointer">
-                  Sil
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3">
-              ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-16 h-12 object-cover rounded-lg shrink-0" onerror="this.classList.add('hidden')" />` : ''}
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="text-sm font-bold text-white">${esc(a.title)}</div>
-                <div class="text-xs text-[#e2e8f0] whitespace-pre-line">${esc(a.body)}</div>
-              </div>
-            </div>
-
-            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-[#64748b]/60 p-2">${safeEmbed}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.editArticle = (id) => {
-      const item = articles.find((a) => a.id === id);
-      if (!item) return;
-      document.getElementById('editId').value = item.id;
-      document.getElementById('formTitle').textContent = 'Yazı';
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
-      document.getElementById('titleInput').value = item.title || '';
-      document.getElementById('categoryInput').value = item.category || 'Gündəm';
-      document.getElementById('dateInput').value = item.date || '';
-      document.getElementById('imageInput').value = item.imageUrl || '';
-      document.getElementById('embedInput').value = item.embedCode || '';
-      document.getElementById('bodyInput').value = item.body || '';
-      document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.deleteArticle = (id) => {
-      articles = articles.filter((a) => a.id !== id);
-      saveArticles();
-    };
-
-    document.getElementById('cancelEditBtn').onclick = resetForm;
-
-    document.getElementById('articleForm').onsubmit = (e) => {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value.trim();
-      const title = document.getElementById('titleInput').value.trim();
-      const category = document.getElementById('categoryInput').value;
-      const date = document.getElementById('dateInput').value.trim() ||
-        new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const imageUrl = document.getElementById('imageInput').value.trim();
-      const embedCode = document.getElementById('embedInput').value.trim();
-      const body = document.getElementById('bodyInput').value.trim();
-      const isHeadline = document.getElementById('headlineInput').checked;
-
-      if (!title || !body) return;
-
-      if (editId) {
-        articles = articles.map((a) =>
-          a.id === editId ? { ...a, title, category, date, imageUrl, embedCode, body, isHeadline } : a
-        );
-      } else {
-        articles.unshift({
-          id: 'art-' + Date.now(),
-          title,
-          category,
-          date,
-          imageUrl,
-          embedCode,
-          body,
-          isHeadline
-        });
-      }
-
-      saveArticles();
-      resetForm();
-    };
-
-    loadArticles();
-    renderArticles();
-  </script>
-</body>
-</html>
+            <label class="block text-
