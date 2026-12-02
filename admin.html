@@ -12,41 +12,50 @@
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.14), transparent 45%),
-        linear-gradient(160deg, #1b2432 0%, #243044 55%, #1a2230 100%);
-      color: #f8fafc;
+        radial-gradient(circle at 15% 15%, rgba(234, 88, 12, 0.22), transparent 48%),
+        radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.20), transparent 48%),
+        linear-gradient(160deg, #1f130d 0%, #2c1a12 55%, #1a100b 100%);
+      color: #fff7ed;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <!-- Top Bar with Single Toggle Button -->
+  <header class="sticky top-0 z-30 bg-[#1f130d]/90">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
+      <button id="pageSwitchBtn" type="button"
+        class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-orange-950/50">
+        <i id="pageSwitchIcon" class="fa-solid fa-folder-open"></i>
+        <span id="pageSwitchLabel">Yüklənənlər</span>
+      </button>
+    </div>
+  </header>
 
-    <!-- Form -->
-    <section class="lg:col-span-5 bg-white/[0.06] border border-white/15 rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h2 id="formTitle" class="font-bold text-sm text-white">Yazı</h2>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-white/70 hover:text-white cursor-pointer">
+  <!-- Page 1: Yükləmə xanası -->
+  <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
+    <section class="bg-orange-950/35 border border-orange-400/20 rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-orange-400/15 pb-3">
+        <h2 id="formTitle" class="font-bold text-sm text-orange-100">Yükləmə</h2>
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-orange-300 hover:text-white cursor-pointer">
           Ləğv et
         </button>
       </div>
 
-      <form id="articleForm" class="space-y-3">
+      <form id="articleForm" class="space-y-3.5">
         <input type="hidden" id="editId" />
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-white/85">Başlıq</label>
+          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Başlıq</label>
           <input id="titleInput" type="text" required
-            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
+            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1 text-white/85">Kateqoriya</label>
+            <label class="block text-xs font-semibold mb-1 text-orange-200/90">Kateqoriya</label>
             <select id="categoryInput"
-              class="w-full rounded-xl bg-[#243044] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition">
+              class="w-full rounded-xl bg-[#2a1810] border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition">
               <option value="Gündəm">Gündəm</option>
               <option value="Technology">Technology</option>
               <option value="Economy">Economy</option>
@@ -58,53 +67,55 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold mb-1 text-white/85">Tarix</label>
+            <label class="block text-xs font-semibold mb-1 text-orange-200/90">Tarix</label>
             <input id="dateInput" type="text"
-              class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
+              class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-white/85">Şəkil URL</label>
+          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Şəkil URL</label>
           <input id="imageInput" type="url"
-            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
+            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-white/85">Embed</label>
+          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Embed</label>
           <textarea id="embedInput" rows="3"
-            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-white/85">Mətn</label>
+          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Mətn</label>
           <textarea id="bodyInput" rows="5" required
-            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-semibold text-white/90 cursor-pointer pt-0.5">
-          <input id="headlineInput" type="checkbox" class="rounded accent-sky-400 w-4 h-4" />
+        <label class="flex items-center gap-2 text-xs font-semibold text-orange-100 cursor-pointer pt-0.5">
+          <input id="headlineInput" type="checkbox" class="rounded accent-orange-500 w-4 h-4" />
           <span>Hero</span>
         </label>
 
         <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-sky-500/80 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+          class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition cursor-pointer">
           Yadda saxla
         </button>
       </form>
     </section>
-
-    <!-- Articles Card -->
-    <section class="lg:col-span-7 bg-white/[0.06] border border-white/15 rounded-2xl p-4 sm:p-5 min-w-0">
-      <div id="articlesList" class="space-y-3"></div>
-    </section>
-
   </main>
+
+  <!-- Page 2: Yüklənənlər -->
+  <section id="uploadedPage" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
+    <div class="bg-orange-950/35 border border-orange-400/20 rounded-2xl p-4 sm:p-6">
+      <div id="articlesList" class="space-y-3"></div>
+    </div>
+  </section>
 
   <script>
     const STORAGE_KEY = 'single_site_articles_v1';
 
     let articles = [];
+    let activePage = 'upload'; // 'upload' | 'uploaded'
 
     const esc = (s) => String(s || '')
       .replace(/&/g, '&amp;')
@@ -126,6 +137,27 @@
       return tpl.innerHTML;
     }
 
+    function setPage(page) {
+      activePage = page;
+      const uploadEl = document.getElementById('uploadPage');
+      const uploadedEl = document.getElementById('uploadedPage');
+      const labelEl = document.getElementById('pageSwitchLabel');
+      const iconEl = document.getElementById('pageSwitchIcon');
+
+      if (activePage === 'uploaded') {
+        uploadEl.classList.add('hidden');
+        uploadedEl.classList.remove('hidden');
+        labelEl.textContent = 'Yükləmə';
+        iconEl.className = 'fa-solid fa-pen-to-square';
+        renderArticles();
+      } else {
+        uploadedEl.classList.add('hidden');
+        uploadEl.classList.remove('hidden');
+        labelEl.textContent = 'Yüklənənlər';
+        iconEl.className = 'fa-solid fa-folder-open';
+      }
+    }
+
     function loadArticles() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -142,7 +174,7 @@
 
     function resetForm() {
       document.getElementById('editId').value = '';
-      document.getElementById('formTitle').textContent = 'Yazı';
+      document.getElementById('formTitle').textContent = 'Yükləmə';
       document.getElementById('cancelEditBtn').classList.add('hidden');
       document.getElementById('articleForm').reset();
     }
@@ -151,7 +183,7 @@
       const box = document.getElementById('articlesList');
 
       if (!articles.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-white/60 border border-dashed border-white/15 rounded-xl">Yazı yoxdur.</div>`;
+        box.innerHTML = `<div class="p-6 text-center text-xs text-orange-200/70 border border-dashed border-orange-400/20 rounded-xl">Yüklənmiş məlumat yoxdur.</div>`;
         return;
       }
 
@@ -161,20 +193,20 @@
         const statusText = a.isHeadline ? 'hero' : 'yazı';
         const safeEmbed = sanitizeEmbed(a.embedCode);
         return `
-          <div class="p-3.5 rounded-xl bg-white/[0.05] border border-white/15 space-y-2">
+          <div class="p-3.5 rounded-xl bg-black/25 border border-orange-400/20 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-sky-500/80 text-white' : 'bg-white/10 text-white/85'} font-semibold">${statusText}</span>
-                <span class="text-white/85">${esc(a.category)}</span>
-                <span class="text-white/60">${esc(a.date || '')}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-orange-600 text-white' : 'bg-orange-950/80 text-orange-200'} font-semibold">${statusText}</span>
+                <span class="text-orange-200">${esc(a.category)}</span>
+                <span class="text-orange-300/70">${esc(a.date || '')}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="editArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-sky-500/80 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">
+                  class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold cursor-pointer">
                   Edit
                 </button>
                 <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-white/10 hover:bg-red-500/80 text-white text-xs font-semibold cursor-pointer">
+                  class="px-3 py-1 rounded-lg bg-amber-950 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
                   Sil
                 </button>
               </div>
@@ -184,11 +216,11 @@
               ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-16 h-12 object-cover rounded-lg shrink-0" onerror="this.classList.add('hidden')" />` : ''}
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="text-sm font-bold text-white">${esc(a.title)}</div>
-                <div class="text-xs text-white/80 whitespace-pre-line">${esc(a.body)}</div>
+                <div class="text-xs text-orange-100/85 whitespace-pre-line">${esc(a.body)}</div>
               </div>
             </div>
 
-            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-white/15 bg-white/[0.03] p-2">${safeEmbed}</div>` : ''}
+            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-orange-400/20 bg-black/20 p-2">${safeEmbed}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -198,7 +230,7 @@
       const item = articles.find((a) => a.id === id);
       if (!item) return;
       document.getElementById('editId').value = item.id;
-      document.getElementById('formTitle').textContent = 'Yazı';
+      document.getElementById('formTitle').textContent = 'Redaktə';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
       document.getElementById('titleInput').value = item.title || '';
       document.getElementById('categoryInput').value = item.category || 'Gündəm';
@@ -207,12 +239,17 @@
       document.getElementById('embedInput').value = item.embedCode || '';
       document.getElementById('bodyInput').value = item.body || '';
       document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
+      setPage('upload');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.deleteArticle = (id) => {
       articles = articles.filter((a) => a.id !== id);
       saveArticles();
+    };
+
+    document.getElementById('pageSwitchBtn').onclick = () => {
+      setPage(activePage === 'upload' ? 'uploaded' : 'upload');
     };
 
     document.getElementById('cancelEditBtn').onclick = resetForm;
@@ -250,6 +287,7 @@
 
       saveArticles();
       resetForm();
+      setPage('uploaded');
     };
 
     loadArticles();
