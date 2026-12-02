@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sadə Admin Panel</title>
+  <title>Sayt İdarəetmə Paneli</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -20,26 +20,20 @@
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-base shrink-0">
-          A
+          P
         </div>
         <div class="min-w-0">
           <div class="font-black text-sm sm:text-base tracking-tight truncate">
-            ADMIN <span class="text-blue-500">PANEL</span>
+            SAYT <span class="text-blue-500">PANELİ</span>
           </div>
-          <div id="activeSiteLabel" class="text-[11px] font-mono text-slate-400 truncate">QlobalXeber</div>
+          <div class="text-[11px] font-mono text-slate-400 truncate">Yazıların idarə edilməsi</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="openArticleModalBtn" type="button"
+        <button id="openModalBtn" type="button"
           class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
           <i class="fa-solid fa-plus mr-1"></i> Yeni Yazı
-        </button>
-
-        <button id="toggleSitesViewBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
-          <i id="sitesViewIcon" class="fa-solid fa-globe mr-1"></i>
-          <span id="sitesViewLabel">Saytlar</span>
         </button>
 
         <button id="exportBtn" type="button"
@@ -60,15 +54,15 @@
     </div>
   </header>
 
-  <!-- Articles View -->
-  <main id="adminView" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6">
+  <!-- Articles List -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6">
     <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
-        <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider truncate">
-          Yazılar — <span id="listSiteBadge" class="text-blue-500"></span> (<span id="adminCount">0</span>)
+        <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider">
+          Yazılar (<span id="articleCount" class="text-blue-500">0</span>)
         </h2>
-        <button id="clearSiteArticlesBtn" type="button"
-          class="text-xs font-bold text-slate-400 hover:text-red-500 cursor-pointer shrink-0">
+        <button id="clearAllBtn" type="button"
+          class="text-xs font-bold text-slate-400 hover:text-red-500 cursor-pointer">
           Hamısını Sil
         </button>
       </div>
@@ -77,41 +71,15 @@
     </section>
   </main>
 
-  <!-- Sites View -->
-  <section id="sitesView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-4">
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      <h1 class="text-sm sm:text-base font-black uppercase tracking-wider text-blue-500">
-        Saytlar (<span id="sitesTotal">0</span>)
-      </h1>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <select id="activeSiteSelect" aria-label="Sayt seç"
-          class="min-w-44 max-w-64 rounded-xl bg-white dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold outline-none truncate"></select>
-
-        <button id="addSiteBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-          <i class="fa-solid fa-plus mr-1"></i> Yeni Sayt
-        </button>
-
-        <button id="backToAdminBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Geri
-        </button>
-      </div>
-    </div>
-
-    <div id="sitesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-  </section>
-
   <!-- Article Modal -->
   <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
-    <div id="articleModalBackdrop" class="fixed inset-0"></div>
+    <div id="modalBackdrop" class="fixed inset-0"></div>
     <div class="relative z-10 w-full max-w-xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h2 id="modalTitleText" class="font-black text-sm uppercase tracking-wider text-blue-500">
+        <h2 id="modalTitle" class="font-black text-sm uppercase tracking-wider text-blue-500">
           Yeni Yazı
         </h2>
-        <button id="closeArticleModalBtn" type="button" aria-label="Bağla"
+        <button id="closeModalBtn" type="button" aria-label="Bağla"
           class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -122,14 +90,14 @@
 
         <div>
           <label class="block text-xs font-bold mb-1">Başlıq *</label>
-          <input id="artTitleInput" type="text" required placeholder="Yazı başlığı..."
+          <input id="titleInput" type="text" required placeholder="Yazı başlığı..."
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1">Kateqoriya</label>
-            <select id="artCategorySelect"
+            <select id="categoryInput"
               class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none">
               <option value="Gündəm">Gündəm</option>
               <option value="Technology">Technology</option>
@@ -143,25 +111,25 @@
 
           <div>
             <label class="block text-xs font-bold mb-1">Tarix</label>
-            <input id="artDateInput" type="text" placeholder="02 Dec 2026"
+            <input id="dateInput" type="text" placeholder="02 Dec 2026"
               class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1">Şəkil URL</label>
-          <input id="artImageInput" type="url" placeholder="https://example.com/image.jpg"
+          <input id="imageInput" type="url" placeholder="https://example.com/image.jpg"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1">Mətn *</label>
-          <textarea id="artBodyInput" rows="5" required placeholder="Yazı mətni..."
+          <textarea id="bodyInput" rows="5" required placeholder="Yazı mətni..."
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none"></textarea>
         </div>
 
         <label class="flex items-center gap-2 text-xs font-bold cursor-pointer pt-0.5">
-          <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4" />
+          <input id="headlineInput" type="checkbox" class="rounded accent-blue-600 w-4 h-4" />
           <span>Əsas (Hero) yazı olsun</span>
         </label>
 
@@ -170,7 +138,7 @@
             class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer">
             Yadda Saxla
           </button>
-          <button id="cancelEditBtn" type="button"
+          <button id="cancelBtn" type="button"
             class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold transition cursor-pointer">
             Bağla
           </button>
@@ -183,16 +151,10 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl"></div>
 
   <script>
-    const DEFAULT_SITE_ID = 'QlobalXeber';
-    const SITES_KEY = 'azerportal_sites_v1';
-    const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
-    const STORAGE_KEY = 'azerportal_full_news_v1';
-    const THEME_KEY = 'azerportal_theme_v1';
+    const STORAGE_KEY = 'single_site_articles_v1';
+    const THEME_KEY = 'single_site_theme_v1';
 
-    let sites = [{ id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }];
-    let currentSiteId = DEFAULT_SITE_ID;
     let articles = [];
-    let isSitesViewOpen = false;
 
     const esc = (s) => String(s || '')
       .replace(/&/g, '&amp;')
@@ -219,53 +181,22 @@
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     }
 
-    function loadData() {
+    function loadArticles() {
       try {
-        const rawSites = JSON.parse(localStorage.getItem(SITES_KEY) || 'null');
-        if (Array.isArray(rawSites) && rawSites.length) {
-          sites = rawSites.map((s) => {
-            const v = String(s.name || s.id || '').trim();
-            return { id: v, name: v };
-          }).filter((s) => s.id);
-        }
-      } catch {}
-      if (!sites.length) sites = [{ id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }];
-
-      try {
-        const saved = localStorage.getItem(ACTIVE_SITE_KEY);
-        currentSiteId = sites.some((s) => s.id === saved) ? saved : sites[0].id;
-      } catch {
-        currentSiteId = sites[0].id;
-      }
-
-      try {
-        const rawArts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        articles = Array.isArray(rawArts) ? rawArts : [];
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        articles = Array.isArray(raw) ? raw : [];
       } catch {
         articles = [];
       }
     }
 
-    function saveData() {
-      try {
-        localStorage.setItem(SITES_KEY, JSON.stringify(sites));
-        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
-      } catch {}
-      render();
-    }
-
-    function setSitesView(open) {
-      isSitesViewOpen = Boolean(open);
-      document.getElementById('adminView').classList.toggle('hidden', isSitesViewOpen);
-      document.getElementById('sitesView').classList.toggle('hidden', !isSitesViewOpen);
-      document.getElementById('sitesViewLabel').textContent = isSitesViewOpen ? 'Admin' : 'Saytlar';
-      document.getElementById('sitesViewIcon').className = isSitesViewOpen ? 'fa-solid fa-sliders mr-1' : 'fa-solid fa-globe mr-1';
-      render();
+    function saveArticles() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(articles)); } catch {}
+      renderArticles();
     }
 
     function openModal(isEdit = false) {
-      document.getElementById('modalTitleText').textContent = isEdit ? 'Yazını Redaktə Et' : 'Yeni Yazı';
+      document.getElementById('modalTitle').textContent = isEdit ? 'Yazını Redaktə Et' : 'Yeni Yazı';
       const m = document.getElementById('articleModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -279,165 +210,113 @@
       document.getElementById('articleForm').reset();
     }
 
-    function render() {
-      document.getElementById('activeSiteLabel').textContent = currentSiteId;
-      document.getElementById('listSiteBadge').textContent = currentSiteId;
+    function renderArticles() {
+      document.getElementById('articleCount').textContent = articles.length;
+      const box = document.getElementById('articlesList');
 
-      const sel = document.getElementById('activeSiteSelect');
-      sel.innerHTML = sites.map((s) =>
-        `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
-      ).join('');
+      if (!articles.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Hələ yazı yoxdur. "Yeni Yazı" düyməsinə bas.</div>`;
+        return;
+      }
 
-      const siteArts = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) === currentSiteId);
-      document.getElementById('adminCount').textContent = siteArts.length;
-
-      const listEl = document.getElementById('articlesList');
-      if (!siteArts.length) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Bu sayt üçün hələ yazı yoxdur.</div>`;
-      } else {
-        listEl.innerHTML = siteArts.map((a) => `
-          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      box.innerHTML = articles.map((a) => `
+        <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-14 h-10 object-cover rounded-lg border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
             <div class="min-w-0">
-              <div class="flex items-center gap-2 text-[10px] font-mono mb-1">
+              <div class="flex items-center gap-2 text-[10px] font-mono mb-1 flex-wrap">
                 <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(a.category)}</span>
                 ${a.isHeadline ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">HERO</span>` : ''}
                 <span class="text-slate-400">${esc(a.date || '')}</span>
               </div>
               <div class="text-xs sm:text-sm font-bold truncate">${esc(a.title)}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editArt('${esc(a.id)}')"
-                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
-                Edit
-              </button>
-              <button type="button" onclick="delArt('${esc(a.id)}')"
-                class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
-                Sil
-              </button>
-            </div>
           </div>
-        `).join('');
-      }
 
-      document.getElementById('sitesTotal').textContent = sites.length;
-      document.getElementById('sitesList').innerHTML = sites.map((s) => {
-        const count = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) === s.id).length;
-        const active = s.id === currentSiteId;
-        return `
-          <div class="p-4 rounded-2xl bg-white dark:bg-[#0a0f1d] border ${active ? 'border-blue-500' : 'border-slate-200 dark:border-slate-800'} flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-black truncate">${esc(s.name)}</div>
-              <div class="text-xs text-slate-400">${count} yazı</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="chooseSite('${esc(s.id)}')"
-                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
-                Seç
-              </button>
-              ${sites.length > 1 ? `
-                <button type="button" onclick="removeSite('${esc(s.id)}')"
-                  class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-xs font-bold cursor-pointer">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              ` : ''}
-            </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editArticle('${esc(a.id)}')"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+              Edit
+            </button>
+            <button type="button" onclick="deleteArticle('${esc(a.id)}')"
+              class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
+              Sil
+            </button>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
-    window.chooseSite = (id) => {
-      currentSiteId = id;
-      setSitesView(false);
-      saveData();
-    };
-
-    window.removeSite = (id) => {
-      if (sites.length <= 1) return;
-      sites = sites.filter((s) => s.id !== id);
-      if (currentSiteId === id) currentSiteId = sites[0].id;
-      saveData();
-      showToast('Sayt silindi');
-    };
-
-    window.editArt = (id) => {
+    window.editArticle = (id) => {
       const item = articles.find((a) => a.id === id);
       if (!item) return;
       document.getElementById('editId').value = item.id;
-      document.getElementById('artTitleInput').value = item.title || '';
-      document.getElementById('artCategorySelect').value = item.category || 'Gündəm';
-      document.getElementById('artDateInput').value = item.date || '';
-      document.getElementById('artImageInput').value = item.media?.[0]?.url || '';
-      document.getElementById('artBodyInput').value = item.body || '';
-      document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
+      document.getElementById('titleInput').value = item.title || '';
+      document.getElementById('categoryInput').value = item.category || 'Gündəm';
+      document.getElementById('dateInput').value = item.date || '';
+      document.getElementById('imageInput').value = item.imageUrl || '';
+      document.getElementById('bodyInput').value = item.body || '';
+      document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
       openModal(true);
     };
 
-    window.delArt = (id) => {
+    window.deleteArticle = (id) => {
       articles = articles.filter((a) => a.id !== id);
-      saveData();
+      saveArticles();
       showToast('Yazı silindi');
     };
 
-    document.getElementById('openArticleModalBtn').onclick = () => {
+    document.getElementById('openModalBtn').onclick = () => {
       closeModal();
-      setSitesView(false);
       openModal(false);
     };
-    document.getElementById('closeArticleModalBtn').onclick = closeModal;
-    document.getElementById('articleModalBackdrop').onclick = closeModal;
-    document.getElementById('cancelEditBtn').onclick = closeModal;
+    document.getElementById('closeModalBtn').onclick = closeModal;
+    document.getElementById('modalBackdrop').onclick = closeModal;
+    document.getElementById('cancelBtn').onclick = closeModal;
 
-    document.getElementById('toggleSitesViewBtn').onclick = () => setSitesView(!isSitesViewOpen);
-    document.getElementById('backToAdminBtn').onclick = () => setSitesView(false);
-
-    document.getElementById('activeSiteSelect').onchange = (e) => {
-      currentSiteId = e.target.value;
-      saveData();
-    };
-
-    document.getElementById('addSiteBtn').onclick = () => {
-      const val = prompt('Sayt adı və ya linki:');
-      if (!val || !val.trim()) return;
-      const name = val.trim();
-      if (!sites.some((s) => s.id === name)) sites.push({ id: name, name });
-      currentSiteId = name;
-      saveData();
-      showToast('Sayt əlavə edildi');
-    };
-
-    document.getElementById('clearSiteArticlesBtn').onclick = () => {
-      articles = articles.filter((a) => (a.siteId || DEFAULT_SITE_ID) !== currentSiteId);
-      saveData();
-      showToast('Yazılar silindi');
+    document.getElementById('clearAllBtn').onclick = () => {
+      if (!articles.length) return;
+      articles = [];
+      saveArticles();
+      showToast('Bütün yazılar silindi');
     };
 
     document.getElementById('articleForm').onsubmit = (e) => {
       e.preventDefault();
       const editId = document.getElementById('editId').value.trim();
-      const title = document.getElementById('artTitleInput').value.trim();
-      const category = document.getElementById('artCategorySelect').value;
-      const date = document.getElementById('artDateInput').value.trim() ||
+      const title = document.getElementById('titleInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const date = document.getElementById('dateInput').value.trim() ||
         new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const img = document.getElementById('artImageInput').value.trim();
-      const body = document.getElementById('artBodyInput').value.trim();
-      const isHeadline = document.getElementById('artHeadlineCheckbox').checked;
+      const imageUrl = document.getElementById('imageInput').value.trim();
+      const body = document.getElementById('bodyInput').value.trim();
+      const isHeadline = document.getElementById('headlineInput').checked;
+
       if (!title || !body) return;
 
       if (isHeadline) {
-        articles = articles.map((a) => (a.siteId || DEFAULT_SITE_ID) === currentSiteId ? { ...a, isHeadline: false } : a);
+        articles = articles.map((a) => ({ ...a, isHeadline: false }));
       }
 
-      const media = img ? [{ url: img }] : [];
       if (editId) {
-        articles = articles.map((a) => a.id === editId ? { ...a, siteId: currentSiteId, title, category, date, body, isHeadline, media } : a);
-        showToast('Yeniləndi');
+        articles = articles.map((a) =>
+          a.id === editId ? { ...a, title, category, date, imageUrl, body, isHeadline } : a
+        );
+        showToast('Yazı yeniləndi');
       } else {
-        articles.unshift({ id: 'art-' + Date.now(), siteId: currentSiteId, title, category, date, body, isHeadline, media });
-        showToast('Əlavə edildi');
+        articles.unshift({
+          id: 'art-' + Date.now(),
+          title,
+          category,
+          date,
+          imageUrl,
+          body,
+          isHeadline
+        });
+        showToast('Yazı əlavə edildi');
       }
 
-      saveData();
+      saveArticles();
       closeModal();
     };
 
@@ -446,11 +325,11 @@
     };
 
     document.getElementById('exportBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify({ activeSiteId: currentSiteId, sites, articles }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ articles }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'admin-data.json';
+      a.download = 'articles.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('Export olundu');
@@ -463,15 +342,15 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.sites) && data.sites.length) {
-            sites = data.sites.map((s) => {
-              const v = String(s.name || s.id || '').trim();
-              return { id: v, name: v };
-            }).filter((s) => s.id);
+          if (Array.isArray(data)) {
+            articles = data;
+          } else if (Array.isArray(data.articles)) {
+            articles = data.articles;
+          } else {
+            showToast('Səhv JSON');
+            return;
           }
-          if (Array.isArray(data.articles)) articles = data.articles;
-          if (data.activeSiteId && sites.some((s) => s.id === data.activeSiteId)) currentSiteId = data.activeSiteId;
-          saveData();
+          saveArticles();
           showToast('Import olundu');
         } catch {
           showToast('Səhv JSON');
@@ -484,8 +363,8 @@
     let isDarkInit = true;
     try { isDarkInit = (localStorage.getItem(THEME_KEY) || 'dark') !== 'light'; } catch {}
     applyTheme(isDarkInit);
-    loadData();
-    render();
+    loadArticles();
+    renderArticles();
   </script>
 </body>
 </html>
