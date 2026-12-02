@@ -30,16 +30,8 @@
         </div>
       </div>
 
-      <!-- Active Site Switcher + Actions -->
+      <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
-        <select id="activeSiteSelect" aria-label="Active Site"
-          class="flex-1 sm:flex-initial min-w-44 max-w-64 rounded-xl bg-slate-100 dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none truncate"></select>
-
-        <button id="addSiteBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shrink-0">
-          <i class="fa-solid fa-plus mr-1"></i> Yeni Sayt
-        </button>
-
         <button id="toggleSitesViewBtn" type="button"
           class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1 cursor-pointer">
           <i id="sitesViewIcon" class="fa-solid fa-globe"></i>
@@ -186,15 +178,26 @@
   </main>
 
   <!-- Sites View (Inside Same HTML) -->
-  <section id="sitesView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-4">
-    <div class="flex items-center justify-between gap-2">
+  <section id="sitesView" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <h1 class="text-sm sm:text-base font-black uppercase tracking-wider text-blue-500">
         Əlavə Edilmiş Saytlar (<span id="sitesTotal">0</span>)
       </h1>
-      <button id="backToAdminBtn" type="button"
-        class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer">
-        <i class="fa-solid fa-arrow-left mr-1"></i> Adminə Qayıt
-      </button>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="activeSiteSelect" aria-label="Active Site"
+          class="min-w-44 max-w-64 rounded-xl bg-white dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none truncate"></select>
+
+        <button id="addSiteBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-plus mr-1"></i> Yeni Sayt
+        </button>
+
+        <button id="backToAdminBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Adminə Qayıt
+        </button>
+      </div>
     </div>
 
     <div id="sitesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -204,7 +207,7 @@
   <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl text-center sm:text-left"></div>
 
   <script>
-    const DEFAULT_SITE_ID = 'https://huseynovyunus.github.io/qlobalxeber/';
+    const DEFAULT_SITE_ID = 'QlobalXeber';
     const SITES_KEY = 'azerportal_sites_v1';
     const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
     const STORAGE_KEY = 'azerportal_full_news_v1';
@@ -258,6 +261,7 @@
         sitesEl.classList.remove('hidden');
         if (labelEl) labelEl.textContent = 'Admin';
         if (iconEl) iconEl.className = 'fa-solid fa-sliders';
+        renderSiteSelector();
         renderSitesView();
       } else {
         sitesEl.classList.add('hidden');
@@ -419,9 +423,11 @@
 
     function renderSiteSelector() {
       const sel = document.getElementById('activeSiteSelect');
-      sel.innerHTML = sites.map((s) =>
-        `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
-      ).join('');
+      if (sel) {
+        sel.innerHTML = sites.map((s) =>
+          `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
+        ).join('');
+      }
 
       const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: currentSiteId };
       document.getElementById('adSiteBadge').textContent = activeSite.name;
