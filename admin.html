@@ -33,7 +33,7 @@
       <!-- Active Site Switcher + Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
         <select id="activeSiteSelect" aria-label="Active Site"
-          class="flex-1 sm:flex-initial min-w-36 max-w-60 rounded-xl bg-slate-100 dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none truncate"></select>
+          class="flex-1 sm:flex-initial min-w-44 max-w-64 rounded-xl bg-slate-100 dark:bg-slate-900 border border-blue-500/50 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none truncate"></select>
 
         <button id="addSiteBtn" type="button"
           class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer shrink-0">
@@ -204,7 +204,7 @@
   <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl text-center sm:text-left"></div>
 
   <script>
-    const DEFAULT_SITE_ID = 'qlobalxeber';
+    const DEFAULT_SITE_ID = 'https://huseynovyunus.github.io/qlobalxeber/';
     const SITES_KEY = 'azerportal_sites_v1';
     const ACTIVE_SITE_KEY = 'azerportal_active_site_v1';
     const STORAGE_KEY = 'azerportal_full_news_v1';
@@ -214,8 +214,7 @@
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
     const DEFAULT_SITES = [
-      { id: 'qlobalxeber', name: 'QlobalXeber' },
-      { id: 'azerportal', name: 'AZERPORTAL' }
+      { id: DEFAULT_SITE_ID, name: DEFAULT_SITE_ID }
     ];
 
     let sites = [];
@@ -233,22 +232,8 @@
         .replace(/"/g, '&quot;');
     }
 
-    function cleanSiteDisplayName(rawName, id) {
-      let text = String(rawName || id || '').trim();
-      text = text.replace(/\s*\([^)]*\)\s*$/g, '').trim();
-      return text || id || 'Site';
-    }
-
-    function slugifySite(name) {
-      const cleaned = cleanSiteDisplayName(name);
-      return cleaned
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || ('site-' + Date.now());
-    }
-
     function getSiteUrl(siteId) {
+      if (/^https?:\/\//i.test(siteId)) return siteId;
       return `./index.html?site=${encodeURIComponent(siteId)}`;
     }
 
@@ -317,13 +302,12 @@
       try {
         const rawSites = JSON.parse(localStorage.getItem(SITES_KEY) || 'null');
         if (Array.isArray(rawSites) && rawSites.length) {
-          sites = rawSites.map((s) => ({
-            id: String(s.id || slugifySite(s.name)),
-            name: cleanSiteDisplayName(s.name, s.id)
-          }));
-        } else {
-          sites = [...DEFAULT_SITES];
+          sites = rawSites.map((s) => {
+            const val = String(s.name || s.id || '').trim();
+            return { id: val, name: val };
+          }).filter((s) => s.id);
         }
+        if (!sites.length) sites = [...DEFAULT_SITES];
       } catch {
         sites = [...DEFAULT_SITES];
       }
@@ -334,16 +318,16 @@
         savedSite = localStorage.getItem(ACTIVE_SITE_KEY) || '';
       } catch {}
 
-      const preferred = paramSite || savedSite || DEFAULT_SITE_ID;
+      const preferred = paramSite || savedSite || sites[0].id;
       if (paramSite && !sites.some((s) => s.id === paramSite)) {
-        sites.unshift({ id: paramSite, name: cleanSiteDisplayName(paramSite) });
+        sites.unshift({ id: paramSite, name: paramSite });
       }
       currentSiteId = sites.some((s) => s.id === preferred) ? preferred : sites[0].id;
 
       try {
         articles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
         if (!Array.isArray(articles)) articles = [];
-        articles = articles.map((a) => ({ siteId: a.siteId || DEFAULT_SITE_ID, ...a }));
+        articles = articles.map((a) => ({ siteId: a.siteId || currentSiteId, ...a }));
       } catch {
         articles = [];
       }
@@ -351,7 +335,7 @@
       try {
         personalAds = JSON.parse(localStorage.getItem(PERSONAL_ADS_KEY) || '[]');
         if (!Array.isArray(personalAds)) personalAds = [];
-        personalAds = personalAds.map((ad) => ({ siteId: ad.siteId || DEFAULT_SITE_ID, ...ad }));
+        personalAds = personalAds.map((ad) => ({ siteId: ad.siteId || currentSiteId, ...ad }));
       } catch {
         personalAds = [];
       }
@@ -386,7 +370,7 @@
             isCurrent ? 'border-blue-500' : 'border-slate-200 dark:border-slate-800'
           } flex items-center justify-between gap-3 shadow-sm">
             <div class="min-w-0">
-              <div class="text-sm font-black text-slate-900 dark:text-white truncate">${esc(s.name)}</div>
+              <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">${esc(s.name)}</div>
               <div class="text-xs text-slate-400 mt-0.5">${count} məqalə</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -439,7 +423,7 @@
         `<option value="${esc(s.id)}" ${s.id === currentSiteId ? 'selected' : ''}>${esc(s.name)}</option>`
       ).join('');
 
-      const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: cleanSiteDisplayName(currentSiteId) };
+      const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: currentSiteId };
       document.getElementById('adSiteBadge').textContent = activeSite.name;
       document.getElementById('listSiteBadge').textContent = activeSite.name;
     }
@@ -510,17 +494,16 @@
     };
 
     document.getElementById('addSiteBtn').onclick = () => {
-      const rawInput = prompt('Yeni sayt adını daxil et (məsələn: BakuNews):');
+      const rawInput = prompt('Sayt adı və ya linkini daxil et:');
       if (!rawInput || !rawInput.trim()) return;
-      const name = cleanSiteDisplayName(rawInput);
-      const id = slugifySite(name);
-      if (!sites.some((s) => s.id === id)) {
-        sites.push({ id, name });
+      const value = rawInput.trim();
+      if (!sites.some((s) => s.id === value)) {
+        sites.push({ id: value, name: value });
       }
-      currentSiteId = id;
+      currentSiteId = value;
       resetArticleForm();
       syncAll();
-      showToast(`Yeni sayt yaradıldı: ${name}`);
+      showToast(`Əlavə edildi: ${value}`);
     };
 
     function renderArticlesList() {
@@ -709,10 +692,10 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (Array.isArray(parsed.sites) && parsed.sites.length) {
-            sites = parsed.sites.map((s) => ({
-              id: String(s.id || slugifySite(s.name)),
-              name: cleanSiteDisplayName(s.name, s.id)
-            }));
+            sites = parsed.sites.map((s) => {
+              const val = String(s.name || s.id || '').trim();
+              return { id: val, name: val };
+            }).filter((s) => s.id);
           }
           if (Array.isArray(parsed.articles)) {
             articles = parsed.articles.map((a) => ({ siteId: a.siteId || currentSiteId, ...a }));
