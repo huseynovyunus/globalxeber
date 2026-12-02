@@ -16,7 +16,7 @@
 <body class="bg-slate-100 text-slate-900 dark:bg-[#050811] dark:text-white min-h-screen flex flex-col">
 
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div class="font-black text-sm sm:text-base tracking-tight truncate">
         Sayt paneli
@@ -102,18 +102,8 @@
       </form>
     </section>
 
-    <!-- Single Combined Card: Əsas yazılar & hero yazıları -->
-    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm min-w-0">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
-        <h2 class="font-bold text-sm">
-          Yazılar (<span id="articleCount" class="text-blue-500">0</span>)
-        </h2>
-        <button id="clearAllBtn" type="button"
-          class="text-xs font-semibold text-slate-400 hover:text-red-500 cursor-pointer">
-          Hamısını sil
-        </button>
-      </div>
-
+    <!-- Articles Card -->
+    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm min-w-0">
       <div id="articlesList" class="space-y-3"></div>
     </section>
 
@@ -176,7 +166,6 @@
     }
 
     function renderArticles() {
-      document.getElementById('articleCount').textContent = articles.length;
       const box = document.getElementById('articlesList');
 
       if (!articles.length) {
@@ -245,13 +234,6 @@
     };
 
     document.getElementById('cancelEditBtn').onclick = resetForm;
-
-    document.getElementById('clearAllBtn').onclick = () => {
-      if (!articles.length) return;
-      articles = [];
-      resetForm();
-      saveArticles();
-    };
 
     document.getElementById('articleForm').onsubmit = (e) => {
       e.preventDefault();
