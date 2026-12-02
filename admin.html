@@ -40,6 +40,11 @@
           <i class="fa-solid fa-plus mr-1"></i> Yeni Sayt
         </button>
 
+        <a href="./sites.html"
+          class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1">
+          <i class="fa-solid fa-globe"></i> Saytlar
+        </a>
+
         <button id="exportBtn" type="button"
           class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition cursor-pointer shrink-0">
           <i class="fa-solid fa-download mr-1"></i> Export JSON
@@ -163,36 +168,19 @@
 
     </div>
 
-    <!-- Right Column: Separate Sites Directory + Articles for Selected Site -->
-    <div class="lg:col-span-7 space-y-4 sm:space-y-6 min-w-0">
+    <!-- Right Column: Articles for Selected Site -->
+    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm min-w-0">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
+        <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 dark:text-white truncate">
+          Articles in <span id="listSiteBadge" class="text-blue-500 dark:text-blue-400"></span> (<span id="adminCount">0</span>)
+        </h2>
+        <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
+          Clear Site
+        </button>
+      </div>
 
-      <!-- Separate Added Sites Section -->
-      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 gap-2">
-          <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 dark:text-white">
-            <i class="fa-solid fa-globe mr-1 text-blue-500"></i> Əlavə Edilmiş Saytlar (<span id="sitesCount">0</span>)
-          </h2>
-          <span class="text-[11px] text-slate-400">Hər saytın öz səhifəsi və məqalələri var</span>
-        </div>
-
-        <div id="sitesDirectory" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-      </section>
-
-      <!-- Articles for Selected Site -->
-      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm min-w-0">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
-          <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 dark:text-white truncate">
-            Articles in <span id="listSiteBadge" class="text-blue-500 dark:text-blue-400"></span> (<span id="adminCount">0</span>)
-          </h2>
-          <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
-            Clear Site
-          </button>
-        </div>
-
-        <div id="articlesList" class="space-y-2.5 sm:space-y-3"></div>
-      </section>
-
-    </div>
+      <div id="articlesList" class="space-y-2.5 sm:space-y-3"></div>
+    </section>
 
   </main>
 
@@ -346,46 +334,6 @@
       };
     }
 
-    function renderSitesDirectory() {
-      const box = document.getElementById('sitesDirectory');
-      document.getElementById('sitesCount').textContent = sites.length;
-
-      box.innerHTML = sites.map((s) => {
-        const isCurrent = s.id === currentSiteId;
-        const count = getSiteArticles(s.id).length;
-        return `
-          <div class="p-3 rounded-xl border ${
-            isCurrent
-              ? 'bg-blue-600/10 border-blue-500'
-              : 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800'
-          } flex items-center justify-between gap-2 min-w-0">
-            <button type="button" onclick="selectSiteFromList('${esc(s.id)}')" class="text-left min-w-0 flex-1 cursor-pointer">
-              <div class="text-xs font-black text-slate-900 dark:text-white truncate">${esc(s.name)}</div>
-              <div class="text-[10px] font-mono text-slate-400 truncate">${count} məqalə</div>
-            </button>
-            <a href="${esc(getSiteUrl(s.id))}" target="_blank" rel="noopener noreferrer"
-              class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0 transition">
-              Aç ↗
-            </a>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.selectSiteFromList = (siteId) => {
-      if (!sites.some((s) => s.id === siteId)) return;
-      currentSiteId = siteId;
-      try {
-        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
-      } catch {}
-      resetArticleForm();
-      renderSiteSelector();
-      renderSitesDirectory();
-      renderArticlesList();
-      fillAdForm();
-      pushToLiveTargets();
-    };
-
     function renderSiteSelector() {
       const sel = document.getElementById('activeSiteSelect');
       sel.innerHTML = sites.map((s) =>
@@ -416,7 +364,6 @@
       } catch {}
       pushToLiveTargets();
       renderSiteSelector();
-      renderSitesDirectory();
       renderArticlesList();
       fillAdForm();
     }
@@ -442,7 +389,15 @@
     };
 
     document.getElementById('activeSiteSelect').onchange = (e) => {
-      window.selectSiteFromList(e.target.value);
+      currentSiteId = e.target.value;
+      try {
+        localStorage.setItem(ACTIVE_SITE_KEY, currentSiteId);
+      } catch {}
+      resetArticleForm();
+      renderSiteSelector();
+      renderArticlesList();
+      fillAdForm();
+      pushToLiveTargets();
     };
 
     document.getElementById('addSiteBtn').onclick = () => {
@@ -508,7 +463,6 @@
       if (!item) return;
       currentSiteId = item.siteId || currentSiteId;
       renderSiteSelector();
-      renderSitesDirectory();
 
       document.getElementById('editId').value = item.id;
       document.getElementById('artTitleInput').value = item.title || '';
@@ -676,7 +630,6 @@
     initTheme();
     loadData();
     renderSiteSelector();
-    renderSitesDirectory();
     renderArticlesList();
     fillAdForm();
   </script>
