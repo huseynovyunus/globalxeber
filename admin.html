@@ -32,6 +32,11 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto">
+        <button id="openArticleModalBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-pen-to-square"></i> Yeni Yazı
+        </button>
+
         <button id="toggleSitesViewBtn" type="button"
           class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-900 dark:text-white text-xs font-bold transition shrink-0 inline-flex items-center gap-1 cursor-pointer">
           <i id="sitesViewIcon" class="fa-solid fa-globe"></i>
@@ -64,73 +69,8 @@
   <!-- Main Admin Workspace -->
   <main id="adminView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
 
-    <!-- Left Column: Article & Personal Ad Forms -->
+    <!-- Left Column: Personal Ad Manager for Active Site -->
     <div class="lg:col-span-5 space-y-4 sm:space-y-6 min-w-0">
-
-      <!-- Add / Edit Article Form -->
-      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm">
-        <div id="editBar" class="hidden flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-2.5">
-          <button id="cancelEditBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
-            Cancel Edit
-          </button>
-        </div>
-
-        <form id="articleForm" class="space-y-3">
-          <input type="hidden" id="editId" />
-
-          <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Title *</label>
-            <input id="artTitleInput" type="text" required placeholder="Article headline..."
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <div>
-              <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Category *</label>
-              <select id="artCategorySelect"
-                class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white">
-                <option value="Gündəm">Gündəm</option>
-                <option value="Technology">Technology</option>
-                <option value="Economy">Economy</option>
-                <option value="Sports">Sports</option>
-                <option value="Politics">Politics</option>
-                <option value="World">World</option>
-                <option value="Science">Science</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Date</label>
-              <input id="artDateInput" type="text" placeholder="30 Nov 2026"
-                class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Image URL</label>
-            <input id="artImageInput" type="url" placeholder="https://example.com/image.jpg"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Full Article Body *</label>
-            <textarea id="artBodyInput" rows="4" required placeholder="Write full news text here..."
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white"></textarea>
-          </div>
-
-          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer pt-0.5">
-            <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4 shrink-0" />
-            <span>Set as main centered Hero article for this site</span>
-          </label>
-
-          <button type="submit"
-            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg shadow-blue-600/20">
-            <i class="fa-solid fa-check mr-1"></i> Save for Selected Site
-          </button>
-        </form>
-      </section>
-
-      <!-- Top Personal Ad Manager for Active Site -->
       <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
           <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-blue-500 truncate">
@@ -158,7 +98,6 @@
           </button>
         </form>
       </section>
-
     </div>
 
     <!-- Right Column: Articles for Selected Site -->
@@ -167,9 +106,15 @@
         <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-900 dark:text-white truncate">
           Articles in <span id="listSiteBadge" class="text-blue-500 dark:text-blue-400"></span> (<span id="adminCount">0</span>)
         </h2>
-        <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
-          Clear Site
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openArticleModalInlineBtn" type="button"
+            class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer transition">
+            + Yazı
+          </button>
+          <button id="clearSiteArticlesBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+            Clear Site
+          </button>
+        </div>
       </div>
 
       <div id="articlesList" class="space-y-2.5 sm:space-y-3"></div>
@@ -202,6 +147,82 @@
 
     <div id="sitesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
   </section>
+
+  <!-- Article Modal -->
+  <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div id="articleModalBackdrop" class="fixed inset-0"></div>
+    <div class="relative z-10 w-full max-w-xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
+        <h2 id="modalTitleText" class="font-black text-sm sm:text-base uppercase tracking-wider text-blue-500">
+          Yeni Yazı Əlavə Et
+        </h2>
+        <button id="closeArticleModalBtn" type="button" aria-label="Bağla"
+          class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="articleForm" class="space-y-3">
+        <input type="hidden" id="editId" />
+
+        <div>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Title *</label>
+          <input id="artTitleInput" type="text" required placeholder="Article headline..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Category *</label>
+            <select id="artCategorySelect"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white">
+              <option value="Gündəm">Gündəm</option>
+              <option value="Technology">Technology</option>
+              <option value="Economy">Economy</option>
+              <option value="Sports">Sports</option>
+              <option value="Politics">Politics</option>
+              <option value="World">World</option>
+              <option value="Science">Science</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Date</label>
+            <input id="artDateInput" type="text" placeholder="30 Nov 2026"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Image URL</label>
+          <input id="artImageInput" type="url" placeholder="https://example.com/image.jpg"
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Full Article Body *</label>
+          <textarea id="artBodyInput" rows="5" required placeholder="Write full news text here..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer pt-0.5">
+          <input id="artHeadlineCheckbox" type="checkbox" class="rounded accent-blue-600 w-4 h-4 shrink-0" />
+          <span>Set as main centered Hero article for this site</span>
+        </label>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer shadow-lg shadow-blue-600/20">
+            <i class="fa-solid fa-check mr-1"></i> Save for Selected Site
+          </button>
+          <button id="cancelEditBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold transition cursor-pointer">
+            Bağla
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl text-center sm:text-left"></div>
@@ -246,6 +267,21 @@
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openArticleModal(isEdit = false) {
+      const modal = document.getElementById('articleModal');
+      document.getElementById('modalTitleText').textContent = isEdit ? 'Yazını Redaktə Et' : 'Yeni Yazı Əlavə Et';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('artTitleInput')?.focus(), 50);
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('articleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      resetArticleForm();
     }
 
     function setSitesView(open) {
@@ -458,6 +494,26 @@
       if (isSitesViewOpen) renderSitesView();
     }
 
+    document.getElementById('openArticleModalBtn').onclick = () => {
+      resetArticleForm();
+      setSitesView(false);
+      openArticleModal(false);
+    };
+
+    document.getElementById('openArticleModalInlineBtn').onclick = () => {
+      resetArticleForm();
+      openArticleModal(false);
+    };
+
+    document.getElementById('closeArticleModalBtn').onclick = closeArticleModal;
+    document.getElementById('articleModalBackdrop').onclick = closeArticleModal;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('articleModal').classList.contains('hidden')) {
+        closeArticleModal();
+      }
+    });
+
     document.getElementById('toggleSitesViewBtn').onclick = () => {
       setSitesView(!isSitesViewOpen);
     };
@@ -553,7 +609,6 @@
     function resetArticleForm() {
       document.getElementById('editId').value = '';
       document.getElementById('articleForm').reset();
-      document.getElementById('editBar').classList.add('hidden');
     }
 
     window.editArticle = (id) => {
@@ -570,9 +625,8 @@
       document.getElementById('artBodyInput').value = item.body || '';
       document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
 
-      document.getElementById('editBar').classList.remove('hidden');
       setSitesView(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openArticleModal(true);
     };
 
     window.deleteArticle = (id) => {
@@ -581,7 +635,7 @@
       showToast('Article deleted');
     };
 
-    document.getElementById('cancelEditBtn').onclick = resetArticleForm;
+    document.getElementById('cancelEditBtn').onclick = closeArticleModal;
 
     document.getElementById('articleForm').onsubmit = (e) => {
       e.preventDefault();
@@ -627,7 +681,7 @@
       }
 
       syncAll();
-      resetArticleForm();
+      closeArticleModal();
     };
 
     function fillAdForm() {
