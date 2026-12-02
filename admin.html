@@ -55,10 +55,10 @@
           <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
         </button>
 
-        <a id="openSelectedSiteLink" href="./index.html?site=qlobalxeber" target="_blank" rel="noopener noreferrer"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0">
+        <button id="openSelectedSiteBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shrink-0 cursor-pointer">
           Open Site ↗
-        </a>
+        </button>
       </div>
     </div>
   </header>
@@ -216,6 +216,7 @@
     let currentSiteId = DEFAULT_SITE_ID;
     let articles = [];
     let personalAds = [];
+    let openedSiteWindow = null;
 
     function esc(s) {
       return String(s || '')
@@ -316,6 +317,15 @@
       return personalAds.find((ad) => (ad.siteId || DEFAULT_SITE_ID) === currentSiteId) || null;
     }
 
+    function getPayload() {
+      return {
+        activeSiteId: currentSiteId,
+        sites,
+        articles,
+        personalAds
+      };
+    }
+
     function renderSiteSelector() {
       const sel = document.getElementById('activeSiteSelect');
       sel.innerHTML = sites.map((s) =>
@@ -326,7 +336,16 @@
       document.getElementById('formSiteBadge').textContent = activeSite.name;
       document.getElementById('adSiteBadge').textContent = activeSite.name;
       document.getElementById('listSiteBadge').textContent = activeSite.name;
-      document.getElementById('openSelectedSiteLink').href = `./index.html?site=${encodeURIComponent(currentSiteId)}`;
+    }
+
+    function pushToLiveTargets() {
+      const payload = getPayload();
+      bus.postMessage(payload);
+      if (openedSiteWindow && !openedSiteWindow.closed) {
+        try {
+          openedSiteWindow.postMessage(payload, '*');
+        } catch {}
+      }
     }
 
     function syncAll() {
@@ -336,11 +355,26 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
         localStorage.setItem(PERSONAL_ADS_KEY, JSON.stringify(personalAds));
       } catch {}
-      bus.postMessage({ sites, articles, personalAds });
+      pushToLiveTargets();
       renderSiteSelector();
       renderArticlesList();
       fillAdForm();
     }
+
+    document.getElementById('openSelectedSiteBtn').onclick = () => {
+      const payload = getPayload();
+      let targetUrl = `./index.html?site=${encodeURIComponent(currentSiteId)}`;
+      try {
+        const encoded = encodeURIComponent(JSON.stringify(payload));
+        if (encoded.length < 30000) {
+          targetUrl += `#sync=${encoded}`;
+        }
+      } catch {}
+
+      openedSiteWindow = window.open(targetUrl, '_blank');
+      setTimeout(pushToLiveTargets, 500);
+      setTimeout(pushToLiveTargets, 1400);
+    };
 
     document.getElementById('themeToggleBtn').onclick = () => {
       const nextDark = !document.documentElement.classList.contains('dark');
@@ -356,6 +390,7 @@
       renderSiteSelector();
       renderArticlesList();
       fillAdForm();
+      pushToLiveTargets();
     };
 
     document.getElementById('addSiteBtn').onclick = () => {
@@ -545,7 +580,7 @@
     };
 
     document.getElementById('exportBtn').onclick = () => {
-      const dataStr = JSON.stringify({ sites, articles, personalAds }, null, 2);
+      const dataStr = JSON.stringify(getPayload(), null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -579,6 +614,13 @@
       };
       reader.readAsText(file);
       e.target.value = '';
+    };
+
+    // Respond if index.html asks for current articles on load
+    bus.onmessage = (ev) => {
+      if (ev.data?.type === 'REQUEST_SYNC') {
+        pushToLiveTargets();
+      }
     };
 
     initTheme();
