@@ -118,18 +118,6 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Image Caption</label>
-            <input id="artCaptionInput" type="text" placeholder="Optional caption..."
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Summary (shown inside article view)</label>
-            <textarea id="artSummaryInput" rows="2" placeholder="Short summary..."
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white"></textarea>
-          </div>
-
-          <div>
             <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Full Article Body *</label>
             <textarea id="artBodyInput" rows="4" required placeholder="Write full news text here..."
               class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none text-slate-900 dark:text-white"></textarea>
@@ -463,8 +451,6 @@
       document.getElementById('artCategorySelect').value = item.category || 'Gündəm';
       document.getElementById('artDateInput').value = item.date || '';
       document.getElementById('artImageInput').value = item.media?.[0]?.url || '';
-      document.getElementById('artCaptionInput').value = item.media?.[0]?.caption || '';
-      document.getElementById('artSummaryInput').value = item.summary || '';
       document.getElementById('artBodyInput').value = item.body || '';
       document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
 
@@ -489,8 +475,6 @@
       const date = document.getElementById('artDateInput').value.trim() ||
         new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       const imageUrl = document.getElementById('artImageInput').value.trim();
-      const caption = document.getElementById('artCaptionInput').value.trim();
-      const summary = document.getElementById('artSummaryInput').value.trim();
       const body = document.getElementById('artBodyInput').value.trim();
       const isHeadline = document.getElementById('artHeadlineCheckbox').checked;
 
@@ -502,12 +486,12 @@
         );
       }
 
-      const media = imageUrl ? [{ url: imageUrl, caption }] : [];
+      const media = imageUrl ? [{ url: imageUrl }] : [];
 
       if (editId) {
         articles = articles.map((a) =>
           a.id === editId
-            ? { ...a, siteId: currentSiteId, title, category, date, summary, body, isHeadline, media }
+            ? { ...a, siteId: currentSiteId, title, category, date, body, isHeadline, media }
             : a
         );
         showToast('Article updated');
@@ -518,7 +502,6 @@
           title,
           category,
           date,
-          summary,
           body,
           isHeadline,
           views: 0,
@@ -616,7 +599,6 @@
       e.target.value = '';
     };
 
-    // Respond if index.html asks for current articles on load
     bus.onmessage = (ev) => {
       if (ev.data?.type === 'REQUEST_SYNC') {
         pushToLiveTargets();
