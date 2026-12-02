@@ -44,4 +44,216 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-
+            <label class="block text-xs font-semibold mb-1 text-white/85">Kateqoriya</label>
+            <select id="categoryInput"
+              class="w-full rounded-xl bg-[#243044] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition">
+              <option value="Gündəm">Gündəm</option>
+              <option value="Technology">Technology</option>
+              <option value="Economy">Economy</option>
+              <option value="Sports">Sports</option>
+              <option value="Politics">Politics</option>
+              <option value="World">World</option>
+              <option value="Science">Science</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-white/85">Tarix</label>
+            <input id="dateInput" type="text"
+              class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-white/85">Şəkil URL</label>
+          <input id="imageInput" type="url"
+            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-white/85">Embed</label>
+          <textarea id="embedInput" rows="3"
+            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-white/85">Mətn</label>
+          <textarea id="bodyInput" rows="5" required
+            class="w-full rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold text-white/90 cursor-pointer pt-0.5">
+          <input id="headlineInput" type="checkbox" class="rounded accent-sky-400 w-4 h-4" />
+          <span>Hero</span>
+        </label>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-sky-500/80 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+          Yadda saxla
+        </button>
+      </form>
+    </section>
+
+    <!-- Articles Card -->
+    <section class="lg:col-span-7 bg-white/[0.06] border border-white/15 rounded-2xl p-4 sm:p-5 min-w-0">
+      <div id="articlesList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'single_site_articles_v1';
+
+    let articles = [];
+
+    const esc = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    function sanitizeEmbed(html) {
+      const raw = String(html || '').trim();
+      if (!raw) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = raw;
+      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
+      tpl.content.querySelectorAll('*').forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return tpl.innerHTML;
+    }
+
+    function loadArticles() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        articles = Array.isArray(raw) ? raw : [];
+      } catch {
+        articles = [];
+      }
+    }
+
+    function saveArticles() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(articles)); } catch {}
+      renderArticles();
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'Yazı';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('articleForm').reset();
+    }
+
+    function renderArticles() {
+      const box = document.getElementById('articlesList');
+
+      if (!articles.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-white/60 border border-dashed border-white/15 rounded-xl">Yazı yoxdur.</div>`;
+        return;
+      }
+
+      const ordered = [...articles].sort((a, b) => Number(Boolean(b.isHeadline)) - Number(Boolean(a.isHeadline)));
+
+      box.innerHTML = ordered.map((a) => {
+        const statusText = a.isHeadline ? 'hero' : 'yazı';
+        const safeEmbed = sanitizeEmbed(a.embedCode);
+        return `
+          <div class="p-3.5 rounded-xl bg-white/[0.05] border border-white/15 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-sky-500/80 text-white' : 'bg-white/10 text-white/85'} font-semibold">${statusText}</span>
+                <span class="text-white/85">${esc(a.category)}</span>
+                <span class="text-white/60">${esc(a.date || '')}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="editArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-sky-500/80 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-white/10 hover:bg-red-500/80 text-white text-xs font-semibold cursor-pointer">
+                  Sil
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-16 h-12 object-cover rounded-lg shrink-0" onerror="this.classList.add('hidden')" />` : ''}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-sm font-bold text-white">${esc(a.title)}</div>
+                <div class="text-xs text-white/80 whitespace-pre-line">${esc(a.body)}</div>
+              </div>
+            </div>
+
+            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-white/15 bg-white/[0.03] p-2">${safeEmbed}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.editArticle = (id) => {
+      const item = articles.find((a) => a.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('formTitle').textContent = 'Yazı';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('titleInput').value = item.title || '';
+      document.getElementById('categoryInput').value = item.category || 'Gündəm';
+      document.getElementById('dateInput').value = item.date || '';
+      document.getElementById('imageInput').value = item.imageUrl || '';
+      document.getElementById('embedInput').value = item.embedCode || '';
+      document.getElementById('bodyInput').value = item.body || '';
+      document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteArticle = (id) => {
+      articles = articles.filter((a) => a.id !== id);
+      saveArticles();
+    };
+
+    document.getElementById('cancelEditBtn').onclick = resetForm;
+
+    document.getElementById('articleForm').onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value.trim();
+      const title = document.getElementById('titleInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const date = document.getElementById('dateInput').value.trim() ||
+        new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const imageUrl = document.getElementById('imageInput').value.trim();
+      const embedCode = document.getElementById('embedInput').value.trim();
+      const body = document.getElementById('bodyInput').value.trim();
+      const isHeadline = document.getElementById('headlineInput').checked;
+
+      if (!title || !body) return;
+
+      if (editId) {
+        articles = articles.map((a) =>
+          a.id === editId ? { ...a, title, category, date, imageUrl, embedCode, body, isHeadline } : a
+        );
+      } else {
+        articles.unshift({
+          id: 'art-' + Date.now(),
+          title,
+          category,
+          date,
+          imageUrl,
+          embedCode,
+          body,
+          isHeadline
+        });
+      }
+
+      saveArticles();
+      resetForm();
+    };
+
+    loadArticles();
+    renderArticles();
+  </script>
+</body>
+</html>
