@@ -71,11 +71,8 @@
 
       <!-- Add / Edit Article Form -->
       <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 sm:pb-3 gap-2">
-          <h2 id="formHeading" class="font-black text-xs sm:text-sm uppercase tracking-wider text-blue-500 truncate">
-            <i class="fa-solid fa-plus-circle mr-1"></i> Add Article (<span id="formSiteBadge"></span>)
-          </h2>
-          <button id="cancelEditBtn" type="button" class="hidden text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
+        <div id="editBar" class="hidden flex items-center justify-end border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <button id="cancelEditBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0">
             Cancel Edit
           </button>
         </div>
@@ -396,7 +393,6 @@
       ).join('');
 
       const activeSite = sites.find((s) => s.id === currentSiteId) || { id: currentSiteId, name: cleanSiteDisplayName(currentSiteId) };
-      document.getElementById('formSiteBadge').textContent = activeSite.name;
       document.getElementById('adSiteBadge').textContent = activeSite.name;
       document.getElementById('listSiteBadge').textContent = activeSite.name;
     }
@@ -504,9 +500,7 @@
     function resetArticleForm() {
       document.getElementById('editId').value = '';
       document.getElementById('articleForm').reset();
-      const activeSite = sites.find((s) => s.id === currentSiteId) || { name: cleanSiteDisplayName(currentSiteId) };
-      document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-plus-circle mr-1"></i> Add Article (${esc(activeSite.name)})`;
-      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('editBar').classList.add('hidden');
     }
 
     window.editArticle = (id) => {
@@ -524,8 +518,7 @@
       document.getElementById('artBodyInput').value = item.body || '';
       document.getElementById('artHeadlineCheckbox').checked = Boolean(item.isHeadline);
 
-      document.getElementById('formHeading').innerHTML = `<i class="fa-solid fa-pen mr-1"></i> Edit Article`;
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('editBar').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
