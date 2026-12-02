@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sayt İdarəetmə Paneli</title>
+  <title>Sayt paneli</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -17,43 +17,26 @@
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#090d19]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-base shrink-0">
-          P
-        </div>
-        <div class="min-w-0">
-          <div class="font-black text-sm sm:text-base tracking-tight truncate">
-            SAYT <span class="text-blue-500">PANELİ</span>
-          </div>
-          <div class="text-[11px] font-mono text-slate-400 truncate">Əsas yazılar və idarəetmə</div>
-        </div>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+      <div class="font-black text-sm sm:text-base tracking-tight truncate">
+        Sayt paneli
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="resetFormBtn" type="button"
-          class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
-          <i class="fa-solid fa-plus mr-1"></i> Yeni Yazı
-        </button>
-
-        <button id="themeToggleBtn" type="button" title="Tema"
-          class="w-9 h-9 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-blue-600/20 flex items-center justify-center cursor-pointer transition">
-          <i id="themeIcon" class="fa-solid fa-sun text-sky-400 text-xs"></i>
-        </button>
-      </div>
+      <button id="themeToggleBtn" type="button" title="Tema"
+        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white flex items-center justify-center cursor-pointer transition shrink-0">
+        <i id="themeIcon" class="fa-solid fa-sun text-xs"></i>
+      </button>
     </div>
   </header>
 
-  <!-- Main Page Content -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-    <!-- Left Column: Article & Embed Form on Page -->
+    <!-- Form -->
     <section class="lg:col-span-5 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h2 id="formTitle" class="font-black text-xs sm:text-sm uppercase tracking-wider text-blue-500">
-          Yeni Yazı
-        </h2>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+        <h2 id="formTitle" class="font-bold text-sm">Yazı</h2>
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-slate-400 hover:text-blue-500 cursor-pointer">
           Ləğv et
         </button>
       </div>
@@ -62,14 +45,14 @@
         <input type="hidden" id="editId" />
 
         <div>
-          <label class="block text-xs font-bold mb-1">Başlıq *</label>
-          <input id="titleInput" type="text" required placeholder="Yazı başlığı..."
+          <label class="block text-xs font-semibold mb-1">Başlıq</label>
+          <input id="titleInput" type="text" required
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1">Kateqoriya</label>
+            <label class="block text-xs font-semibold mb-1">Kateqoriya</label>
             <select id="categoryInput"
               class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none">
               <option value="Gündəm">Gündəm</option>
@@ -83,77 +66,58 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1">Tarix</label>
-            <input id="dateInput" type="text" placeholder="02 Dec 2026"
+            <label class="block text-xs font-semibold mb-1">Tarix</label>
+            <input id="dateInput" type="text"
               class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">Şəkil URL</label>
-          <input id="imageInput" type="url" placeholder="https://example.com/image.jpg"
+          <label class="block text-xs font-semibold mb-1">Şəkil URL</label>
+          <input id="imageInput" type="url"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">Embed əlavə et</label>
-          <textarea id="embedInput" rows="3" placeholder='<iframe src="..." ...></iframe> və ya embed kodu...'
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs font-mono outline-none"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Mətn *</label>
-          <textarea id="bodyInput" rows="5" required placeholder="Yazı mətni..."
+          <label class="block text-xs font-semibold mb-1">Embed</label>
+          <textarea id="embedInput" rows="3"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none"></textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer pt-0.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Mətn</label>
+          <textarea id="bodyInput" rows="5" required
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-blue-500 px-3 py-2 text-xs outline-none"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer pt-0.5">
           <input id="headlineInput" type="checkbox" class="rounded accent-blue-600 w-4 h-4" />
-          <span>Əsas yazı olsun</span>
+          <span>Hero</span>
         </label>
 
         <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition cursor-pointer">
-          Yadda Saxla
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer">
+          Yadda saxla
         </button>
       </form>
     </section>
 
-    <!-- Right Column: Main Articles & All Articles on Page -->
-    <div class="lg:col-span-7 space-y-5 min-w-0">
+    <!-- Single Combined Card: Əsas yazılar & hero yazıları -->
+    <section class="lg:col-span-7 bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm min-w-0">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
+        <h2 class="font-bold text-sm">
+          Yazılar (<span id="articleCount" class="text-blue-500">0</span>)
+        </h2>
+        <button id="clearAllBtn" type="button"
+          class="text-xs font-semibold text-slate-400 hover:text-red-500 cursor-pointer">
+          Hamısını sil
+        </button>
+      </div>
 
-      <!-- Əsas Yazılar (Directly on Page) -->
-      <section class="bg-white dark:bg-[#0a0f1d] border border-blue-500/40 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider text-blue-500">
-            <i class="fa-solid fa-star mr-1"></i> Əsas Yazılar (<span id="featuredCount">0</span>)
-          </h2>
-        </div>
-
-        <div id="featuredArticlesList" class="space-y-3"></div>
-      </section>
-
-      <!-- Bütün Yazılar -->
-      <section class="bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
-          <h2 class="font-black text-xs sm:text-sm uppercase tracking-wider">
-            Bütün Yazılar (<span id="articleCount" class="text-blue-500">0</span>)
-          </h2>
-          <button id="clearAllBtn" type="button"
-            class="text-xs font-bold text-slate-400 hover:text-red-500 cursor-pointer">
-            Hamısını Sil
-          </button>
-        </div>
-
-        <div id="articlesList" class="space-y-2.5"></div>
-      </section>
-
-    </div>
+      <div id="articlesList" class="space-y-3"></div>
+    </section>
 
   </main>
-
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xl"></div>
 
   <script>
     const STORAGE_KEY = 'single_site_articles_v1';
@@ -181,21 +145,11 @@
       return tpl.innerHTML;
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 2200);
-    }
-
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
       const icon = document.getElementById('themeIcon');
       if (icon) {
-        icon.className = isDark
-          ? 'fa-solid fa-sun text-sky-400 text-xs'
-          : 'fa-solid fa-moon text-slate-700 text-xs';
+        icon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
       }
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     }
@@ -216,90 +170,64 @@
 
     function resetForm() {
       document.getElementById('editId').value = '';
-      document.getElementById('formTitle').textContent = 'Yeni Yazı';
+      document.getElementById('formTitle').textContent = 'Yazı';
       document.getElementById('cancelEditBtn').classList.add('hidden');
       document.getElementById('articleForm').reset();
     }
 
     function renderArticles() {
-      const featured = articles.filter((a) => Boolean(a.isHeadline));
-      document.getElementById('featuredCount').textContent = featured.length;
       document.getElementById('articleCount').textContent = articles.length;
-
-      const featBox = document.getElementById('featuredArticlesList');
-      if (!featured.length) {
-        featBox.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Əsas yazı seçilməyib.</div>`;
-      } else {
-        featBox.innerHTML = featured.map((a) => {
-          const safeEmbed = sanitizeEmbed(a.embedCode);
-          return `
-            <article class="p-4 rounded-xl bg-slate-100 dark:bg-slate-900 border border-blue-500/30 space-y-2.5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2 text-[10px] font-mono flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">ƏSAS YAZI</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">${esc(a.category)}</span>
-                  <span class="text-slate-400">${esc(a.date || '')}</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="editArticle('${esc(a.id)}')"
-                    class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
-                    Edit
-                  </button>
-                  <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-                    class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
-                    Sil
-                  </button>
-                </div>
-              </div>
-              <h3 class="text-sm sm:text-base font-black">${esc(a.title)}</h3>
-              ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-full max-h-56 object-cover rounded-xl border border-slate-700" onerror="this.classList.add('hidden')" />` : ''}
-              <p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${esc(a.body)}</p>
-              ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-slate-700 bg-black/40 p-2">${safeEmbed}</div>` : ''}
-            </article>
-          `;
-        }).join('');
-      }
-
       const box = document.getElementById('articlesList');
+
       if (!articles.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Hələ yazı yoxdur. Sol tərəfdən yeni yazı əlavə et.</div>`;
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-800 rounded-xl">Yazı yoxdur.</div>`;
         return;
       }
 
-      box.innerHTML = articles.map((a) => `
-        <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-14 h-10 object-cover rounded-lg border border-slate-700 shrink-0" onerror="this.classList.add('hidden')" />` : ''}
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 text-[10px] font-mono mb-1 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(a.category)}</span>
-                ${a.isHeadline ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">ƏSAS</span>` : ''}
-                ${a.embedCode ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">EMBED</span>` : ''}
+      const ordered = [...articles].sort((a, b) => Number(Boolean(b.isHeadline)) - Number(Boolean(a.isHeadline)));
+
+      box.innerHTML = ordered.map((a) => {
+        const statusText = a.isHeadline ? 'hero' : 'yazı';
+        const safeEmbed = sanitizeEmbed(a.embedCode);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'} font-semibold">${statusText}</span>
+                <span>${esc(a.category)}</span>
                 <span class="text-slate-400">${esc(a.date || '')}</span>
               </div>
-              <div class="text-xs sm:text-sm font-bold truncate">${esc(a.title)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="editArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-semibold cursor-pointer">
+                  Sil
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editArticle('${esc(a.id)}')"
-              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
-              Edit
-            </button>
-            <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-              class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
-              Sil
-            </button>
+            <div class="flex items-start gap-3">
+              ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-16 h-12 object-cover rounded-lg shrink-0" onerror="this.classList.add('hidden')" />` : ''}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-sm font-bold">${esc(a.title)}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line">${esc(a.body)}</div>
+              </div>
+            </div>
+
+            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 p-2">${safeEmbed}</div>` : ''}
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     window.editArticle = (id) => {
       const item = articles.find((a) => a.id === id);
       if (!item) return;
       document.getElementById('editId').value = item.id;
-      document.getElementById('formTitle').textContent = 'Yazını Redaktə Et';
+      document.getElementById('formTitle').textContent = 'Yazı';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
       document.getElementById('titleInput').value = item.title || '';
       document.getElementById('categoryInput').value = item.category || 'Gündəm';
@@ -314,12 +242,6 @@
     window.deleteArticle = (id) => {
       articles = articles.filter((a) => a.id !== id);
       saveArticles();
-      showToast('Yazı silindi');
-    };
-
-    document.getElementById('resetFormBtn').onclick = () => {
-      resetForm();
-      document.getElementById('titleInput').focus();
     };
 
     document.getElementById('cancelEditBtn').onclick = resetForm;
@@ -329,7 +251,6 @@
       articles = [];
       resetForm();
       saveArticles();
-      showToast('Bütün yazılar silindi');
     };
 
     document.getElementById('articleForm').onsubmit = (e) => {
@@ -350,7 +271,6 @@
         articles = articles.map((a) =>
           a.id === editId ? { ...a, title, category, date, imageUrl, embedCode, body, isHeadline } : a
         );
-        showToast('Yazı yeniləndi');
       } else {
         articles.unshift({
           id: 'art-' + Date.now(),
@@ -362,7 +282,6 @@
           body,
           isHeadline
         });
-        showToast('Yazı əlavə edildi');
       }
 
       saveArticles();
