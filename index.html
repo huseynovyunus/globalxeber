@@ -279,12 +279,11 @@
       });
     }
 
+    // Ən son yüklənmiş şəkilli 5 yazını avtomatik hero-a çıxarır
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
-      const markedHeroes = list
-        .filter((a) => Boolean(a.isHeadline))
-        .sort((a, b) => (b.heroOrder || 0) - (a.heroOrder || 0));
-      const pool = markedHeroes.length ? markedHeroes : list;
+      const latestWithImages = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m && m.url));
+      const pool = latestWithImages.length ? latestWithImages : list;
       return pool.slice(0, HERO_LATEST_LIMIT);
     }
 
@@ -355,6 +354,7 @@
     function setArticlesList(rawList) {
       if (!Array.isArray(rawList)) return false;
       state.articles = rawList.map(normalizeArticle).filter((x) => x && x.title);
+      state.heroIndex = 0;
       renderCategories();
       if (!state.currentArticleId) renderPortal();
       return true;
