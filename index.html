@@ -440,19 +440,18 @@
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
           class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
-          <div class="relative w-full h-full">
-            ${heroImg ? `
-              <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
-                class="w-full h-full object-cover object-center"
-                onerror="this.classList.add('hidden')" />
-            ` : ''}
-            <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#040814]/90 via-[#040814]/50 to-transparent"></div>
+          ${heroImg ? `
+            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
+              class="absolute inset-0 w-full h-full object-cover object-center"
+              onerror="this.classList.add('hidden')" />
+          ` : ''}
 
-            <div class="relative z-10 h-full px-11 sm:px-14 py-4 sm:py-5 flex flex-col justify-end">
-              <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white max-w-2xl line-clamp-2 drop-shadow">
-                ${esc(heroItem.title)}
-              </h1>
-            </div>
+          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/55 to-transparent pointer-events-none"></div>
+
+          <div class="relative z-10 h-full px-12 sm:px-14 py-4 sm:py-5 flex flex-col justify-end">
+            <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+              ${esc(heroItem.title)}
+            </h1>
           </div>
 
           ${hasMultiple ? `
