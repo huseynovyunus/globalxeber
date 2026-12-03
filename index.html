@@ -1,425 +1,755 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel</title>
+  <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your real Publisher ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <style>
     body {
       margin: 0;
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
-      background: #ffffff;
-      color: #18181b;
     }
-
-    .invite-line-group {
-      position: relative;
-      border-bottom: 1px solid #e4e4e7;
-      transition: border-color 0.2s ease;
-    }
-
-    .invite-line-group:focus-within {
-      border-bottom-color: #18181b;
-    }
-
-    .invite-line-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: #71717a;
-      margin-bottom: 2px;
-    }
-
-    .invite-line-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      padding: 4px 0 7px 0;
-      font-size: 13px;
-      color: #18181b;
+    .glass-panel {
+      background: rgba(10, 17, 34, 0.82);
+      backdrop-filter: blur(12px);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-zinc-900">
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
-  <header class="sticky top-0 z-30 bg-white/95 border-b border-zinc-200/80">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
-      <button id="pageSwitchBtn" type="button"
-        class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
-        <i id="pageSwitchIcon" class="fa-solid fa-folder-open"></i>
-        <span id="pageSwitchLabel">Yüklənənlər</span>
+  <!-- Main Header & Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <!-- Logo -->
+      <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
+          A
+        </div>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            AZER<span class="text-sky-400">PORTAL</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] font-medium tracking-[0.22em] text-slate-500 dark:text-slate-400 mt-1">
+            NEWS AGENCY
+          </div>
+        </div>
+      </button>
+
+      <!-- Search -->
+      <div class="flex-1 max-w-xl">
+        <div class="flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 sm:px-4 py-2 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5 shrink-0"></i>
+          <input id="searchInput" type="search" placeholder="Search news..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </div>
+      </div>
+
+      <!-- Single Theme Toggle Button -->
+      <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
+        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+        <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
       </button>
     </div>
+
+    <!-- Category Pills -->
+    <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
-  <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
-    <div id="statusMsg" class="hidden text-xs font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5"></div>
+  <!-- Home Portal View -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-4 space-y-5">
 
-    <form id="articleForm" class="space-y-4">
-      <input type="hidden" id="editId" />
+    <!-- Empty State (Shown until data is loaded) -->
+    <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+      <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-regular fa-newspaper"></i>
+      </div>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">No articles loaded</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
+    </section>
 
-      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-8 space-y-5 shadow-2xs">
-        <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
-          <h2 id="formTitle" class="font-bold text-sm text-zinc-900">Yükləmə</h2>
-          <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer">
-            Ləğv et
-          </button>
-        </div>
-
-        <div class="space-y-4">
-          <div class="invite-line-group">
-            <label for="titleInput" class="invite-line-label">Başlıq</label>
-            <input id="titleInput" type="text" required class="invite-line-input font-medium" />
+    <!-- Featured Split: Left Hero + Right AdSense Slot -->
+    <section id="featuredSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
+      <aside id="sideFeaturedBox" class="lg:col-span-4 min-w-0 flex">
+        <div class="w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 p-3.5 flex flex-col justify-between shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center pb-2 border-b border-slate-200/80 dark:border-white/10">
+            Advertisement
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="invite-line-group">
-              <label for="categoryInput" class="invite-line-label">Kateqoriya</label>
-              <select id="categoryInput" class="invite-line-input cursor-pointer">
-                <option value="Gündəm">Gündəm</option>
-                <option value="Technology">Technology</option>
-                <option value="Economy">Economy</option>
-                <option value="Sports">Sports</option>
-                <option value="Politics">Politics</option>
-                <option value="World">World</option>
-                <option value="Science">Science</option>
-              </select>
-            </div>
-
-            <div class="invite-line-group">
-              <label for="dateInput" class="invite-line-label">Tarix</label>
-              <input id="dateInput" type="text" class="invite-line-input" />
-            </div>
+          <div class="flex-1 flex items-center justify-center py-3 min-h-[220px]">
+            <ins class="adsbygoogle block w-full"
+              style="display:block"
+              data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+              data-ad-slot="1111111111"
+              data-ad-format="auto"
+              data-full-width-responsive="true"></ins>
           </div>
-
-          <div class="invite-line-group">
-            <label for="mediaInput" class="invite-line-label">Şəkil / Embed</label>
-            <div class="flex items-end gap-2">
-              <textarea id="mediaInput" rows="2" class="invite-line-input flex-1 min-w-0 resize-none"></textarea>
-              <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1.5">
-                <i class="fa-solid fa-image mr-1"></i> Seç
-                <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-              </label>
-            </div>
+          <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
+            Sponsored Space
           </div>
-
-          <label class="flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer pt-1">
-            <input id="headlineInput" type="checkbox" class="rounded accent-zinc-900 w-4 h-4" />
-            <span>Hero</span>
-          </label>
         </div>
-      </section>
+      </aside>
+    </section>
 
-      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
-        <div class="invite-line-group">
-          <label for="bodyInput" class="invite-line-label">Mətn</label>
-          <textarea id="bodyInput" rows="5" required class="invite-line-input resize-none leading-relaxed"></textarea>
-        </div>
+    <!-- AdSense Slot: Mid Section Banner -->
+    <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="2222222222"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </section>
 
-        <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer shadow-2xs">
-          Yadda saxla
-        </button>
-      </section>
-    </form>
+    <!-- Most Read News (Small Cards Grid + AdSense Every 4 Rows) -->
+    <section id="mostReadSection" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+          <i class="fa-solid fa-fire text-orange-500"></i>
+          <span>Most Read News</span>
+        </h2>
+      </div>
+
+      <div id="newsCardsGrid" class="space-y-4"></div>
+    </section>
   </main>
 
-  <section id="uploadedPage" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
-    <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
-      <div id="articlesList" class="space-y-3"></div>
+  <!-- Full Article Reader View -->
+  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
+
+    <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold"></span>
+          <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+        </div>
+        <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+          <i class="fa-regular fa-eye text-[11px]"></i>
+          <strong id="artViews" class="font-semibold">0</strong>
+        </div>
+      </div>
+      <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+      <p id="artSummary" class="text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
-  </section>
+
+    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+
+    <!-- AdSense Slot: Article Reader Bottom -->
+    <div id="articleAdZone" class="w-full lg:w-8/12 mx-auto rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="3333333333"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
+  </article>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="font-bold text-slate-900 dark:text-white">AZER<span class="text-sky-400">PORTAL</span></div>
+      <div>© 2026 All Rights Reserved</div>
+    </div>
+  </footer>
 
   <script>
-    const STORAGE_KEY = 'single_site_articles_v1';
-    const MAX_HERO_COUNT = 5;
+    const DEFAULT_SITE_ID = 'qlobalxeber';
+    const CHANNEL_NAME = 'azerportal_live_sync_v1';
+    const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    let articles = [];
-    let activePage = 'upload';
+    // Optional remote JSON feed URL (leave empty '' until connected to a remote JSON/API endpoint)
+    const REMOTE_FEED_URL = '';
 
-    const esc = (s) => String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    // Continuous hero slide interval
+    const HERO_AUTO_INTERVAL = 5000;
+    const HERO_LATEST_LIMIT = 5;
+    let heroTimer = null;
 
-    function showNotice(text) {
-      const el = document.getElementById('statusMsg');
-      if (!el) return;
-      el.textContent = text;
-      el.classList.remove('hidden');
-      clearTimeout(window._msgTimer);
-      window._msgTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    // 4 small cards per row on desktop; show AdSense block after every 4 rows
+    const CARDS_PER_ROW = 4;
+    const AD_ROW_INTERVAL = 4;
+    const GRID_AD_SLOTS = ['4444444444', '5555555555', '6666666666'];
+
+    const CATEGORY_META = [
+      { name: 'All', label: 'Home', icon: 'fa-house' },
+      { name: 'World', label: 'World', icon: 'fa-globe' },
+      { name: 'Politics', label: 'Politics', icon: 'fa-landmark' },
+      { name: 'Economy', label: 'Economy', icon: 'fa-chart-line' },
+      { name: 'Gündəm', label: 'Society', icon: 'fa-users' },
+      { name: 'Technology', label: 'Technology', icon: 'fa-microchip' },
+      { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
+      { name: 'Science', label: 'Science', icon: 'fa-flask' }
+    ];
+
+    const FIXED_CATEGORY_BADGE = 'bg-sky-600 text-white';
+
+    function getActiveSiteId() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('site') || params.get('siteId') || '').trim();
+      return fromUrl || DEFAULT_SITE_ID;
     }
 
-    function sanitizeEmbed(html) {
-      const raw = String(html || '').trim();
-      if (!raw) return '';
-      const tpl = document.createElement('template');
-      tpl.innerHTML = raw;
-      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
-      tpl.content.querySelectorAll('*').forEach((el) => {
-        [...el.attributes].forEach((attr) => {
-          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+    function normalizeArticle(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      let mediaList = [];
+      if (Array.isArray(raw.media)) {
+        mediaList = raw.media.map((m) =>
+          typeof m === 'string' ? { url: m, caption: '' } : m
+        ).filter((m) => m && m.url);
+      } else if (raw.image || raw.imageUrl || raw.img || raw.photo) {
+        mediaList = [{ url: raw.image || raw.imageUrl || raw.img || raw.photo, caption: '' }];
+      }
+
+      return {
+        ...raw,
+        id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        siteId: String(raw.siteId || raw.site || DEFAULT_SITE_ID).trim(),
+        category: String(raw.category || 'Gündəm').trim(),
+        title: String(raw.title || raw.headline || '').trim(),
+        summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
+        body: String(raw.body || raw.content || raw.text || '').trim(),
+        date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
+        views: Number(raw.views || 0),
+        media: mediaList
+      };
+    }
+
+    let state = {
+      siteId: getActiveSiteId(),
+      hasExplicitSiteParam: new URLSearchParams(window.location.search).has('site') || new URLSearchParams(window.location.search).has('siteId'),
+      allArticles: [],
+      articles: [],
+      activeCategory: 'All',
+      searchQuery: '',
+      currentArticleId: null,
+      heroIndex: 0
+    };
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatViews(v) {
+      const n = Number(v || 0);
+      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+      return String(n);
+    }
+
+    function getBadgeStyle() {
+      return FIXED_CATEGORY_BADGE;
+    }
+
+    function getHeroSlides(list = getFilteredArticles()) {
+      if (!Array.isArray(list) || !list.length) return [];
+      const withMedia = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m?.url));
+      const pool = withMedia.length ? withMedia : list;
+      return pool.slice(0, HERO_LATEST_LIMIT);
+    }
+
+    function ensureHeroAutoSlide() {
+      if (heroTimer) return;
+      heroTimer = setInterval(() => {
+        if (state.currentArticleId) return;
+        const heroSlides = getHeroSlides();
+        if (heroSlides.length <= 1) return;
+        state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
+        renderPortal();
+      }, HERO_AUTO_INTERVAL);
+    }
+
+    function refreshAdSense() {
+      try {
+        const slots = document.querySelectorAll('ins.adsbygoogle');
+        slots.forEach((ins) => {
+          if (!ins.getAttribute('data-adsbygoogle-status')) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          }
         });
-      });
-      return tpl.innerHTML;
+      } catch {}
     }
 
-    function renderMediaHtml(mediaValue) {
-      const val = String(mediaValue || '').trim();
-      if (!val) return '';
-
-      const isHtmlEmbed = /<[^>]+>/.test(val);
-      if (isHtmlEmbed) {
-        const safeEmbed = sanitizeEmbed(val);
-        return safeEmbed
-          ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2 max-w-sm">${safeEmbed}</div>`
-          : '';
-      }
-
-      const isImageUrlOrData =
-        /^data:image\//i.test(val) ||
-        /^https?:\/\//i.test(val) ||
-        /^(\.\/|\.\.\/|\/)?[\w./-]+\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
-
-      if (isImageUrlOrData) {
-        return `<img src="${esc(val)}" alt="" class="w-44 h-28 object-cover rounded-xl border border-zinc-200" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'text-[11px] text-zinc-500',textContent:'Şəkil açıla bilmədi'}))" />`;
-      }
-
-      return '';
+    function buildEveryFourRowsAdHtml(adIndex) {
+      const slotId = GRID_AD_SLOTS[adIndex % GRID_AD_SLOTS.length];
+      return `
+        <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+            Google AdSense • Every ${AD_ROW_INTERVAL} Rows
+          </div>
+          <ins class="adsbygoogle block"
+            style="display:block"
+            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="${esc(slotId)}"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </div>
+      `;
     }
 
-    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => resolve(String(reader.result || ''));
-          img.onload = () => {
-            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-            const w = Math.max(1, Math.round(img.width * scale));
-            const h = Math.max(1, Math.round(img.height * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return resolve(String(reader.result || ''));
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = String(reader.result || '');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+    function buildSmallCardHtml(item) {
+      const img = item.media?.[0]?.url || '';
+      const catUpper = String(item.category || 'NEWS').toUpperCase();
+      return `
+        <article onclick="openArticle('${esc(item.id)}')"
+          class="rounded-2xl overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            ${img ? `
+              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                onerror="this.classList.add('hidden')" />
+            ` : ''}
+          </div>
 
-    function enforceHeroLimit(list, targetId, wantsHero) {
-      const updated = list.map((item, idx) => ({
-        ...item,
-        heroOrder: typeof item.heroOrder === 'number' ? item.heroOrder : idx + 1,
-        isHeadline: item.id === targetId ? Boolean(wantsHero) : Boolean(item.isHeadline)
-      }));
-
-      if (!wantsHero) return updated;
-
-      const targetItem = updated.find((item) => item.id === targetId);
-      if (targetItem) targetItem.heroOrder = Date.now();
-
-      const heroes = updated.filter((item) => Boolean(item.isHeadline));
-      if (heroes.length > MAX_HERO_COUNT) {
-        heroes.sort((a, b) => (a.heroOrder || 0) - (b.heroOrder || 0));
-        const removeCount = heroes.length - MAX_HERO_COUNT;
-        const oldestHeroIds = new Set(heroes.slice(0, removeCount).map((item) => item.id));
-        return updated.filter((item) => !oldestHeroIds.has(item.id));
-      }
-
-      return updated;
-    }
-
-    function setPage(page) {
-      activePage = page;
-      const uploadEl = document.getElementById('uploadPage');
-      const uploadedEl = document.getElementById('uploadedPage');
-      const labelEl = document.getElementById('pageSwitchLabel');
-      const iconEl = document.getElementById('pageSwitchIcon');
-
-      if (activePage === 'uploaded') {
-        uploadEl.classList.add('hidden');
-        uploadedEl.classList.remove('hidden');
-        labelEl.textContent = 'Yükləmə';
-        iconEl.className = 'fa-solid fa-pen-to-square';
-        renderArticles();
-      } else {
-        uploadedEl.classList.add('hidden');
-        uploadEl.classList.remove('hidden');
-        labelEl.textContent = 'Yüklənənlər';
-        iconEl.className = 'fa-solid fa-folder-open';
-      }
-    }
-
-    function loadArticles() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        articles = Array.isArray(raw) ? raw : [];
-      } catch {
-        articles = [];
-      }
-    }
-
-    function saveArticles() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
-        return true;
-      } catch {
-        showNotice('Brauzer yaddaşı (localStorage) dolub.');
-        return false;
-      }
-    }
-
-    function resetForm() {
-      document.getElementById('editId').value = '';
-      document.getElementById('formTitle').textContent = 'Yükləmə';
-      document.getElementById('cancelEditBtn').classList.add('hidden');
-      document.getElementById('articleForm').reset();
-    }
-
-    function renderArticles() {
-      const box = document.getElementById('articlesList');
-
-      if (!articles.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500 border-b border-zinc-200">Yüklənmiş məlumat yoxdur.</div>`;
-        return;
-      }
-
-      const ordered = [...articles].sort((a, b) => Number(Boolean(b.isHeadline)) - Number(Boolean(a.isHeadline)));
-
-      box.innerHTML = ordered.map((a) => {
-        const statusText = a.isHeadline ? 'hero' : 'yazı';
-        const rawMedia = a.media || a.imageUrl || a.embedCode || '';
-        const mediaHtml = renderMediaHtml(rawMedia);
-        return `
-          <div class="p-4 rounded-xl bg-white border border-zinc-200 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-900 font-semibold">${statusText}</span>
-                <span class="text-zinc-700 font-medium">${esc(a.category)}</span>
-                <span class="text-zinc-500">${esc(a.date || '')}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-900 text-xs font-semibold cursor-pointer">
-                  Edit
-                </button>
-                <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-semibold cursor-pointer">
-                  Sil
-                </button>
-              </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="space-y-2">
+              <span class="inline-block px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-semibold uppercase tracking-wider">
+                ${esc(catUpper)}
+              </span>
+              <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
+                ${esc(item.title)}
+              </h3>
             </div>
 
-            <div class="text-sm font-bold text-zinc-900 border-b border-zinc-200 pb-1.5">${esc(a.title)}</div>
-
-            ${mediaHtml}
-
-            <div class="text-xs text-zinc-700 whitespace-pre-line leading-relaxed border-b border-zinc-200/80 pb-2">${esc(a.body)}</div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums pt-2 border-t border-slate-200 dark:border-white/10">
+              <span class="inline-flex items-center gap-1">
+                <i class="fa-regular fa-calendar"></i>
+                <span>${esc(item.date || '')}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i class="fa-regular fa-eye"></i>
+                <span>${formatViews(item.views)}</span>
+              </span>
+            </div>
           </div>
+        </article>
+      `;
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeToggleBtn');
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.className = isDark
+          ? 'fa-solid fa-sun text-amber-400 text-sm'
+          : 'fa-solid fa-moon text-slate-700 text-sm';
+      }
+      if (btn) {
+        btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      }
+    }
+
+    function filterBySite() {
+      state.siteId = getActiveSiteId();
+      const siteArticles = state.allArticles.filter(
+        (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
+      );
+
+      if (!state.hasExplicitSiteParam && siteArticles.length === 0 && state.allArticles.length > 0) {
+        state.articles = [...state.allArticles];
+      } else {
+        state.articles = siteArticles;
+      }
+    }
+
+    function readLiveHashPayload() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+          const decoded = decodeURIComponent(window.location.hash.slice(6));
+          const parsed = JSON.parse(decoded);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch {}
+      return null;
+    }
+
+    function applyIncomingData(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      let changed = false;
+
+      if (payload.activeSiteId || payload.siteId) {
+        state.siteId = String(payload.activeSiteId || payload.siteId).trim();
+      }
+
+      const incomingArticles = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload.articles)
+          ? payload.articles
+          : Array.isArray(payload.news)
+            ? payload.news
+            : null;
+
+      if (incomingArticles) {
+        state.allArticles = incomingArticles.map(normalizeArticle).filter(Boolean);
+        changed = true;
+      }
+
+      if (changed) {
+        filterBySite();
+        renderCategories();
+        if (!state.currentArticleId) renderPortal();
+      }
+      return changed;
+    }
+
+    async function fetchRemoteFeed() {
+      if (!REMOTE_FEED_URL) return;
+      try {
+        const res = await fetch(REMOTE_FEED_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        applyIncomingData(data);
+      } catch {}
+    }
+
+    function renderCategories() {
+      const nav = document.getElementById('categoryNav');
+      const extraCats = state.articles
+        .map((a) => a.category)
+        .filter((c) => c && !CATEGORY_META.some((m) => m.name === c));
+
+      const uniqueExtra = [...new Set(extraCats)];
+      const items = [
+        ...CATEGORY_META,
+        ...uniqueExtra.map((c) => ({ name: c, label: c, icon: 'fa-tag' }))
+      ];
+
+      nav.innerHTML = items.map((item) => {
+        const active = state.activeCategory === item.name;
+        return `
+          <button type="button" onclick="selectCategory('${esc(item.name)}')"
+            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
+              active
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
+            }">
+            <i class="fa-solid ${esc(item.icon)} text-[11px] ${active ? 'text-white' : 'text-sky-400'}"></i>
+            <span>${esc(item.label)}</span>
+          </button>
         `;
       }).join('');
     }
 
-    document.getElementById('imageFileInput').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const compressedDataUrl = await compressImageFile(file);
-        document.getElementById('mediaInput').value = compressedDataUrl;
-      } catch {
-        showNotice('Şəkil oxuna bilmədi.');
+    window.selectCategory = (cat) => {
+      state.activeCategory = cat;
+      state.heroIndex = 0;
+      showHomeView(false);
+      renderCategories();
+      renderPortal();
+    };
+
+    // Admin adds new items with unshift(), so latest loaded items are already first
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.articles.filter((a) => {
+        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+    }
+
+    window.cycleHero = (dir, ev) => {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
       }
-      e.target.value = '';
+      const heroSlides = getHeroSlides();
+      if (!heroSlides.length) return;
+      state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
+      renderPortal();
     };
 
-    window.editArticle = (id) => {
-      const item = articles.find((a) => a.id === id);
-      if (!item) return;
-      document.getElementById('editId').value = item.id;
-      document.getElementById('formTitle').textContent = 'Redaktə';
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
-      document.getElementById('titleInput').value = item.title || '';
-      document.getElementById('categoryInput').value = item.category || 'Gündəm';
-      document.getElementById('dateInput').value = item.date || '';
-      document.getElementById('mediaInput').value = item.media || item.imageUrl || item.embedCode || '';
-      document.getElementById('bodyInput').value = item.body || '';
-      document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
-      setPage('upload');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    window.deleteArticle = (id) => {
-      articles = articles.filter((a) => a.id !== id);
-      saveArticles();
-      renderArticles();
-    };
-
-    document.getElementById('pageSwitchBtn').onclick = () => {
-      setPage(activePage === 'upload' ? 'uploaded' : 'upload');
-    };
-
-    document.getElementById('cancelEditBtn').onclick = resetForm;
-
-    document.getElementById('articleForm').onsubmit = (e) => {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value.trim();
-      const title = document.getElementById('titleInput').value.trim();
-      const category = document.getElementById('categoryInput').value;
-      const date = document.getElementById('dateInput').value.trim() ||
-        new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const media = document.getElementById('mediaInput').value.trim();
-      const body = document.getElementById('bodyInput').value.trim();
-      const isHeadline = document.getElementById('headlineInput').checked;
-
-      if (!title || !body) return;
-
-      const prevArticles = [...articles];
-
-      if (editId) {
-        articles = articles.map((a) =>
-          a.id === editId ? { ...a, title, category, date, media, imageUrl: '', embedCode: '', body, isHeadline } : a
-        );
-        articles = enforceHeroLimit(articles, editId, isHeadline);
-      } else {
-        const newId = 'art-' + Date.now();
-        articles.unshift({
-          id: newId,
-          title,
-          category,
-          date,
-          media,
-          body,
-          isHeadline,
-          heroOrder: isHeadline ? Date.now() : 0
-        });
-        articles = enforceHeroLimit(articles, newId, isHeadline);
+    window.goToHeroSlide = (idx, ev) => {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
       }
+      const heroSlides = getHeroSlides();
+      if (!heroSlides.length) return;
+      state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
+      renderPortal();
+    };
 
-      if (!saveArticles()) {
-        articles = prevArticles;
+    function renderPortal() {
+      const emptyBox = document.getElementById('emptyStateBox');
+      const featuredSection = document.getElementById('featuredSection');
+      const heroBox = document.getElementById('heroFeaturedBox');
+      const mostReadSection = document.getElementById('mostReadSection');
+      const gridBox = document.getElementById('newsCardsGrid');
+
+      const list = getFilteredArticles();
+
+      if (!list.length) {
+        emptyBox.classList.remove('hidden');
+        featuredSection.classList.add('hidden');
+        featuredSection.classList.remove('grid');
+        mostReadSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        gridBox.innerHTML = '';
         return;
       }
 
-      renderArticles();
-      resetForm();
-      setPage('uploaded');
+      emptyBox.classList.add('hidden');
+      featuredSection.classList.remove('hidden');
+      featuredSection.classList.add('grid');
+      mostReadSection.classList.remove('hidden');
+
+      const heroSlides = getHeroSlides(list);
+      const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
+      state.heroIndex = safeHeroIdx;
+      const heroItem = heroSlides[safeHeroIdx];
+      const heroImg = heroItem.media?.[0]?.url || '';
+      const hasMultiple = heroSlides.length > 1;
+
+      heroBox.innerHTML = `
+        <article onclick="openArticle('${esc(heroItem.id)}')"
+          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          <div class="relative w-full h-full">
+            ${heroImg ? `
+              <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
+                class="w-full h-full object-cover"
+                onerror="this.classList.add('hidden')" />
+            ` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/70 via-[#040814]/15 to-[#040814]/25"></div>
+
+            <div class="relative z-10 h-full px-12 sm:px-14 py-5 sm:py-6 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-md ${getBadgeStyle(heroItem.category)} font-semibold text-[10px] sm:text-xs tracking-wider uppercase shadow">
+                  ${esc(heroItem.category || 'NEWS')}
+                </span>
+              </div>
+
+              <div class="space-y-2.5">
+                <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold leading-snug text-white max-w-2xl drop-shadow">
+                  ${esc(heroItem.title)}
+                </h1>
+                ${heroItem.summary ? `
+                  <p class="text-xs sm:text-sm text-slate-100 max-w-xl line-clamp-2 drop-shadow">
+                    ${esc(heroItem.summary)}
+                  </p>
+                ` : ''}
+
+                <div class="pt-2 flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
+                  <span class="inline-flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar text-sky-400"></i>
+                    <span>${esc(heroItem.date || '')}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <i class="fa-regular fa-eye text-sky-400"></i>
+                    <span>${formatViews(heroItem.views)}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${hasMultiple ? `
+            <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+            <div class="flex items-center gap-1.5 absolute top-5 right-4 z-20">
+              ${heroSlides.map((_, i) => `
+                <button type="button" onclick="goToHeroSlide(${i}, event)" aria-label="Slide ${i + 1}"
+                  class="h-2 rounded-full transition-all cursor-pointer ${
+                    i === safeHeroIdx ? 'w-6 bg-sky-400' : 'w-2 bg-white/45 hover:bg-white/75'
+                  }"></button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </article>
+      `;
+
+      document.getElementById('feedHeading').innerHTML = `
+        <i class="fa-solid fa-fire text-orange-500"></i>
+        <span>${state.activeCategory === 'All' ? 'Most Read News' : `${state.activeCategory} News`}</span>
+      `;
+
+      const rows = [];
+      for (let i = 0; i < list.length; i += CARDS_PER_ROW) {
+        rows.push(list.slice(i, i + CARDS_PER_ROW));
+      }
+
+      let feedHtml = '';
+      let adBlockIndex = 0;
+
+      rows.forEach((rowCards, rowIdx) => {
+        feedHtml += `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+          </div>
+        `;
+
+        if ((rowIdx + 1) % AD_ROW_INTERVAL === 0) {
+          feedHtml += buildEveryFourRowsAdHtml(adBlockIndex);
+          adBlockIndex += 1;
+        }
+      });
+
+      gridBox.innerHTML = feedHtml;
+      refreshAdSense();
+      ensureHeroAutoSlide();
+    }
+
+    function renderArticleView(art, incrementView = false) {
+      if (!art) return;
+
+      if (incrementView) {
+        const idx = state.allArticles.findIndex((x) => x.id === art.id);
+        if (idx !== -1) {
+          state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
+          filterBySite();
+          art = state.allArticles[idx];
+        }
+      }
+
+      state.currentArticleId = art.id;
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('articleView').classList.remove('hidden');
+
+      document.getElementById('artCategory').textContent = art.category || '';
+      document.getElementById('artDate').textContent = art.date || '';
+      document.getElementById('artViews').textContent = art.views || 0;
+      document.getElementById('artTitle').textContent = art.title || '';
+
+      const summaryEl = document.getElementById('artSummary');
+      if (art.summary) {
+        summaryEl.textContent = art.summary;
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.textContent = '';
+        summaryEl.classList.add('hidden');
+      }
+
+      document.getElementById('artBody').textContent = art.body || '';
+
+      document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
+        <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+          <img src="${esc(m.url)}" alt="${esc(art.title)}"
+            class="w-full h-full object-cover"
+            onerror="this.closest('figure').classList.add('hidden')" />
+        </figure>
+      `).join('');
+
+      refreshAdSense();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openArticle = (id, pushHistory = true) => {
+      const art = state.allArticles.find((x) => x.id === id);
+      if (!art) return;
+
+      if (pushHistory) {
+        try {
+          const targetUrl = `${window.location.pathname}${window.location.search}#article=${encodeURIComponent(id)}`;
+          window.history.pushState({ articleId: id }, '', targetUrl);
+        } catch {}
+      }
+
+      renderArticleView(art, pushHistory);
     };
 
-    loadArticles();
-    renderArticles();
+    function showHomeView(syncHistory = false) {
+      state.currentArticleId = null;
+      document.getElementById('articleView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+
+      if (syncHistory) {
+        try {
+          const cleanUrl = `${window.location.pathname}${window.location.search}`;
+          window.history.pushState({ articleId: null }, '', cleanUrl);
+        } catch {}
+      }
+
+      ensureHeroAutoSlide();
+    }
+
+    window.addEventListener('popstate', (event) => {
+      const stateId = event.state?.articleId;
+      if (stateId) {
+        const art = state.allArticles.find((x) => x.id === stateId);
+        if (art) {
+          renderArticleView(art, false);
+          return;
+        }
+      }
+      syncRouteFromLocation();
+    });
+
+    function syncRouteFromLocation() {
+      const h = window.location.hash || '';
+      const match = h.match(/^#article=(.+)$/);
+      if (match && match[1]) {
+        const id = decodeURIComponent(match[1]);
+        const art = state.allArticles.find((x) => x.id === id);
+        if (art) {
+          renderArticleView(art, false);
+          return;
+        }
+      }
+      showHomeView(false);
+      renderCategories();
+      renderPortal();
+    }
+
+    document.getElementById('logoHomeBtn').onclick = () => {
+      state.activeCategory = 'All';
+      state.searchQuery = '';
+      state.heroIndex = 0;
+      document.getElementById('searchInput').value = '';
+      showHomeView(true);
+      renderCategories();
+      renderPortal();
+    };
+
+    document.getElementById('searchInput').oninput = (e) => {
+      state.searchQuery = e.target.value;
+      state.heroIndex = 0;
+      if (state.currentArticleId) showHomeView(true);
+      renderPortal();
+    };
+
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      applyTheme(nextDark);
+    };
+
+    bus.onmessage = (ev) => {
+      const data = ev.data?.payload || ev.data;
+      applyIncomingData(data);
+    };
+
+    window.addEventListener('message', (ev) => {
+      const data = ev.data?.payload || ev.data;
+      applyIncomingData(data);
+    });
+
+    applyTheme(true);
+    const initialHashData = readLiveHashPayload();
+    if (initialHashData) {
+      applyIncomingData(initialHashData);
+    }
+    syncRouteFromLocation();
+    fetchRemoteFeed();
   </script>
 </body>
 </html>
