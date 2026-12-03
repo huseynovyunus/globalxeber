@@ -6,8 +6,6 @@
   <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your real Publisher ID) -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
@@ -56,7 +54,7 @@
   </header>
 
   <!-- Home Portal View -->
-  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-4 space-y-5">
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6">
     <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
@@ -65,31 +63,13 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Featured Split: Left 16:9 Hero (8 cols) + Right Google AdSense (4 cols) -->
-    <section id="featuredSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-      <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
-
-      <aside id="sideFeaturedBox" class="lg:col-span-4 min-w-0 flex">
-        <div class="w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 p-3.5 flex flex-col justify-between shadow-sm">
-          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center pb-2 border-b border-slate-200/80 dark:border-white/10">
-            Advertisement
-          </div>
-          <div class="flex-1 flex items-center justify-center py-3 min-h-[200px]">
-            <ins class="adsbygoogle block w-full"
-              style="display:block"
-              data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-              data-ad-slot="1111111111"
-              data-ad-format="auto"
-              data-full-width-responsive="true"></ins>
-          </div>
-          <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
-            Google AdSense
-          </div>
-        </div>
-      </aside>
+    <!-- Centered 16:9 Hero -->
+    <section id="featuredSection" class="hidden w-full">
+      <div id="heroFeaturedBox" class="w-full max-w-4xl mx-auto"></div>
     </section>
 
-    <section id="mostReadSection" class="hidden space-y-3.5">
+    <!-- News Feed & Cards Grid -->
+    <section id="mostReadSection" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
           <i class="fa-solid fa-fire text-orange-500"></i>
@@ -245,17 +225,6 @@
       const n = Number(v || 0);
       if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
       return String(n);
-    }
-
-    function refreshAdSense() {
-      try {
-        const slots = document.querySelectorAll('ins.adsbygoogle');
-        slots.forEach((ins) => {
-          if (!ins.getAttribute('data-adsbygoogle-status')) {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-          }
-        });
-      } catch {}
     }
 
     function getFilteredArticles() {
@@ -452,7 +421,6 @@
       if (!list.length) {
         emptyBox.classList.remove('hidden');
         featuredSection.classList.add('hidden');
-        featuredSection.classList.remove('grid');
         mostReadSection.classList.add('hidden');
         heroBox.innerHTML = '';
         gridBox.innerHTML = '';
@@ -461,7 +429,6 @@
 
       emptyBox.classList.add('hidden');
       featuredSection.classList.remove('hidden');
-      featuredSection.classList.add('grid');
       mostReadSection.classList.remove('hidden');
 
       const heroSlides = getHeroSlides(list);
@@ -544,7 +511,6 @@
         </div>
       `).join('');
 
-      refreshAdSense();
       ensureHeroAutoSlide();
     }
 
@@ -584,7 +550,6 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
-      refreshAdSense();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
