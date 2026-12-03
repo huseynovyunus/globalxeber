@@ -110,7 +110,6 @@
   </footer>
 
   <script>
-    // Əgər API başqa ünvandadırsa, bura yaz (məs: 'http://localhost:3000'). Eyni ünvandadırsa boş qala bilər.
     const API_BASE_URL = '';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
@@ -264,7 +263,7 @@
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
           </div>
@@ -441,27 +440,27 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full h-[260px] sm:h-[310px] lg:h-[340px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/75 via-[#040814]/20 to-[#040814]/25"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/80 via-[#040814]/25 to-[#040814]/25"></div>
 
-            <div class="relative z-10 h-full px-12 sm:px-14 py-5 sm:py-6 flex flex-col justify-between gap-4">
+            <div class="relative z-10 h-full px-12 sm:px-14 py-4 sm:py-5 flex flex-col justify-between gap-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] sm:text-xs tracking-wider uppercase shadow">
+                <span class="px-2.5 py-1 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] tracking-wider uppercase shadow">
                   ${esc(heroItem.category || 'NEWS')}
                 </span>
               </div>
 
-              <div class="space-y-2.5">
-                <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold leading-snug text-white max-w-2xl drop-shadow">
+              <div class="space-y-2">
+                <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white max-w-2xl line-clamp-2 drop-shadow">
                   ${esc(heroItem.title)}
                 </h1>
-                <div class="pt-2 flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
+                <div class="pt-1 flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
                   <span class="inline-flex items-center gap-1.5">
                     <i class="fa-regular fa-calendar text-sky-400"></i>
                     <span>${esc(heroItem.date || '')}</span>
@@ -477,14 +476,14 @@
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
-            <div class="flex items-center gap-1.5 absolute top-5 right-4 z-20">
+            <div class="flex items-center gap-1.5 absolute top-4 right-4 z-20">
               ${heroSlides.map((_, i) => `
                 <button type="button" onclick="goToHeroSlide(${i}, event)" aria-label="Slide ${i + 1}"
                   class="h-2 rounded-full transition-all cursor-pointer ${
@@ -539,9 +538,9 @@
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+        <figure class="w-full max-h-[380px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
-            class="w-full h-full object-cover"
+            class="w-full h-full max-h-[380px] object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
         </figure>
       `).join('');
