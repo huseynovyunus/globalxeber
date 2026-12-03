@@ -6,6 +6,8 @@
   <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your real Publisher ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
@@ -63,8 +65,28 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
+    <!-- Featured Split: Left 16:9 Hero (8 cols) + Right Google AdSense (4 cols) -->
     <section id="featuredSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-      <div id="heroFeaturedBox" class="lg:col-span-12 min-w-0"></div>
+      <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
+
+      <aside id="sideFeaturedBox" class="lg:col-span-4 min-w-0 flex">
+        <div class="w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 p-3.5 flex flex-col justify-between shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center pb-2 border-b border-slate-200/80 dark:border-white/10">
+            Advertisement
+          </div>
+          <div class="flex-1 flex items-center justify-center py-3 min-h-[200px]">
+            <ins class="adsbygoogle block w-full"
+              style="display:block"
+              data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+              data-ad-slot="1111111111"
+              data-ad-format="auto"
+              data-full-width-responsive="true"></ins>
+          </div>
+          <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
+            Google AdSense
+          </div>
+        </div>
+      </aside>
     </section>
 
     <section id="mostReadSection" class="hidden space-y-3.5">
@@ -223,6 +245,17 @@
       const n = Number(v || 0);
       if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
       return String(n);
+    }
+
+    function refreshAdSense() {
+      try {
+        const slots = document.querySelectorAll('ins.adsbygoogle');
+        slots.forEach((ins) => {
+          if (!ins.getAttribute('data-adsbygoogle-status')) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          }
+        });
+      } catch {}
     }
 
     function getFilteredArticles() {
@@ -440,7 +473,7 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full h-[260px] sm:h-[310px] lg:h-[340px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
@@ -511,6 +544,7 @@
         </div>
       `).join('');
 
+      refreshAdSense();
       ensureHeroAutoSlide();
     }
 
@@ -538,9 +572,9 @@
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full max-h-[380px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+        <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
-            class="w-full h-full max-h-[380px] object-cover object-center"
+            class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
         </figure>
       `).join('');
@@ -550,6 +584,7 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
+      refreshAdSense();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
