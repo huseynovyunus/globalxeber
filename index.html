@@ -279,7 +279,6 @@
       });
     }
 
-    // Ən son yüklənmiş şəkilli 5 yazını avtomatik hero-a çıxarır
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
       const latestWithImages = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m && m.url));
@@ -482,60 +481,73 @@
       const hasMultiple = heroSlides.length > 1;
 
       heroBox.innerHTML = `
-        <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
-          <div class="relative w-full h-full">
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-white dark:bg-[#091226]">
+          <div onclick="openArticle('${esc(heroItem.id)}')"
+            class="relative w-full aspect-video overflow-hidden cursor-pointer bg-[#081229]">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
                 class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/85 via-[#040814]/25 to-[#040814]/20"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/65 via-transparent to-[#040814]/20"></div>
 
-            <div class="relative z-10 h-full px-11 sm:px-14 py-4 sm:py-5 flex flex-col justify-between gap-2">
+            <div class="relative z-10 h-full px-11 sm:px-14 py-4 flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] tracking-wider uppercase shadow">
                   ${esc(heroItem.category || 'NEWS')}
                 </span>
               </div>
-
-              <div class="space-y-1.5">
-                <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white max-w-xl line-clamp-2 drop-shadow">
-                  ${esc(heroItem.title)}
-                </h1>
-                <div class="pt-0.5 flex items-center gap-3 text-[11px] text-slate-200 font-medium tabular-nums">
-                  <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-regular fa-calendar text-sky-400"></i>
-                    <span>${esc(heroItem.date || '')}</span>
-                  </span>
-                  <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-regular fa-eye text-sky-400"></i>
-                    <span>${formatViews(heroItem.views)}</span>
-                  </span>
-                </div>
-              </div>
             </div>
+
+            ${hasMultiple ? `
+              <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
+                class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
+                class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            ` : ''}
           </div>
 
-          ${hasMultiple ? `
-            <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
-              <i class="fa-solid fa-chevron-left text-xs"></i>
-            </button>
-            <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
-              <i class="fa-solid fa-chevron-right text-xs"></i>
-            </button>
-            <div class="flex items-center gap-1.5 absolute top-4 right-4 z-20">
-              ${heroSlides.map((_, i) => `
-                <button type="button" onclick="goToHeroSlide(${i}, event)" aria-label="Slide ${i + 1}"
-                  class="h-1.5 rounded-full transition-all cursor-pointer ${
-                    i === safeHeroIdx ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/45 hover:bg-white/75'
-                  }"></button>
-              `).join('')}
+          <!-- Hero-nun aşağı hissəsində başlıqlar -->
+          <div class="p-3.5 sm:p-4 space-y-3 border-t border-slate-200 dark:border-blue-500/20">
+            <div onclick="openArticle('${esc(heroItem.id)}')" class="cursor-pointer group space-y-1.5">
+              <h1 class="text-base sm:text-xl font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-400 transition line-clamp-2">
+                ${esc(heroItem.title)}
+              </h1>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-calendar text-sky-400"></i>
+                  <span>${esc(heroItem.date || '')}</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-eye text-sky-400"></i>
+                  <span>${formatViews(heroItem.views)}</span>
+                </span>
+              </div>
             </div>
-          ` : ''}
-        </article>
+
+            ${hasMultiple ? `
+              <div class="pt-2.5 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5">
+                ${heroSlides.map((slide, i) => {
+                  const active = i === safeHeroIdx;
+                  return `
+                    <button type="button" onclick="goToHeroSlide(${i}, event)"
+                      class="text-left px-2.5 py-2 rounded-lg text-[11px] leading-snug transition cursor-pointer border ${
+                        active
+                          ? 'bg-sky-600/15 dark:bg-sky-600/25 border-sky-500 text-slate-900 dark:text-white font-semibold'
+                          : 'bg-slate-50 dark:bg-[#0c152b]/70 border-slate-200/70 dark:border-white/5 text-slate-600 dark:text-slate-300 hover:border-sky-400/60'
+                      }">
+                      <span class="line-clamp-2">${esc(slide.title)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
       `;
 
       document.getElementById('feedHeading').innerHTML = `
