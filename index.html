@@ -19,65 +19,95 @@
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+  <!-- Main Header & Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-      <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl">
+      <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
           A
         </div>
-        <div class="font-bold text-base sm:text-xl tracking-tight text-slate-900 dark:text-white">
-          AZER<span class="text-sky-400">PORTAL</span>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            AZER<span class="text-sky-400">PORTAL</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] font-medium tracking-[0.22em] text-slate-500 dark:text-slate-400 mt-1">
+            NEWS AGENCY
+          </div>
         </div>
       </button>
 
       <div class="flex-1 max-w-xl">
-        <div class="flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-2">
+        <div class="flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 sm:px-4 py-2 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5 shrink-0"></i>
-          <input id="searchInput" type="search" placeholder="Search..."
+          <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
         </div>
       </div>
 
-      <button id="themeToggleBtn" type="button" aria-label="Toggle theme"
-        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 flex items-center justify-center cursor-pointer shrink-0">
+      <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
+        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
         <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
       </button>
     </div>
 
-    <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5 flex items-center gap-1.5 overflow-x-auto text-xs"></nav>
+    <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
-  <!-- Home View -->
+  <!-- Home Portal View -->
   <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6">
-    <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center">
-      <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400">No articles loaded</h2>
+    <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+      <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-regular fa-newspaper"></i>
+      </div>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">No articles loaded</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Hero (Only Title) -->
+    <!-- Centered 16:9 Hero -->
     <section id="featuredSection" class="hidden w-full">
       <div id="heroFeaturedBox" class="w-full max-w-3xl mx-auto"></div>
     </section>
 
-    <!-- News Grid (Only Title) -->
+    <!-- News Feed & Cards Grid -->
     <section id="mostReadSection" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+          <i class="fa-solid fa-fire text-orange-500"></i>
+          <span>Most Read News</span>
+        </h2>
+      </div>
+
       <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
 
-  <!-- Article Reader View -->
+  <!-- Full Article Reader View -->
   <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-    <div class="w-full lg:w-8/12 mx-auto space-y-4">
-      <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words pb-3 border-b border-slate-300 dark:border-blue-500/25"></h1>
-      <div id="artBody" class="text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+    <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
+
+    <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold"></span>
+          <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+        </div>
+        <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+          <i class="fa-regular fa-eye text-[11px]"></i>
+          <strong id="artViews" class="font-semibold">0</strong>
+        </div>
+      </div>
+      <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+      <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
+
+    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
   </article>
 
   <!-- Footer -->
   <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="font-bold text-slate-900 dark:text-white">AZER<span class="text-sky-400">PORTAL</span></div>
-      <div>© 2026</div>
+      <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
 
@@ -93,24 +123,71 @@
     let heroTimer = null;
 
     const CATEGORY_META = [
-      { name: 'All', label: 'Home' },
-      { name: 'World', label: 'World' },
-      { name: 'Politics', label: 'Politics' },
-      { name: 'Economy', label: 'Economy' },
-      { name: 'Gündəm', label: 'Society' },
-      { name: 'Technology', label: 'Technology' },
-      { name: 'Sports', label: 'Sports' },
-      { name: 'Science', label: 'Science' }
+      { name: 'All', label: 'Home', icon: 'fa-house' },
+      { name: 'World', label: 'World', icon: 'fa-globe' },
+      { name: 'Politics', label: 'Politics', icon: 'fa-landmark' },
+      { name: 'Economy', label: 'Economy', icon: 'fa-chart-line' },
+      { name: 'Gündəm', label: 'Society', icon: 'fa-users' },
+      { name: 'Technology', label: 'Technology', icon: 'fa-microchip' },
+      { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
+      { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
+
+    const FIXED_CATEGORY_BADGE = 'bg-sky-600 text-white';
+
+    function isLikelyImageUrl(val) {
+      const s = String(val || '').trim();
+      if (!s || /<[^>]+>/.test(s)) return false;
+      return (
+        /^data:image\//i.test(s) ||
+        /^https?:\/\//i.test(s) ||
+        /^(\.\/|\.\.\/|\/)?[\w./-]+\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(s)
+      );
+    }
 
     function normalizeArticle(raw) {
       if (!raw || typeof raw !== 'object') return null;
+
+      let mediaList = [];
+      let embedHtml = '';
+
+      if (Array.isArray(raw.media)) {
+        mediaList = raw.media
+          .map((m) => (typeof m === 'string' ? { url: m, caption: '' } : m))
+          .filter((m) => m && m.url && isLikelyImageUrl(m.url));
+      } else if (typeof raw.media === 'string' && raw.media.trim()) {
+        const trimmed = raw.media.trim();
+        if (/<[^>]+>/.test(trimmed)) {
+          embedHtml = trimmed;
+        } else if (isLikelyImageUrl(trimmed)) {
+          mediaList = [{ url: trimmed, caption: '' }];
+        }
+      }
+
+      if (!mediaList.length && (raw.image || raw.imageUrl || raw.img || raw.photo)) {
+        const candidate = raw.image || raw.imageUrl || raw.img || raw.photo;
+        if (isLikelyImageUrl(candidate)) {
+          mediaList = [{ url: candidate, caption: '' }];
+        }
+      }
+
+      if (!embedHtml && raw.embedCode) {
+        embedHtml = String(raw.embedCode);
+      }
+
       return {
+        ...raw,
         id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
         category: String(raw.category || 'Gündəm').trim(),
         title: String(raw.title || raw.headline || '').trim(),
         summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
-        body: String(raw.body || raw.content || raw.text || '').trim()
+        body: String(raw.body || raw.content || raw.text || '').trim(),
+        date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
+        views: Number(raw.views || 0),
+        isHeadline: Boolean(raw.isHeadline),
+        heroOrder: Number(raw.heroOrder || 0),
+        media: mediaList,
+        embedHtml
       };
     }
 
@@ -130,18 +207,40 @@
         .replace(/"/g, '&quot;');
     }
 
+    function sanitizeEmbed(html) {
+      const raw = String(html || '').trim();
+      if (!raw) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = raw;
+      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
+      tpl.content.querySelectorAll('*').forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return tpl.innerHTML;
+    }
+
+    function formatViews(v) {
+      const n = Number(v || 0);
+      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+      return String(n);
+    }
+
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
       return state.articles.filter((a) => {
         const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
-        const qMatch = !q || `${a.title || ''} ${a.body || ''}`.toLowerCase().includes(q);
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
         return catMatch && qMatch;
       });
     }
 
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
-      return list.slice(0, HERO_LATEST_LIMIT);
+      const latestWithImages = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m && m.url));
+      const pool = latestWithImages.length ? latestWithImages : list;
+      return pool.slice(0, HERO_LATEST_LIMIT);
     }
 
     function ensureHeroAutoSlide() {
@@ -156,23 +255,55 @@
     }
 
     function buildSmallCardHtml(item) {
+      const img = item.media?.[0]?.url || '';
+      const catUpper = String(item.category || 'NEWS').toUpperCase();
       return `
         <article onclick="openArticle('${esc(item.id)}')"
-          class="rounded-2xl p-4 bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer shadow-sm transition">
-          <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white hover:text-sky-400 transition line-clamp-3">
-            ${esc(item.title)}
-          </h3>
+          class="rounded-2xl overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            ${img ? `
+              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300"
+                onerror="this.classList.add('hidden')" />
+            ` : ''}
+          </div>
+
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="space-y-2">
+              <span class="inline-block px-2.5 py-0.5 rounded ${FIXED_CATEGORY_BADGE} text-[10px] font-semibold uppercase tracking-wider">
+                ${esc(catUpper)}
+              </span>
+              <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
+                ${esc(item.title)}
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums pt-2 border-t border-slate-200 dark:border-white/10">
+              <span class="inline-flex items-center gap-1">
+                <i class="fa-regular fa-calendar"></i>
+                <span>${esc(item.date || '')}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i class="fa-regular fa-eye"></i>
+                <span>${formatViews(item.views)}</span>
+              </span>
+            </div>
+          </div>
         </article>
       `;
     }
 
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeToggleBtn');
       const icon = document.getElementById('themeIcon');
       if (icon) {
         icon.className = isDark
           ? 'fa-solid fa-sun text-amber-400 text-sm'
           : 'fa-solid fa-moon text-slate-700 text-sm';
+      }
+      if (btn) {
+        btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
       }
     }
 
@@ -198,12 +329,15 @@
 
     async function loadFromApi() {
       const base = String(API_BASE_URL || '').replace(/\/+$/, '');
+      const url = `${base}/api/articles`;
       try {
-        const res = await fetch(`${base}/api/articles`, { cache: 'no-store' });
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.articles) ? data.articles : null);
-        if (list) return setArticlesList(list);
+        if (list) {
+          return setArticlesList(list);
+        }
       } catch {}
       return false;
     }
@@ -225,18 +359,19 @@
       const uniqueExtra = [...new Set(extraCats)];
       const items = [
         ...CATEGORY_META,
-        ...uniqueExtra.map((c) => ({ name: c, label: c }))
+        ...uniqueExtra.map((c) => ({ name: c, label: c, icon: 'fa-tag' }))
       ];
 
       nav.innerHTML = items.map((item) => {
         const active = state.activeCategory === item.name;
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap cursor-pointer transition ${
+            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
               active
-                ? 'bg-sky-600 text-white'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
             }">
+            <i class="fa-solid ${esc(item.icon)} text-[11px] ${active ? 'text-white' : 'text-sky-400'}"></i>
             <span>${esc(item.label)}</span>
           </button>
         `;
@@ -299,48 +434,43 @@
       const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
       state.heroIndex = safeHeroIdx;
       const heroItem = heroSlides[safeHeroIdx];
+      const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
 
       heroBox.innerHTML = `
-        <div class="rounded-2xl border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-5 sm:p-6 space-y-4 shadow-md">
-          <div class="flex items-center justify-between gap-2">
-            <h1 onclick="openArticle('${esc(heroItem.id)}')"
-              class="text-lg sm:text-2xl font-bold leading-snug text-slate-900 dark:text-white hover:text-sky-400 cursor-pointer transition flex-1">
-              ${esc(heroItem.title)}
-            </h1>
-
-            ${hasMultiple ? `
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous"
-                  class="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#0d1832] hover:bg-sky-600 hover:text-white border border-slate-200 dark:border-blue-500/30 flex items-center justify-center cursor-pointer transition">
-                  <i class="fa-solid fa-chevron-left text-xs"></i>
-                </button>
-                <button type="button" onclick="cycleHero(1, event)" aria-label="Next"
-                  class="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#0d1832] hover:bg-sky-600 hover:text-white border border-slate-200 dark:border-blue-500/30 flex items-center justify-center cursor-pointer transition">
-                  <i class="fa-solid fa-chevron-right text-xs"></i>
-                </button>
-              </div>
+        <article onclick="openArticle('${esc(heroItem.id)}')"
+          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          <div class="relative w-full h-full">
+            ${heroImg ? `
+              <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
+                class="w-full h-full object-cover object-center"
+                onerror="this.classList.add('hidden')" />
             ` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/85 via-transparent to-transparent"></div>
+
+            <div class="relative z-10 h-full px-11 sm:px-14 py-4 sm:py-5 flex flex-col justify-end">
+              <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white max-w-2xl line-clamp-2 drop-shadow">
+                ${esc(heroItem.title)}
+              </h1>
+            </div>
           </div>
 
           ${hasMultiple ? `
-            <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-1.5">
-              ${heroSlides.map((slide, i) => {
-                const active = i === safeHeroIdx;
-                return `
-                  <button type="button" onclick="goToHeroSlide(${i}, event)"
-                    class="w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm transition cursor-pointer ${
-                      active
-                        ? 'bg-sky-600 text-white font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#0c152b]'
-                    }">
-                    ${esc(slide.title)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
+            <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
           ` : ''}
-        </div>
+        </article>
+      `;
+
+      document.getElementById('feedHeading').innerHTML = `
+        <i class="fa-solid fa-fire text-orange-500"></i>
+        <span>${state.activeCategory === 'All' ? 'Most Read News' : `${state.activeCategory} News`}</span>
       `;
 
       const rows = [];
@@ -357,38 +487,71 @@
       ensureHeroAutoSlide();
     }
 
-    function renderArticleView(art) {
+    function renderArticleView(art, incrementView = false) {
       if (!art) return;
+
+      if (incrementView) {
+        const idx = state.articles.findIndex((x) => x.id === art.id);
+        if (idx !== -1) {
+          state.articles[idx].views = (state.articles[idx].views || 0) + 1;
+          art = state.articles[idx];
+        }
+      }
+
       state.currentArticleId = art.id;
+
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('articleView').classList.remove('hidden');
+
+      document.getElementById('artCategory').textContent = art.category || '';
+      document.getElementById('artDate').textContent = art.date || '';
+      document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
       document.getElementById('artBody').textContent = art.body || '';
+
+      const safeEmbed = sanitizeEmbed(art.embedHtml);
+      const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
+        <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+          <img src="${esc(m.url)}" alt="${esc(art.title)}"
+            class="w-full h-full object-cover object-center"
+            onerror="this.closest('figure').classList.add('hidden')" />
+        </figure>
+      `).join('');
+
+      const embedBlock = safeEmbed
+        ? `<div class="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
+        : '';
+
+      document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.openArticle = (id, pushHistory = true) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
+
       if (pushHistory) {
         try {
           const targetUrl = `${window.location.pathname}${window.location.search}#article=${encodeURIComponent(id)}`;
           window.history.pushState({ articleId: id }, '', targetUrl);
         } catch {}
       }
-      renderArticleView(art);
+
+      renderArticleView(art, pushHistory);
     };
 
     function showHomeView(syncHistory = false) {
       state.currentArticleId = null;
       document.getElementById('articleView').classList.add('hidden');
       document.getElementById('homeView').classList.remove('hidden');
+
       if (syncHistory) {
         try {
           const cleanUrl = `${window.location.pathname}${window.location.search}`;
           window.history.pushState({ articleId: null }, '', cleanUrl);
         } catch {}
       }
+
       ensureHeroAutoSlide();
     }
 
@@ -403,7 +566,7 @@
         const id = decodeURIComponent(match[1]);
         const art = state.articles.find((x) => x.id === id);
         if (art) {
-          renderArticleView(art);
+          renderArticleView(art, false);
           return;
         }
       }
