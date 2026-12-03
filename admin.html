@@ -139,6 +139,7 @@
 
   <script>
     const STORAGE_KEY = 'single_site_articles_v1';
+    const MAX_HERO_COUNT = 5;
 
     let articles = [];
     let activePage = 'upload';
@@ -171,7 +172,7 @@
       if (isHtmlEmbed) {
         const safeEmbed = sanitizeEmbed(val);
         return safeEmbed
-          ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2">${safeEmbed}</div>`
+          ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2 max-w-sm">${safeEmbed}</div>`
           : '';
       }
 
@@ -181,10 +182,39 @@
         /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
 
       if (isImageUrlOrData) {
-        return `<img src="${esc(val)}" alt="" class="w-full max-h-64 object-cover rounded-xl border border-zinc-200" onerror="this.classList.add('hidden')" />`;
+        return `<img src="${esc(val)}" alt="" class="w-44 h-28 object-cover rounded-xl border border-zinc-200" onerror="this.classList.add('hidden')" />`;
       }
 
       return '';
+    }
+
+    function enforceHeroLimit(list, targetId, wantsHero) {
+      const updated = list.map((item, idx) => ({
+        ...item,
+        heroOrder: typeof item.heroOrder === 'number' ? item.heroOrder : idx + 1,
+        isHeadline: item.id === targetId ? Boolean(wantsHero) : Boolean(item.isHeadline)
+      }));
+
+      if (!wantsHero) {
+        return updated;
+      }
+
+      const targetItem = updated.find((item) => item.id === targetId);
+      if (targetItem) {
+        targetItem.heroOrder = Date.now();
+      }
+
+      const heroes = updated.filter((item) => Boolean(item.isHeadline));
+      if (heroes.length > MAX_HERO_COUNT) {
+        heroes.sort((a, b) => (a.heroOrder || 0) - (b.heroOrder || 0));
+        const toDemoteCount = heroes.length - MAX_HERO_COUNT;
+        const demoteIds = new Set(heroes.slice(0, toDemoteCount).map((item) => item.id));
+        return updated.map((item) =>
+          demoteIds.has(item.id) ? { ...item, isHeadline: false } : item
+        );
+      }
+
+      return updated;
     }
 
     function setPage(page) {
@@ -327,16 +357,20 @@
         articles = articles.map((a) =>
           a.id === editId ? { ...a, title, category, date, media, imageUrl: '', embedCode: '', body, isHeadline } : a
         );
+        articles = enforceHeroLimit(articles, editId, isHeadline);
       } else {
+        const newId = 'art-' + Date.now();
         articles.unshift({
-          id: 'art-' + Date.now(),
+          id: newId,
           title,
           category,
           date,
           media,
           body,
-          isHeadline
+          isHeadline,
+          heroOrder: isHeadline ? Date.now() : 0
         });
+        articles = enforceHeroLimit(articles, newId, isHeadline);
       }
 
       saveArticles();
