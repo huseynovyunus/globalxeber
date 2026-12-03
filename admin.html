@@ -96,19 +96,14 @@
         </div>
 
         <div class="invite-line-group">
-          <label for="imageInput" class="invite-line-label">Şəkil</label>
-          <div class="flex items-center gap-2">
-            <input id="imageInput" type="text" class="invite-line-input flex-1 min-w-0" />
-            <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1">
+          <label for="mediaInput" class="invite-line-label">Şəkil / Embed</label>
+          <div class="flex items-end gap-2">
+            <textarea id="mediaInput" rows="2" class="invite-line-input flex-1 min-w-0 resize-none"></textarea>
+            <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1.5">
               <i class="fa-solid fa-image mr-1"></i> Seç
               <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
-        </div>
-
-        <div class="invite-line-group">
-          <label for="embedInput" class="invite-line-label">Embed</label>
-          <textarea id="embedInput" rows="2" class="invite-line-input resize-none"></textarea>
         </div>
 
         <div class="invite-line-group">
@@ -160,6 +155,30 @@
         });
       });
       return tpl.innerHTML;
+    }
+
+    function renderMediaHtml(mediaValue) {
+      const val = String(mediaValue || '').trim();
+      if (!val) return '';
+
+      const isHtmlEmbed = /<[^>]+>/.test(val);
+      if (isHtmlEmbed) {
+        const safeEmbed = sanitizeEmbed(val);
+        return safeEmbed
+          ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2">${safeEmbed}</div>`
+          : '';
+      }
+
+      const isImageUrlOrData =
+        /^data:image\//i.test(val) ||
+        /^https?:\/\//i.test(val) ||
+        /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
+
+      if (isImageUrlOrData) {
+        return `<img src="${esc(val)}" alt="" class="w-full max-h-64 object-cover rounded-xl border border-zinc-200" onerror="this.classList.add('hidden')" />`;
+      }
+
+      return '';
     }
 
     function setPage(page) {
@@ -216,7 +235,8 @@
 
       box.innerHTML = ordered.map((a) => {
         const statusText = a.isHeadline ? 'hero' : 'yazı';
-        const safeEmbed = sanitizeEmbed(a.embedCode);
+        const rawMedia = a.media || a.imageUrl || a.embedCode || '';
+        const mediaHtml = renderMediaHtml(rawMedia);
         return `
           <div class="p-4 rounded-xl bg-white border border-zinc-200 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -239,11 +259,9 @@
 
             <div class="text-sm font-bold text-zinc-900 border-b border-zinc-200 pb-1.5">${esc(a.title)}</div>
 
-            ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-full max-h-64 object-cover rounded-xl border border-zinc-200" onerror="this.classList.add('hidden')" />` : ''}
+            ${mediaHtml}
 
             <div class="text-xs text-zinc-700 whitespace-pre-line leading-relaxed border-b border-zinc-200/80 pb-2">${esc(a.body)}</div>
-
-            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2">${safeEmbed}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -254,7 +272,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        document.getElementById('imageInput').value = reader.result || '';
+        document.getElementById('mediaInput').value = reader.result || '';
       };
       reader.readAsDataURL(file);
     };
@@ -268,8 +286,7 @@
       document.getElementById('titleInput').value = item.title || '';
       document.getElementById('categoryInput').value = item.category || 'Gündəm';
       document.getElementById('dateInput').value = item.date || '';
-      document.getElementById('imageInput').value = item.imageUrl || '';
-      document.getElementById('embedInput').value = item.embedCode || '';
+      document.getElementById('mediaInput').value = item.media || item.imageUrl || item.embedCode || '';
       document.getElementById('bodyInput').value = item.body || '';
       document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
       setPage('upload');
@@ -294,8 +311,7 @@
       const category = document.getElementById('categoryInput').value;
       const date = document.getElementById('dateInput').value.trim() ||
         new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const imageUrl = document.getElementById('imageInput').value.trim();
-      const embedCode = document.getElementById('embedInput').value.trim();
+      const media = document.getElementById('mediaInput').value.trim();
       const body = document.getElementById('bodyInput').value.trim();
       const isHeadline = document.getElementById('headlineInput').checked;
 
@@ -303,7 +319,7 @@
 
       if (editId) {
         articles = articles.map((a) =>
-          a.id === editId ? { ...a, title, category, date, imageUrl, embedCode, body, isHeadline } : a
+          a.id === editId ? { ...a, title, category, date, media, imageUrl: '', embedCode: '', body, isHeadline } : a
         );
       } else {
         articles.unshift({
@@ -311,8 +327,7 @@
           title,
           category,
           date,
-          imageUrl,
-          embedCode,
+          media,
           body,
           isHeadline
         });
