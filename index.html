@@ -6,8 +6,6 @@
   <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Google AdSense Script (Replace ca-pub-XXXXXXXXXXXXXXXX with your real Publisher ID) -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
@@ -17,10 +15,6 @@
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
     }
-    .glass-panel {
-      background: rgba(10, 17, 34, 0.82);
-      backdrop-filter: blur(12px);
-    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
@@ -28,7 +22,6 @@
   <!-- Main Header & Navigation -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-      <!-- Logo -->
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
           A
@@ -43,7 +36,6 @@
         </div>
       </button>
 
-      <!-- Search -->
       <div class="flex-1 max-w-xl">
         <div class="flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 sm:px-4 py-2 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5 shrink-0"></i>
@@ -52,21 +44,17 @@
         </div>
       </div>
 
-      <!-- Single Theme Toggle Button -->
       <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
         class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
         <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
       </button>
     </div>
 
-    <!-- Category Pills -->
     <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
   </header>
 
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-4 space-y-5">
-
-    <!-- Empty State (Shown until data is loaded) -->
     <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
@@ -75,41 +63,10 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Featured Split: Left Hero + Right AdSense Slot -->
     <section id="featuredSection" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-      <div id="heroFeaturedBox" class="lg:col-span-8 min-w-0"></div>
-      <aside id="sideFeaturedBox" class="lg:col-span-4 min-w-0 flex">
-        <div class="w-full rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 p-3.5 flex flex-col justify-between shadow-sm">
-          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 text-center pb-2 border-b border-slate-200/80 dark:border-white/10">
-            Advertisement
-          </div>
-          <div class="flex-1 flex items-center justify-center py-3 min-h-[220px]">
-            <ins class="adsbygoogle block w-full"
-              style="display:block"
-              data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-              data-ad-slot="1111111111"
-              data-ad-format="auto"
-              data-full-width-responsive="true"></ins>
-          </div>
-          <div class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
-            Sponsored Space
-          </div>
-        </div>
-      </aside>
+      <div id="heroFeaturedBox" class="lg:col-span-12 min-w-0"></div>
     </section>
 
-    <!-- AdSense Slot: Mid Section Banner -->
-    <section id="midFeedAdZone" class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
-      <ins class="adsbygoogle block"
-        style="display:block"
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-        data-ad-slot="2222222222"
-        data-ad-format="auto"
-        data-full-width-responsive="true"></ins>
-    </section>
-
-    <!-- Most Read News (Small Cards Grid + AdSense Every 4 Rows) -->
     <section id="mostReadSection" class="hidden space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
@@ -138,21 +95,10 @@
         </div>
       </div>
       <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
-      <p id="artSummary" class="text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
+      <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
 
     <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
-
-    <!-- AdSense Slot: Article Reader Bottom -->
-    <div id="articleAdZone" class="w-full lg:w-8/12 mx-auto rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
-      <ins class="adsbygoogle block"
-        style="display:block"
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-        data-ad-slot="3333333333"
-        data-ad-format="auto"
-        data-full-width-responsive="true"></ins>
-    </div>
   </article>
 
   <!-- Footer -->
@@ -164,22 +110,16 @@
   </footer>
 
   <script>
-    const DEFAULT_SITE_ID = 'qlobalxeber';
+    // Əgər API başqa ünvandadırsa, bura yaz (məs: 'http://localhost:3000'). Eyni ünvandadırsa boş qala bilər.
+    const API_BASE_URL = '';
+    const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Optional remote JSON feed URL (leave empty '' until connected to a remote JSON/API endpoint)
-    const REMOTE_FEED_URL = '';
-
-    // Continuous hero slide interval
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
-    let heroTimer = null;
-
-    // 4 small cards per row on desktop; show AdSense block after every 4 rows
     const CARDS_PER_ROW = 4;
-    const AD_ROW_INTERVAL = 4;
-    const GRID_AD_SLOTS = ['4444444444', '5555555555', '6666666666'];
+    let heroTimer = null;
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -194,41 +134,63 @@
 
     const FIXED_CATEGORY_BADGE = 'bg-sky-600 text-white';
 
-    function getActiveSiteId() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = (params.get('site') || params.get('siteId') || '').trim();
-      return fromUrl || DEFAULT_SITE_ID;
+    function isLikelyImageUrl(val) {
+      const s = String(val || '').trim();
+      if (!s || /<[^>]+>/.test(s)) return false;
+      return (
+        /^data:image\//i.test(s) ||
+        /^https?:\/\//i.test(s) ||
+        /^(\.\/|\.\.\/|\/)?[\w./-]+\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(s)
+      );
     }
 
     function normalizeArticle(raw) {
       if (!raw || typeof raw !== 'object') return null;
+
       let mediaList = [];
+      let embedHtml = '';
+
       if (Array.isArray(raw.media)) {
-        mediaList = raw.media.map((m) =>
-          typeof m === 'string' ? { url: m, caption: '' } : m
-        ).filter((m) => m && m.url);
-      } else if (raw.image || raw.imageUrl || raw.img || raw.photo) {
-        mediaList = [{ url: raw.image || raw.imageUrl || raw.img || raw.photo, caption: '' }];
+        mediaList = raw.media
+          .map((m) => (typeof m === 'string' ? { url: m, caption: '' } : m))
+          .filter((m) => m && m.url && isLikelyImageUrl(m.url));
+      } else if (typeof raw.media === 'string' && raw.media.trim()) {
+        const trimmed = raw.media.trim();
+        if (/<[^>]+>/.test(trimmed)) {
+          embedHtml = trimmed;
+        } else if (isLikelyImageUrl(trimmed)) {
+          mediaList = [{ url: trimmed, caption: '' }];
+        }
+      }
+
+      if (!mediaList.length && (raw.image || raw.imageUrl || raw.img || raw.photo)) {
+        const candidate = raw.image || raw.imageUrl || raw.img || raw.photo;
+        if (isLikelyImageUrl(candidate)) {
+          mediaList = [{ url: candidate, caption: '' }];
+        }
+      }
+
+      if (!embedHtml && raw.embedCode) {
+        embedHtml = String(raw.embedCode);
       }
 
       return {
         ...raw,
         id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
-        siteId: String(raw.siteId || raw.site || DEFAULT_SITE_ID).trim(),
         category: String(raw.category || 'Gündəm').trim(),
         title: String(raw.title || raw.headline || '').trim(),
         summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
         body: String(raw.body || raw.content || raw.text || '').trim(),
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
         views: Number(raw.views || 0),
-        media: mediaList
+        isHeadline: Boolean(raw.isHeadline),
+        heroOrder: Number(raw.heroOrder || 0),
+        media: mediaList,
+        embedHtml
       };
     }
 
     let state = {
-      siteId: getActiveSiteId(),
-      hasExplicitSiteParam: new URLSearchParams(window.location.search).has('site') || new URLSearchParams(window.location.search).has('siteId'),
-      allArticles: [],
       articles: [],
       activeCategory: 'All',
       searchQuery: '',
@@ -244,20 +206,41 @@
         .replace(/"/g, '&quot;');
     }
 
+    function sanitizeEmbed(html) {
+      const raw = String(html || '').trim();
+      if (!raw) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = raw;
+      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
+      tpl.content.querySelectorAll('*').forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return tpl.innerHTML;
+    }
+
     function formatViews(v) {
       const n = Number(v || 0);
       if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
       return String(n);
     }
 
-    function getBadgeStyle() {
-      return FIXED_CATEGORY_BADGE;
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.articles.filter((a) => {
+        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
     }
 
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
-      const withMedia = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m?.url));
-      const pool = withMedia.length ? withMedia : list;
+      const markedHeroes = list
+        .filter((a) => Boolean(a.isHeadline))
+        .sort((a, b) => (b.heroOrder || 0) - (a.heroOrder || 0));
+      const pool = markedHeroes.length ? markedHeroes : list;
       return pool.slice(0, HERO_LATEST_LIMIT);
     }
 
@@ -270,34 +253,6 @@
         state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
         renderPortal();
       }, HERO_AUTO_INTERVAL);
-    }
-
-    function refreshAdSense() {
-      try {
-        const slots = document.querySelectorAll('ins.adsbygoogle');
-        slots.forEach((ins) => {
-          if (!ins.getAttribute('data-adsbygoogle-status')) {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-          }
-        });
-      } catch {}
-    }
-
-    function buildEveryFourRowsAdHtml(adIndex) {
-      const slotId = GRID_AD_SLOTS[adIndex % GRID_AD_SLOTS.length];
-      return `
-        <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
-          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
-            Google AdSense • Every ${AD_ROW_INTERVAL} Rows
-          </div>
-          <ins class="adsbygoogle block"
-            style="display:block"
-            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-            data-ad-slot="${esc(slotId)}"
-            data-ad-format="auto"
-            data-full-width-responsive="true"></ins>
-        </div>
-      `;
     }
 
     function buildSmallCardHtml(item) {
@@ -316,7 +271,7 @@
 
           <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
             <div class="space-y-2">
-              <span class="inline-block px-2.5 py-0.5 rounded ${getBadgeStyle(item.category)} text-[10px] font-semibold uppercase tracking-wider">
+              <span class="inline-block px-2.5 py-0.5 rounded ${FIXED_CATEGORY_BADGE} text-[10px] font-semibold uppercase tracking-wider">
                 ${esc(catUpper)}
               </span>
               <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-sky-400 transition">
@@ -353,67 +308,46 @@
       }
     }
 
-    function filterBySite() {
-      state.siteId = getActiveSiteId();
-      const siteArticles = state.allArticles.filter(
-        (a) => (a.siteId || DEFAULT_SITE_ID) === state.siteId
-      );
-
-      if (!state.hasExplicitSiteParam && siteArticles.length === 0 && state.allArticles.length > 0) {
-        state.articles = [...state.allArticles];
-      } else {
-        state.articles = siteArticles;
-      }
+    function setArticlesList(rawList) {
+      if (!Array.isArray(rawList)) return false;
+      state.articles = rawList.map(normalizeArticle).filter((x) => x && x.title);
+      renderCategories();
+      if (!state.currentArticleId) renderPortal();
+      return true;
     }
 
-    function readLiveHashPayload() {
+    function loadFromLocalStorage() {
       try {
-        if (window.location.hash && window.location.hash.startsWith('#sync=')) {
-          const decoded = decodeURIComponent(window.location.hash.slice(6));
-          const parsed = JSON.parse(decoded);
-          if (parsed && typeof parsed === 'object') return parsed;
+        const raw = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+        if (Array.isArray(raw) && raw.length) {
+          setArticlesList(raw);
+          return true;
         }
       } catch {}
-      return null;
+      return false;
+    }
+
+    async function loadFromApi() {
+      const base = String(API_BASE_URL || '').replace(/\/+$/, '');
+      const url = `${base}/api/articles`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.articles) ? data.articles : null);
+        if (list) {
+          return setArticlesList(list);
+        }
+      } catch {}
+      return false;
     }
 
     function applyIncomingData(payload) {
-      if (!payload || typeof payload !== 'object') return false;
-      let changed = false;
-
-      if (payload.activeSiteId || payload.siteId) {
-        state.siteId = String(payload.activeSiteId || payload.siteId).trim();
-      }
-
-      const incomingArticles = Array.isArray(payload)
-        ? payload
-        : Array.isArray(payload.articles)
-          ? payload.articles
-          : Array.isArray(payload.news)
-            ? payload.news
-            : null;
-
-      if (incomingArticles) {
-        state.allArticles = incomingArticles.map(normalizeArticle).filter(Boolean);
-        changed = true;
-      }
-
-      if (changed) {
-        filterBySite();
-        renderCategories();
-        if (!state.currentArticleId) renderPortal();
-      }
-      return changed;
-    }
-
-    async function fetchRemoteFeed() {
-      if (!REMOTE_FEED_URL) return;
-      try {
-        const res = await fetch(REMOTE_FEED_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        applyIncomingData(data);
-      } catch {}
+      if (!payload) return false;
+      if (Array.isArray(payload)) return setArticlesList(payload);
+      if (Array.isArray(payload.articles)) return setArticlesList(payload.articles);
+      if (Array.isArray(payload.news)) return setArticlesList(payload.news);
+      return false;
     }
 
     function renderCategories() {
@@ -451,16 +385,6 @@
       renderCategories();
       renderPortal();
     };
-
-    // Admin adds new items with unshift(), so latest loaded items are already first
-    function getFilteredArticles() {
-      const q = state.searchQuery.trim().toLowerCase();
-      return state.articles.filter((a) => {
-        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
-        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
-        return catMatch && qMatch;
-      });
-    }
 
     window.cycleHero = (dir, ev) => {
       if (ev) {
@@ -517,18 +441,18 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video max-h-[460px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
                 class="w-full h-full object-cover"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/70 via-[#040814]/15 to-[#040814]/25"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/75 via-[#040814]/20 to-[#040814]/25"></div>
 
             <div class="relative z-10 h-full px-12 sm:px-14 py-5 sm:py-6 flex flex-col justify-between gap-4">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-md ${getBadgeStyle(heroItem.category)} font-semibold text-[10px] sm:text-xs tracking-wider uppercase shadow">
+                <span class="px-3 py-1 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] sm:text-xs tracking-wider uppercase shadow">
                   ${esc(heroItem.category || 'NEWS')}
                 </span>
               </div>
@@ -537,12 +461,6 @@
                 <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold leading-snug text-white max-w-2xl drop-shadow">
                   ${esc(heroItem.title)}
                 </h1>
-                ${heroItem.summary ? `
-                  <p class="text-xs sm:text-sm text-slate-100 max-w-xl line-clamp-2 drop-shadow">
-                    ${esc(heroItem.summary)}
-                  </p>
-                ` : ''}
-
                 <div class="pt-2 flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
                   <span class="inline-flex items-center gap-1.5">
                     <i class="fa-regular fa-calendar text-sky-400"></i>
@@ -588,24 +506,12 @@
         rows.push(list.slice(i, i + CARDS_PER_ROW));
       }
 
-      let feedHtml = '';
-      let adBlockIndex = 0;
+      gridBox.innerHTML = rows.map((rowCards) => `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+        </div>
+      `).join('');
 
-      rows.forEach((rowCards, rowIdx) => {
-        feedHtml += `
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
-          </div>
-        `;
-
-        if ((rowIdx + 1) % AD_ROW_INTERVAL === 0) {
-          feedHtml += buildEveryFourRowsAdHtml(adBlockIndex);
-          adBlockIndex += 1;
-        }
-      });
-
-      gridBox.innerHTML = feedHtml;
-      refreshAdSense();
       ensureHeroAutoSlide();
     }
 
@@ -613,11 +519,10 @@
       if (!art) return;
 
       if (incrementView) {
-        const idx = state.allArticles.findIndex((x) => x.id === art.id);
+        const idx = state.articles.findIndex((x) => x.id === art.id);
         if (idx !== -1) {
-          state.allArticles[idx].views = (state.allArticles[idx].views || 0) + 1;
-          filterBySite();
-          art = state.allArticles[idx];
+          state.articles[idx].views = (state.articles[idx].views || 0) + 1;
+          art = state.articles[idx];
         }
       }
 
@@ -630,19 +535,10 @@
       document.getElementById('artDate').textContent = art.date || '';
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
-
-      const summaryEl = document.getElementById('artSummary');
-      if (art.summary) {
-        summaryEl.textContent = art.summary;
-        summaryEl.classList.remove('hidden');
-      } else {
-        summaryEl.textContent = '';
-        summaryEl.classList.add('hidden');
-      }
-
       document.getElementById('artBody').textContent = art.body || '';
 
-      document.getElementById('artMediaGallery').innerHTML = (art.media || []).filter((m) => m?.url).map((m) => `
+      const safeEmbed = sanitizeEmbed(art.embedHtml);
+      const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
         <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover"
@@ -650,12 +546,16 @@
         </figure>
       `).join('');
 
-      refreshAdSense();
+      const embedBlock = safeEmbed
+        ? `<div class="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
+        : '';
+
+      document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.openArticle = (id, pushHistory = true) => {
-      const art = state.allArticles.find((x) => x.id === id);
+      const art = state.articles.find((x) => x.id === id);
       if (!art) return;
 
       if (pushHistory) {
@@ -683,15 +583,7 @@
       ensureHeroAutoSlide();
     }
 
-    window.addEventListener('popstate', (event) => {
-      const stateId = event.state?.articleId;
-      if (stateId) {
-        const art = state.allArticles.find((x) => x.id === stateId);
-        if (art) {
-          renderArticleView(art, false);
-          return;
-        }
-      }
+    window.addEventListener('popstate', () => {
       syncRouteFromLocation();
     });
 
@@ -700,7 +592,7 @@
       const match = h.match(/^#article=(.+)$/);
       if (match && match[1]) {
         const id = decodeURIComponent(match[1]);
-        const art = state.allArticles.find((x) => x.id === id);
+        const art = state.articles.find((x) => x.id === id);
         if (art) {
           renderArticleView(art, false);
           return;
@@ -729,8 +621,7 @@
     };
 
     document.getElementById('themeToggleBtn').onclick = () => {
-      const nextDark = !document.documentElement.classList.contains('dark');
-      applyTheme(nextDark);
+      applyTheme(!document.documentElement.classList.contains('dark'));
     };
 
     bus.onmessage = (ev) => {
@@ -743,13 +634,16 @@
       applyIncomingData(data);
     });
 
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === LOCAL_STORAGE_KEY) {
+        loadFromLocalStorage();
+      }
+    });
+
     applyTheme(true);
-    const initialHashData = readLiveHashPayload();
-    if (initialHashData) {
-      applyIncomingData(initialHashData);
-    }
+    loadFromLocalStorage();
     syncRouteFromLocation();
-    fetchRemoteFeed();
+    loadFromApi().then(() => syncRouteFromLocation());
   </script>
 </body>
 </html>
