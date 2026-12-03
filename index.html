@@ -23,7 +23,7 @@
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
           A
         </div>
         <div>
@@ -55,7 +55,7 @@
 
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-6">
-    <section id="emptyStateBox" class="rounded-2xl bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <section id="emptyStateBox" class="rounded-lg bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
@@ -259,7 +259,7 @@
       const catUpper = String(item.category || 'NEWS').toUpperCase();
       return `
         <article onclick="openArticle('${esc(item.id)}')"
-          class="rounded-2xl overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
+          class="rounded-lg overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
@@ -439,14 +439,14 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
                 class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/85 via-transparent to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#040814]/90 via-[#040814]/50 to-transparent"></div>
 
             <div class="relative z-10 h-full px-11 sm:px-14 py-4 sm:py-5 flex flex-col justify-end">
               <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white max-w-2xl line-clamp-2 drop-shadow">
@@ -511,7 +511,7 @@
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+        <figure class="w-full aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
@@ -519,7 +519,7 @@
       `).join('');
 
       const embedBlock = safeEmbed
-        ? `<div class="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
+        ? `<div class="w-full rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
