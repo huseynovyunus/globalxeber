@@ -12,20 +12,20 @@
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 15% 15%, rgba(234, 88, 12, 0.22), transparent 48%),
-        radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.20), transparent 48%),
-        linear-gradient(160deg, #1f130d 0%, #2c1a12 55%, #1a100b 100%);
-      color: #fff7ed;
+        radial-gradient(circle at 15% 15%, rgba(251, 146, 60, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(253, 186, 116, 0.18), transparent 45%),
+        linear-gradient(160deg, #fffaf5 0%, #fff4ea 55%, #fdf2e8 100%);
+      color: #291d16;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Bar with Single Toggle Button -->
-  <header class="sticky top-0 z-30 bg-[#1f130d]/90">
+  <header class="sticky top-0 z-30 bg-[#fffaf5]/95 border-b border-orange-200/70">
     <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
       <button id="pageSwitchBtn" type="button"
-        class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-orange-950/50">
+        class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-sm">
         <i id="pageSwitchIcon" class="fa-solid fa-folder-open"></i>
         <span id="pageSwitchLabel">Yüklənənlər</span>
       </button>
@@ -34,10 +34,10 @@
 
   <!-- Page 1: Yükləmə xanası -->
   <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
-    <section class="bg-orange-950/35 border border-orange-400/20 rounded-2xl p-4 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-orange-400/15 pb-3">
-        <h2 id="formTitle" class="font-bold text-sm text-orange-100">Yükləmə</h2>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-orange-300 hover:text-white cursor-pointer">
+    <section class="bg-white/85 border border-orange-200/80 rounded-2xl p-4 sm:p-6 space-y-4 shadow-sm">
+      <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+        <h2 id="formTitle" class="font-bold text-sm text-stone-800">Yükləmə</h2>
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-stone-500 hover:text-orange-600 cursor-pointer">
           Ləğv et
         </button>
       </div>
@@ -46,16 +46,16 @@
         <input type="hidden" id="editId" />
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Başlıq</label>
+          <label class="block text-xs font-semibold mb-1 text-stone-700">Başlıq</label>
           <input id="titleInput" type="text" required
-            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
+            class="w-full rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1 text-orange-200/90">Kateqoriya</label>
+            <label class="block text-xs font-semibold mb-1 text-stone-700">Kateqoriya</label>
             <select id="categoryInput"
-              class="w-full rounded-xl bg-[#2a1810] border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition">
+              class="w-full rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition">
               <option value="Gündəm">Gündəm</option>
               <option value="Technology">Technology</option>
               <option value="Economy">Economy</option>
@@ -67,18 +67,18 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold mb-1 text-orange-200/90">Tarix</label>
+            <label class="block text-xs font-semibold mb-1 text-stone-700">Tarix</label>
             <input id="dateInput" type="text"
-              class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
+              class="w-full rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Şəkil</label>
+          <label class="block text-xs font-semibold mb-1 text-stone-700">Şəkil</label>
           <div class="flex items-center gap-2">
             <input id="imageInput" type="text"
-              class="flex-1 min-w-0 rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition" />
-            <label class="px-3 py-2 rounded-xl bg-orange-950/80 hover:bg-orange-900 border border-orange-400/20 text-xs font-semibold text-orange-100 cursor-pointer shrink-0 transition">
+              class="flex-1 min-w-0 rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition" />
+            <label class="px-3 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 border border-orange-200 text-xs font-semibold text-stone-800 cursor-pointer shrink-0 transition">
               <i class="fa-solid fa-image mr-1"></i> Seç
               <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
             </label>
@@ -86,24 +86,24 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Embed</label>
+          <label class="block text-xs font-semibold mb-1 text-stone-700">Embed</label>
           <textarea id="embedInput" rows="3"
-            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+            class="w-full rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1 text-orange-200/90">Mətn</label>
+          <label class="block text-xs font-semibold mb-1 text-stone-700">Mətn</label>
           <textarea id="bodyInput" rows="5" required
-            class="w-full rounded-xl bg-black/25 border border-orange-400/20 focus:border-orange-400 px-3 py-2 text-xs text-white outline-none transition"></textarea>
+            class="w-full rounded-xl bg-orange-50/60 border border-orange-200 focus:border-orange-400 px-3 py-2 text-xs text-stone-900 outline-none transition"></textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-semibold text-orange-100 cursor-pointer pt-0.5">
+        <label class="flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer pt-0.5">
           <input id="headlineInput" type="checkbox" class="rounded accent-orange-500 w-4 h-4" />
           <span>Hero</span>
         </label>
 
         <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition cursor-pointer">
+          class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition cursor-pointer">
           Yadda saxla
         </button>
       </form>
@@ -112,7 +112,7 @@
 
   <!-- Page 2: Yüklənənlər -->
   <section id="uploadedPage" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
-    <div class="bg-orange-950/35 border border-orange-400/20 rounded-2xl p-4 sm:p-6">
+    <div class="bg-white/85 border border-orange-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">
       <div id="articlesList" class="space-y-3"></div>
     </div>
   </section>
@@ -189,7 +189,7 @@
       const box = document.getElementById('articlesList');
 
       if (!articles.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-orange-200/70 border border-dashed border-orange-400/20 rounded-xl">Yüklənmiş məlumat yoxdur.</div>`;
+        box.innerHTML = `<div class="p-6 text-center text-xs text-stone-500 border border-dashed border-orange-200 rounded-xl">Yüklənmiş məlumat yoxdur.</div>`;
         return;
       }
 
@@ -199,32 +199,32 @@
         const statusText = a.isHeadline ? 'hero' : 'yazı';
         const safeEmbed = sanitizeEmbed(a.embedCode);
         return `
-          <div class="p-4 rounded-xl bg-black/25 border border-orange-400/20 space-y-3">
+          <div class="p-4 rounded-xl bg-orange-50/50 border border-orange-200/80 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-orange-600 text-white' : 'bg-orange-950/80 text-orange-200'} font-semibold">${statusText}</span>
-                <span class="text-orange-200">${esc(a.category)}</span>
-                <span class="text-orange-300/70">${esc(a.date || '')}</span>
+                <span class="px-2.5 py-0.5 rounded-full ${a.isHeadline ? 'bg-orange-500 text-white' : 'bg-orange-100 text-stone-800'} font-semibold">${statusText}</span>
+                <span class="text-stone-700 font-medium">${esc(a.category)}</span>
+                <span class="text-stone-500">${esc(a.date || '')}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="editArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold cursor-pointer">
+                  class="px-3 py-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold cursor-pointer">
                   Edit
                 </button>
                 <button type="button" onclick="deleteArticle('${esc(a.id)}')"
-                  class="px-3 py-1 rounded-lg bg-amber-950 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+                  class="px-3 py-1 rounded-lg bg-stone-200 hover:bg-red-500 hover:text-white text-stone-800 text-xs font-semibold cursor-pointer">
                   Sil
                 </button>
               </div>
             </div>
 
-            <div class="text-sm font-bold text-white">${esc(a.title)}</div>
+            <div class="text-sm font-bold text-stone-900">${esc(a.title)}</div>
 
-            ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-full max-h-64 object-cover rounded-xl border border-orange-400/20" onerror="this.classList.add('hidden')" />` : ''}
+            ${a.imageUrl ? `<img src="${esc(a.imageUrl)}" alt="" class="w-full max-h-64 object-cover rounded-xl border border-orange-200/80" onerror="this.classList.add('hidden')" />` : ''}
 
-            <div class="text-xs text-orange-100/85 whitespace-pre-line leading-relaxed">${esc(a.body)}</div>
+            <div class="text-xs text-stone-700 whitespace-pre-line leading-relaxed">${esc(a.body)}</div>
 
-            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-orange-400/20 bg-black/20 p-2">${safeEmbed}</div>` : ''}
+            ${safeEmbed ? `<div class="rounded-xl overflow-hidden border border-orange-200/80 bg-white/70 p-2">${safeEmbed}</div>` : ''}
           </div>
         `;
       }).join('');
