@@ -6,6 +6,8 @@
   <title>AZERPORTAL — News Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Google AdSense Script (ca-pub-XXXXXXXXXXXXXXXX hissəsini öz ID-n ilə əvəz et) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
@@ -63,9 +65,9 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Centered 16:9 Hero -->
+    <!-- Centered & Compact 16:9 Hero -->
     <section id="featuredSection" class="hidden w-full">
-      <div id="heroFeaturedBox" class="w-full max-w-4xl mx-auto"></div>
+      <div id="heroFeaturedBox" class="w-full max-w-3xl mx-auto"></div>
     </section>
 
     <!-- News Feed & Cards Grid -->
@@ -77,7 +79,7 @@
         </h2>
       </div>
 
-      <div id="newsCardsGrid" class="space-y-4"></div>
+      <div id="newsCardsGrid" class="space-y-5"></div>
     </section>
   </main>
 
@@ -101,6 +103,17 @@
     </div>
 
     <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+
+    <!-- AdSense Slot: Məqalə oxu səhifəsinin altı -->
+    <div id="articleAdZone" class="w-full lg:w-8/12 mx-auto rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+      <ins class="adsbygoogle block"
+        style="display:block"
+        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+        data-ad-slot="3333333333"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
   </article>
 
   <!-- Footer -->
@@ -120,6 +133,11 @@
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 4;
+
+    // Reklam konfiqurasiyası (Hər 2 sətirdən bir reklam bloku göstərir)
+    const AD_ROW_INTERVAL = 2;
+    const FEED_AD_SLOTS = ['1111111111', '2222222222', '4444444444'];
+
     let heroTimer = null;
 
     const CATEGORY_META = [
@@ -225,6 +243,32 @@
       const n = Number(v || 0);
       if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
       return String(n);
+    }
+
+    function refreshAdSense() {
+      try {
+        const slots = document.querySelectorAll('ins.adsbygoogle');
+        slots.forEach((ins) => {
+          if (!ins.getAttribute('data-adsbygoogle-status')) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          }
+        });
+      } catch {}
+    }
+
+    function buildFeedAdBlockHtml(adIdx) {
+      const slotId = FEED_AD_SLOTS[adIdx % FEED_AD_SLOTS.length];
+      return `
+        <div class="rounded-2xl bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</div>
+          <ins class="adsbygoogle block"
+            style="display:block"
+            data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+            data-ad-slot="${esc(slotId)}"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        </div>
+      `;
     }
 
     function getFilteredArticles() {
@@ -438,29 +482,30 @@
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
 
+      // Hero: kompakt ölçülü (max-w-3xl) və 16:9 nisbətində
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video max-h-[340px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
                 class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
             ` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/80 via-[#040814]/25 to-[#040814]/25"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040814]/85 via-[#040814]/25 to-[#040814]/20"></div>
 
-            <div class="relative z-10 h-full px-12 sm:px-14 py-4 sm:py-5 flex flex-col justify-between gap-3">
+            <div class="relative z-10 h-full px-11 sm:px-14 py-4 sm:py-5 flex flex-col justify-between gap-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] tracking-wider uppercase shadow">
+                <span class="px-2.5 py-0.5 rounded-md ${FIXED_CATEGORY_BADGE} font-semibold text-[10px] tracking-wider uppercase shadow">
                   ${esc(heroItem.category || 'NEWS')}
                 </span>
               </div>
 
-              <div class="space-y-2">
-                <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white max-w-2xl line-clamp-2 drop-shadow">
+              <div class="space-y-1.5">
+                <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white max-w-xl line-clamp-2 drop-shadow">
                   ${esc(heroItem.title)}
                 </h1>
-                <div class="pt-1 flex items-center gap-3.5 text-[11px] sm:text-xs text-slate-200 font-medium tabular-nums">
+                <div class="pt-0.5 flex items-center gap-3 text-[11px] text-slate-200 font-medium tabular-nums">
                   <span class="inline-flex items-center gap-1.5">
                     <i class="fa-regular fa-calendar text-sky-400"></i>
                     <span>${esc(heroItem.date || '')}</span>
@@ -476,18 +521,18 @@
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
             <div class="flex items-center gap-1.5 absolute top-4 right-4 z-20">
               ${heroSlides.map((_, i) => `
                 <button type="button" onclick="goToHeroSlide(${i}, event)" aria-label="Slide ${i + 1}"
-                  class="h-2 rounded-full transition-all cursor-pointer ${
-                    i === safeHeroIdx ? 'w-6 bg-sky-400' : 'w-2 bg-white/45 hover:bg-white/75'
+                  class="h-1.5 rounded-full transition-all cursor-pointer ${
+                    i === safeHeroIdx ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/45 hover:bg-white/75'
                   }"></button>
               `).join('')}
             </div>
@@ -505,12 +550,26 @@
         rows.push(list.slice(i, i + CARDS_PER_ROW));
       }
 
-      gridBox.innerHTML = rows.map((rowCards) => `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
-        </div>
-      `).join('');
+      let gridHtml = '';
+      let adCounter = 0;
 
+      rows.forEach((rowCards, idx) => {
+        gridHtml += `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+          </div>
+        `;
+
+        // Hər 2 sətirdən (8 xəbərdən) sonra AdSense reklam bloku əlavə olunur
+        if ((idx + 1) % AD_ROW_INTERVAL === 0 && idx < rows.length - 1) {
+          gridHtml += buildFeedAdBlockHtml(adCounter);
+          adCounter += 1;
+        }
+      });
+
+      gridBox.innerHTML = gridHtml;
+
+      refreshAdSense();
       ensureHeroAutoSlide();
     }
 
@@ -550,6 +609,7 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
+      refreshAdSense();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
