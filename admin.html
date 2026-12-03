@@ -46,7 +46,6 @@
 </head>
 <body class="min-h-screen flex flex-col bg-white text-zinc-900">
 
-  <!-- Top Bar with Single Toggle Button -->
   <header class="sticky top-0 z-30 bg-white/95 border-b border-zinc-200/80">
     <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
       <button id="pageSwitchBtn" type="button"
@@ -57,12 +56,12 @@
     </div>
   </header>
 
-  <!-- Page 1: Yükləmə xanası -->
   <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+    <div id="statusMsg" class="hidden text-xs font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5"></div>
+
     <form id="articleForm" class="space-y-4">
       <input type="hidden" id="editId" />
 
-      <!-- Kart -->
       <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-8 space-y-5 shadow-2xs">
         <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
           <h2 id="formTitle" class="font-bold text-sm text-zinc-900">Yükləmə</h2>
@@ -115,7 +114,6 @@
         </div>
       </section>
 
-      <!-- Kartdan çıxarılmış mətn sahəsi (aşağıda) -->
       <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
         <div class="invite-line-group">
           <label for="bodyInput" class="invite-line-label">Mətn</label>
@@ -130,7 +128,6 @@
     </form>
   </main>
 
-  <!-- Page 2: Yüklənənlər -->
   <section id="uploadedPage" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
     <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
       <div id="articlesList" class="space-y-3"></div>
@@ -149,6 +146,15 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+
+    function showNotice(text) {
+      const el = document.getElementById('statusMsg');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(window._msgTimer);
+      window._msgTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
 
     function sanitizeEmbed(html) {
       const raw = String(html || '').trim();
@@ -179,13 +185,38 @@
       const isImageUrlOrData =
         /^data:image\//i.test(val) ||
         /^https?:\/\//i.test(val) ||
-        /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
+        /^(\.\/|\.\.\/|\/)?[\w./-]+\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
 
       if (isImageUrlOrData) {
-        return `<img src="${esc(val)}" alt="" class="w-44 h-28 object-cover rounded-xl border border-zinc-200" onerror="this.classList.add('hidden')" />`;
+        return `<img src="${esc(val)}" alt="" class="w-44 h-28 object-cover rounded-xl border border-zinc-200" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'text-[11px] text-zinc-500',textContent:'Şəkil açıla bilmədi'}))" />`;
       }
 
       return '';
+    }
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(String(reader.result || ''));
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function enforceHeroLimit(list, targetId, wantsHero) {
@@ -195,14 +226,10 @@
         isHeadline: item.id === targetId ? Boolean(wantsHero) : Boolean(item.isHeadline)
       }));
 
-      if (!wantsHero) {
-        return updated;
-      }
+      if (!wantsHero) return updated;
 
       const targetItem = updated.find((item) => item.id === targetId);
-      if (targetItem) {
-        targetItem.heroOrder = Date.now();
-      }
+      if (targetItem) targetItem.heroOrder = Date.now();
 
       const heroes = updated.filter((item) => Boolean(item.isHeadline));
       if (heroes.length > MAX_HERO_COUNT) {
@@ -246,8 +273,13 @@
     }
 
     function saveArticles() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(articles)); } catch {}
-      renderArticles();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+        return true;
+      } catch {
+        showNotice('Brauzer yaddaşı (localStorage) dolub.');
+        return false;
+      }
     }
 
     function resetForm() {
@@ -301,14 +333,16 @@
       }).join('');
     }
 
-    document.getElementById('imageFileInput').onchange = (e) => {
+    document.getElementById('imageFileInput').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('mediaInput').value = reader.result || '';
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressedDataUrl = await compressImageFile(file);
+        document.getElementById('mediaInput').value = compressedDataUrl;
+      } catch {
+        showNotice('Şəkil oxuna bilmədi.');
+      }
+      e.target.value = '';
     };
 
     window.editArticle = (id) => {
@@ -330,6 +364,7 @@
     window.deleteArticle = (id) => {
       articles = articles.filter((a) => a.id !== id);
       saveArticles();
+      renderArticles();
     };
 
     document.getElementById('pageSwitchBtn').onclick = () => {
@@ -351,6 +386,8 @@
 
       if (!title || !body) return;
 
+      const prevArticles = [...articles];
+
       if (editId) {
         articles = articles.map((a) =>
           a.id === editId ? { ...a, title, category, date, media, imageUrl: '', embedCode: '', body, isHeadline } : a
@@ -371,7 +408,12 @@
         articles = enforceHeroLimit(articles, newId, isHeadline);
       }
 
-      saveArticles();
+      if (!saveArticles()) {
+        articles = prevArticles;
+        return;
+      }
+
+      renderArticles();
       resetForm();
       setPage('uploaded');
     };
