@@ -65,7 +65,7 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Centered & Compact 16:9 Hero -->
+    <!-- Centered 16:9 Hero -->
     <section id="featuredSection" class="hidden w-full">
       <div id="heroFeaturedBox" class="w-full max-w-3xl mx-auto"></div>
     </section>
@@ -134,7 +134,6 @@
     const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 4;
 
-    // Reklam konfiqurasiyası (Hər 2 sətirdən bir reklam bloku göstərir)
     const AD_ROW_INTERVAL = 2;
     const FEED_AD_SLOTS = ['1111111111', '2222222222', '4444444444'];
 
@@ -482,10 +481,9 @@
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
 
-      // Hero: kompakt ölçülü (max-w-3xl) və 16:9 nisbətində
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video max-h-[340px] rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           <div class="relative w-full h-full">
             ${heroImg ? `
               <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
@@ -560,7 +558,6 @@
           </div>
         `;
 
-        // Hər 2 sətirdən (8 xəbərdən) sonra AdSense reklam bloku əlavə olunur
         if ((idx + 1) % AD_ROW_INTERVAL === 0 && idx < rows.length - 1) {
           gridHtml += buildFeedAdBlockHtml(adCounter);
           adCounter += 1;
