@@ -58,70 +58,76 @@
   </header>
 
   <!-- Page 1: Yükləmə xanası -->
-  <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
-    <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-8 space-y-5 shadow-2xs">
-      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
-        <h2 id="formTitle" class="font-bold text-sm text-zinc-900">Yükləmə</h2>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer">
-          Ləğv et
-        </button>
-      </div>
+  <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+    <form id="articleForm" class="space-y-4">
+      <input type="hidden" id="editId" />
 
-      <form id="articleForm" class="space-y-4">
-        <input type="hidden" id="editId" />
-
-        <div class="invite-line-group">
-          <label for="titleInput" class="invite-line-label">Başlıq</label>
-          <input id="titleInput" type="text" required class="invite-line-input font-medium" />
+      <!-- Kart -->
+      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-8 space-y-5 shadow-2xs">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+          <h2 id="formTitle" class="font-bold text-sm text-zinc-900">Yükləmə</h2>
+          <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer">
+            Ləğv et
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-4">
           <div class="invite-line-group">
-            <label for="categoryInput" class="invite-line-label">Kateqoriya</label>
-            <select id="categoryInput" class="invite-line-input cursor-pointer">
-              <option value="Gündəm">Gündəm</option>
-              <option value="Technology">Technology</option>
-              <option value="Economy">Economy</option>
-              <option value="Sports">Sports</option>
-              <option value="Politics">Politics</option>
-              <option value="World">World</option>
-              <option value="Science">Science</option>
-            </select>
+            <label for="titleInput" class="invite-line-label">Başlıq</label>
+            <input id="titleInput" type="text" required class="invite-line-input font-medium" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="invite-line-group">
+              <label for="categoryInput" class="invite-line-label">Kateqoriya</label>
+              <select id="categoryInput" class="invite-line-input cursor-pointer">
+                <option value="Gündəm">Gündəm</option>
+                <option value="Technology">Technology</option>
+                <option value="Economy">Economy</option>
+                <option value="Sports">Sports</option>
+                <option value="Politics">Politics</option>
+                <option value="World">World</option>
+                <option value="Science">Science</option>
+              </select>
+            </div>
+
+            <div class="invite-line-group">
+              <label for="dateInput" class="invite-line-label">Tarix</label>
+              <input id="dateInput" type="text" class="invite-line-input" />
+            </div>
           </div>
 
           <div class="invite-line-group">
-            <label for="dateInput" class="invite-line-label">Tarix</label>
-            <input id="dateInput" type="text" class="invite-line-input" />
+            <label for="mediaInput" class="invite-line-label">Şəkil / Embed</label>
+            <div class="flex items-end gap-2">
+              <textarea id="mediaInput" rows="2" class="invite-line-input flex-1 min-w-0 resize-none"></textarea>
+              <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1.5">
+                <i class="fa-solid fa-image mr-1"></i> Seç
+                <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
           </div>
-        </div>
 
-        <div class="invite-line-group">
-          <label for="mediaInput" class="invite-line-label">Şəkil / Embed</label>
-          <div class="flex items-end gap-2">
-            <textarea id="mediaInput" rows="2" class="invite-line-input flex-1 min-w-0 resize-none"></textarea>
-            <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1.5">
-              <i class="fa-solid fa-image mr-1"></i> Seç
-              <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-            </label>
-          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer pt-1">
+            <input id="headlineInput" type="checkbox" class="rounded accent-zinc-900 w-4 h-4" />
+            <span>Hero</span>
+          </label>
         </div>
+      </section>
 
+      <!-- Kartdan çıxarılmış mətn sahəsi (aşağıda) -->
+      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
         <div class="invite-line-group">
           <label for="bodyInput" class="invite-line-label">Mətn</label>
-          <textarea id="bodyInput" rows="4" required class="invite-line-input resize-none leading-relaxed"></textarea>
+          <textarea id="bodyInput" rows="5" required class="invite-line-input resize-none leading-relaxed"></textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer pt-1">
-          <input id="headlineInput" type="checkbox" class="rounded accent-zinc-900 w-4 h-4" />
-          <span>Hero</span>
-        </label>
-
         <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer mt-2 shadow-2xs">
+          class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer shadow-2xs">
           Yadda saxla
         </button>
-      </form>
-    </section>
+      </section>
+    </form>
   </main>
 
   <!-- Page 2: Yüklənənlər -->
