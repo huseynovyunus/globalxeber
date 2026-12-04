@@ -261,7 +261,7 @@
       const catUpper = String(item.category || 'NEWS').toUpperCase();
       return `
         <article onclick="openArticle('${esc(item.id)}')"
-          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-black dark:hover:border-white cursor-pointer group shadow-md flex flex-col transition">
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent hover:border-black dark:hover:border-white cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col transition">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
