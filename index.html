@@ -15,6 +15,9 @@
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
     }
+    ins.adsbygoogle[data-ad-status="unfilled"] {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
@@ -68,6 +71,9 @@
       <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
     </section>
 
+    <!-- AdSense #1: Between Hero and Cards Grid (Hidden until filled) -->
+    <div id="adSlotHeroGrid" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3"></div>
+
     <!-- News Feed & Cards Grid -->
     <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
       <div id="newsCardsGrid" class="space-y-4"></div>
@@ -77,6 +83,9 @@
   <!-- Full Article Reader View -->
   <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-[3px] pb-6 space-y-6">
     <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
+
+    <!-- AdSense #3: Between Article Image and Title/Body (Hidden until filled) -->
+    <div id="adSlotArtTop" class="hidden w-full lg:w-8/12 mx-auto"></div>
 
     <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
@@ -93,7 +102,11 @@
       <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
 
-    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+    <!-- Article Body (Includes AdSense #4 In-Article slot when long enough) -->
+    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
+
+    <!-- AdSense #5: Between Article Body and Related Cards (Hidden until filled) -->
+    <div id="adSlotArtBottom" class="hidden w-full lg:w-8/12 mx-auto"></div>
 
     <!-- Related Cards at the Very Bottom of Article View -->
     <section id="relatedArticleSection" class="hidden pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
@@ -110,6 +123,21 @@
   </footer>
 
   <script>
+    // =========================================================
+    // GOOGLE ADSENSE SETTINGS (Paste your Publisher & Slot IDs)
+    // =========================================================
+    const ADSENSE_CONFIG = {
+      enabled: true,
+      clientId: '', // Məsələn: 'ca-pub-1234567890123456'
+      slots: {
+        heroToGrid: '', // #1: Hero ilə kartlar arası (Responsive Display)
+        inFeed: '',     // #2: 2-ci kart sırasından sonra (In-feed / Horizontal)
+        artTop: '',     // #3: Məqalə şəkli ilə başlıq arası (Responsive Display)
+        artMid: '',     // #4: Uzun məqalənin ortası (In-article)
+        artBottom: ''   // #5: Məqalə sonu ilə alt kartlar arası (Responsive)
+      }
+    };
+
     const API_BASE_URL = '';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
@@ -121,6 +149,7 @@
     let heroTimer = null;
     let isHeroHovered = false;
     let fixedHeroHeight = null;
+    let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -133,6 +162,90 @@
       { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
+
+    function ensureAdSenseScript() {
+      const client = String(ADSENSE_CONFIG.clientId || '').trim();
+      if (!ADSENSE_CONFIG.enabled || !client || adsenseScriptLoaded) return Boolean(client);
+      if (document.querySelector('script[data-azerportal-adsense]')) {
+        adsenseScriptLoaded = true;
+        return true;
+      }
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-azerportal-adsense', '1');
+      document.head.appendChild(s);
+      adsenseScriptLoaded = true;
+      return true;
+    }
+
+    function watchAdFill(wrapperEl, insEl) {
+      if (!wrapperEl || !insEl) return;
+
+      const revealIfFilled = () => {
+        const status = insEl.getAttribute('data-ad-status');
+        if (status === 'unfilled') {
+          wrapperEl.classList.add('hidden');
+          return true;
+        }
+        const iframe = insEl.querySelector('iframe');
+        const hasVisibleHeight = (iframe && iframe.offsetHeight > 10) || insEl.offsetHeight > 10;
+        if (status === 'filled' || hasVisibleHeight) {
+          wrapperEl.classList.remove('hidden');
+          return true;
+        }
+        return false;
+      };
+
+      const observer = new MutationObserver(() => {
+        if (revealIfFilled()) observer.disconnect();
+      });
+
+      observer.observe(insEl, {
+        attributes: true,
+        attributeFilter: ['data-ad-status', 'style'],
+        childList: true,
+        subtree: true
+      });
+
+      setTimeout(() => {
+        revealIfFilled();
+        observer.disconnect();
+      }, 8000);
+    }
+
+    function mountAdSlot(containerEl, slotKey, format = 'auto', layout = '') {
+      if (!containerEl) return;
+      containerEl.classList.add('hidden');
+      containerEl.innerHTML = '';
+
+      const client = String(ADSENSE_CONFIG.clientId || '').trim();
+      const slotId = String(ADSENSE_CONFIG.slots?.[slotKey] || '').trim();
+      if (!ADSENSE_CONFIG.enabled || !client || !slotId) return;
+
+      ensureAdSenseScript();
+
+      const layoutAttr = layout ? `data-ad-layout="${esc(layout)}"` : '';
+      containerEl.innerHTML = `
+        <div class="w-full overflow-hidden text-center">
+          <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="${esc(client)}"
+            data-ad-slot="${esc(slotId)}"
+            data-ad-format="${esc(format)}"
+            ${layoutAttr}
+            data-full-width-responsive="true"></ins>
+        </div>
+      `;
+
+      const insEl = containerEl.querySelector('ins.adsbygoogle');
+      watchAdFill(containerEl, insEl);
+
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {}
+    }
 
     function syncHeroViewportHeight(forceRecalc = false) {
       const header = document.getElementById('mainHeader');
@@ -231,12 +344,6 @@
         });
       });
       return tpl.innerHTML;
-    }
-
-    function formatViews(v) {
-      const n = Number(v || 0);
-      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
-      return String(n);
     }
 
     function getFilteredArticles() {
@@ -348,16 +455,23 @@
       `;
     }
 
-    function buildCardsRowsHtml(cards) {
+    function buildCardsRowsHtml(cards, includeInFeedAd = false) {
       const rows = [];
       for (let i = 0; i < cards.length; i += CARDS_PER_ROW) {
         rows.push(cards.slice(i, i + CARDS_PER_ROW));
       }
-      return rows.map((rowCards) => `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
-        </div>
-      `).join('');
+      return rows.map((rowCards, rowIndex) => {
+        const rowMarkup = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+          </div>
+        `;
+        // AdSense #2: After the 2nd row of cards on Home view (hidden until filled)
+        if (includeInFeedAd && rowIndex === 1 && rows.length > 2) {
+          return `${rowMarkup}<div id="adSlotInFeed" class="hidden w-full"></div>`;
+        }
+        return rowMarkup;
+      }).join('');
     }
 
     function renderRelatedCardsForArticle(currentArt) {
@@ -373,7 +487,7 @@
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(otherArticles);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(otherArticles, false);
     }
 
     function applyTheme(isDark) {
@@ -502,6 +616,7 @@
       const heroBox = document.getElementById('heroFeaturedBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
+      const adHeroGridEl = document.getElementById('adSlotHeroGrid');
 
       const list = getFilteredArticles();
 
@@ -509,6 +624,10 @@
         emptyBox.classList.remove('hidden');
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
+        if (adHeroGridEl) {
+          adHeroGridEl.classList.add('hidden');
+          adHeroGridEl.innerHTML = '';
+        }
         heroBox.innerHTML = '';
         gridBox.innerHTML = '';
         return;
@@ -520,9 +639,43 @@
 
       renderHeroSlide(list, true);
 
-      gridBox.innerHTML = buildCardsRowsHtml(list);
+      // AdSense #1: Between Hero and Cards Grid
+      mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
+
+      gridBox.innerHTML = buildCardsRowsHtml(list, true);
+
+      // AdSense #2: In-feed after 2nd row of cards
+      const adInFeedEl = document.getElementById('adSlotInFeed');
+      if (adInFeedEl) {
+        mountAdSlot(adInFeedEl, 'inFeed', 'auto');
+      }
 
       ensureHeroAutoSlide();
+    }
+
+    function renderArticleBodyWithMidAd(bodyText) {
+      const bodyEl = document.getElementById('artBody');
+      if (!bodyEl) return;
+
+      const paragraphs = String(bodyText || '')
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      if (paragraphs.length >= 4) {
+        const splitIdx = 2;
+        const firstPart = paragraphs.slice(0, splitIdx).map((p) => `<p>${esc(p)}</p>`).join('');
+        const secondPart = paragraphs.slice(splitIdx).map((p) => `<p>${esc(p)}</p>`).join('');
+        bodyEl.innerHTML = `${firstPart}<div id="adSlotArtMid" class="hidden w-full my-2"></div>${secondPart}`;
+
+        // AdSense #4: In-article middle ad for longer articles
+        const adMidEl = document.getElementById('adSlotArtMid');
+        if (adMidEl) {
+          mountAdSlot(adMidEl, 'artMid', 'fluid', 'in-article');
+        }
+      } else {
+        bodyEl.innerHTML = paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
+      }
     }
 
     function renderArticleView(art, incrementView = false) {
@@ -545,7 +698,6 @@
       document.getElementById('artDate').textContent = art.date || '';
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
-      document.getElementById('artBody').textContent = art.body || '';
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
@@ -561,6 +713,16 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
+
+      // AdSense #3: Between Article Media and Title/Body
+      mountAdSlot(document.getElementById('adSlotArtTop'), 'artTop', 'auto');
+
+      // Article Body + AdSense #4 (Mid-article when >= 4 paragraphs)
+      renderArticleBodyWithMidAd(art.body || '');
+
+      // AdSense #5: Between Article Body and Related Cards
+      mountAdSlot(document.getElementById('adSlotArtBottom'), 'artBottom', 'auto');
+
       renderRelatedCardsForArticle(art);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
