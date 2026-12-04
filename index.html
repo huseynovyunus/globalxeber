@@ -55,7 +55,7 @@
 
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
-    <section id="emptyStateBox" class="rounded-lg bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <section id="emptyStateBox" class="rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
@@ -63,18 +63,18 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Centered Hero -->
+    <!-- Centered Hero (Dairəvilik sıfır) -->
     <section id="featuredSection" class="hidden w-full">
       <div id="heroFeaturedBox" class="w-full lg:w-8/12 mx-auto flex justify-center"></div>
     </section>
 
-    <!-- News Feed & Cards Grid -->
+    <!-- News Feed & Cards Grid (Dairəvilik sıfır) -->
     <section id="mostReadSection" class="hidden space-y-4">
       <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
 
-  <!-- Full Article Reader View -->
+  <!-- Full Article Reader View (Dairəvilik sıfır) -->
   <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
     <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
 
@@ -250,7 +250,7 @@
       const catUpper = String(item.category || 'NEWS').toUpperCase();
       return `
         <article onclick="openArticle('${esc(item.id)}')"
-          class="rounded-lg overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 hover:border-sky-400 cursor-pointer group shadow-md flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
@@ -430,7 +430,7 @@
 
       heroBox.innerHTML = `
         <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
@@ -496,7 +496,7 @@
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+        <figure class="w-full aspect-video rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
@@ -504,7 +504,7 @@
       `).join('');
 
       const embedBlock = safeEmbed
-        ? `<div class="w-full rounded-lg overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
+        ? `<div class="w-full rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
