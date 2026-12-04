@@ -20,7 +20,7 @@
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
   <!-- Main Header & Navigation -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20 shadow-lg shadow-blue-950/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-blue-500/30 transition">
@@ -54,8 +54,8 @@
   </header>
 
   <!-- Home Portal View -->
-  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-1.5 pb-4 space-y-3">
-    <section id="emptyStateBox" class="rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+  <main id="homeView" class="flex-1 w-full">
+    <section id="emptyStateBox" class="max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
@@ -63,19 +63,19 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Centered Hero (Keçid səhifəsindəki şəkil ölçüsü və azaldılmış margin) -->
+    <!-- Full-Viewport Hero (Bir başı yuxarı, bir başı ekranın aşağısına dəyir) -->
     <section id="featuredSection" class="hidden w-full">
-      <div id="heroFeaturedBox" class="w-full lg:w-8/12 mx-auto flex justify-center"></div>
+      <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
     </section>
 
-    <!-- News Feed & Cards Grid -->
-    <section id="mostReadSection" class="hidden space-y-3">
-      <div id="newsCardsGrid" class="space-y-3"></div>
+    <!-- News Feed & Cards Grid (Yalnız aşağı scroll etdikdə görünür) -->
+    <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+      <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-1.5 pb-4 space-y-4">
+  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-2 pb-5 space-y-4">
     <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
 
     <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
@@ -125,6 +125,17 @@
       { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
+
+    function syncHeroViewportHeight() {
+      const header = document.getElementById('mainHeader');
+      const heroArticle = document.getElementById('heroMainArticle');
+      if (!header || !heroArticle) return;
+      const headerH = header.offsetHeight || 100;
+      const available = Math.max(360, window.innerHeight - headerH);
+      heroArticle.style.height = `${available}px`;
+    }
+
+    window.addEventListener('resize', syncHeroViewportHeight);
 
     function isLikelyImageUrl(val) {
       const s = String(val || '').trim();
@@ -429,34 +440,36 @@
       const hasMultiple = heroSlides.length > 1;
 
       heroBox.innerHTML = `
-        <article onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+        <article id="heroMainArticle" onclick="openArticle('${esc(heroItem.id)}')"
+          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden border-x border-b border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
               onerror="this.classList.add('hidden')" />
           ` : ''}
 
-          <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/90 via-black/55 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-12 sm:px-14 py-3 sm:py-4 flex flex-col justify-end">
-            <h1 class="text-sm sm:text-lg lg:text-xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
+            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
               ${esc(heroItem.title)}
             </h1>
           </div>
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-8 h-8 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
         </article>
       `;
+
+      syncHeroViewportHeight();
 
       const rows = [];
       for (let i = 0; i < list.length; i += CARDS_PER_ROW) {
@@ -537,6 +550,7 @@
         } catch {}
       }
 
+      syncHeroViewportHeight();
       ensureHeroAutoSlide();
     }
 
