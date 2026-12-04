@@ -75,7 +75,7 @@
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-[3px] pb-5 space-y-4">
+  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-[3px] pb-6 space-y-6">
     <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
 
     <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
@@ -94,6 +94,11 @@
     </div>
 
     <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white whitespace-pre-line break-words"></div>
+
+    <!-- Related Cards at the Very Bottom of Article View -->
+    <section id="relatedArticleSection" class="hidden pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
+      <div id="relatedArticleCards" class="space-y-4"></div>
+    </section>
   </article>
 
   <!-- Footer -->
@@ -278,6 +283,34 @@
       `;
     }
 
+    function buildCardsRowsHtml(cards) {
+      const rows = [];
+      for (let i = 0; i < cards.length; i += CARDS_PER_ROW) {
+        rows.push(cards.slice(i, i + CARDS_PER_ROW));
+      }
+      return rows.map((rowCards) => `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderRelatedCardsForArticle(currentArt) {
+      const relatedSection = document.getElementById('relatedArticleSection');
+      const relatedCardsBox = document.getElementById('relatedArticleCards');
+      if (!relatedSection || !relatedCardsBox) return;
+
+      const otherArticles = state.articles.filter((a) => a && a.id !== currentArt.id);
+      if (!otherArticles.length) {
+        relatedSection.classList.add('hidden');
+        relatedCardsBox.innerHTML = '';
+        return;
+      }
+
+      relatedSection.classList.remove('hidden');
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(otherArticles);
+    }
+
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeToggleBtn');
@@ -297,7 +330,12 @@
       state.articles = rawList.map(normalizeArticle).filter((x) => x && x.title);
       state.heroIndex = 0;
       renderCategories();
-      if (!state.currentArticleId) renderPortal();
+      if (state.currentArticleId) {
+        const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
+        if (currentArt) renderRelatedCardsForArticle(currentArt);
+      } else {
+        renderPortal();
+      }
       return true;
     }
 
@@ -454,16 +492,7 @@
 
       syncHeroViewportHeight();
 
-      const rows = [];
-      for (let i = 0; i < list.length; i += CARDS_PER_ROW) {
-        rows.push(list.slice(i, i + CARDS_PER_ROW));
-      }
-
-      gridBox.innerHTML = rows.map((rowCards) => `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
-        </div>
-      `).join('');
+      gridBox.innerHTML = buildCardsRowsHtml(list);
 
       ensureHeroAutoSlide();
     }
@@ -504,6 +533,7 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
+      renderRelatedCardsForArticle(art);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
