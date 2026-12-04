@@ -119,6 +119,7 @@
     const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 4;
     let heroTimer = null;
+    let isHeroHovered = false;
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -251,14 +252,72 @@
       return pool.slice(0, HERO_LATEST_LIMIT);
     }
 
+    function canAutoAdvanceHero() {
+      if (state.currentArticleId) return false;
+      if (isHeroHovered) return false;
+      if (document.hidden) return false;
+      if (window.scrollY > 120) return false;
+      return true;
+    }
+
+    function renderHeroSlide(list = getFilteredArticles()) {
+      const heroBox = document.getElementById('heroFeaturedBox');
+      if (!heroBox) return;
+      const heroSlides = getHeroSlides(list);
+      if (!heroSlides.length) {
+        heroBox.innerHTML = '';
+        return;
+      }
+      const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
+      state.heroIndex = safeHeroIdx;
+      const heroItem = heroSlides[safeHeroIdx];
+      const heroImg = heroItem.media?.[0]?.url || '';
+      const hasMultiple = heroSlides.length > 1;
+
+      heroBox.innerHTML = `
+        <article id="heroMainArticle"
+          onmouseenter="isHeroHovered = true"
+          onmouseleave="isHeroHovered = false"
+          onclick="openArticle('${esc(heroItem.id)}')"
+          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
+          ${heroImg ? `
+            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
+              class="absolute inset-0 w-full h-full object-cover object-center"
+              onerror="this.classList.add('hidden')" />
+          ` : ''}
+
+          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+
+          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
+            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+              ${esc(heroItem.title)}
+            </h1>
+          </div>
+
+          ${hasMultiple ? `
+            <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+          ` : ''}
+        </article>
+      `;
+
+      syncHeroViewportHeight();
+    }
+
     function ensureHeroAutoSlide() {
       if (heroTimer) return;
       heroTimer = setInterval(() => {
-        if (state.currentArticleId) return;
+        if (!canAutoAdvanceHero()) return;
         const heroSlides = getHeroSlides();
         if (heroSlides.length <= 1) return;
         state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
-        renderPortal();
+        renderHeroSlide();
       }, HERO_AUTO_INTERVAL);
     }
 
@@ -418,7 +477,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
-      renderPortal();
+      renderHeroSlide();
     };
 
     window.goToHeroSlide = (idx, ev) => {
@@ -429,7 +488,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      renderPortal();
+      renderHeroSlide();
     };
 
     function renderPortal() {
@@ -454,44 +513,7 @@
       featuredSection.classList.remove('hidden');
       mostReadSection.classList.remove('hidden');
 
-      const heroSlides = getHeroSlides(list);
-      const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      state.heroIndex = safeHeroIdx;
-      const heroItem = heroSlides[safeHeroIdx];
-      const heroImg = heroItem.media?.[0]?.url || '';
-      const hasMultiple = heroSlides.length > 1;
-
-      heroBox.innerHTML = `
-        <article id="heroMainArticle" onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
-          ${heroImg ? `
-            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
-              class="absolute inset-0 w-full h-full object-cover object-center"
-              onerror="this.classList.add('hidden')" />
-          ` : ''}
-
-          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
-
-          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
-            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
-              ${esc(heroItem.title)}
-            </h1>
-          </div>
-
-          ${hasMultiple ? `
-            <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
-              <i class="fa-solid fa-chevron-left text-xs"></i>
-            </button>
-            <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
-              <i class="fa-solid fa-chevron-right text-xs"></i>
-            </button>
-          ` : ''}
-        </article>
-      `;
-
-      syncHeroViewportHeight();
+      renderHeroSlide(list);
 
       gridBox.innerHTML = buildCardsRowsHtml(list);
 
