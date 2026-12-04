@@ -63,19 +63,19 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Full-Viewport Hero (Bir başı yuxarı, bir başı ekranın aşağısına dəyir) -->
-    <section id="featuredSection" class="hidden w-full">
+    <!-- Full-Viewport Hero (Yuxarıdan 3px, aşağıdan 3px məsafə ilə) -->
+    <section id="featuredSection" class="hidden w-full py-[3px]">
       <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
     </section>
 
-    <!-- News Feed & Cards Grid (Yalnız aşağı scroll etdikdə görünür) -->
-    <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
+    <!-- News Feed & Cards Grid -->
+    <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
       <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-2 pb-5 space-y-4">
+  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-[3px] pb-5 space-y-4">
     <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
 
     <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
@@ -131,7 +131,7 @@
       const heroArticle = document.getElementById('heroMainArticle');
       if (!header || !heroArticle) return;
       const headerH = header.offsetHeight || 100;
-      const available = Math.max(360, window.innerHeight - headerH);
+      const available = Math.max(360, window.innerHeight - headerH - 6);
       heroArticle.style.height = `${available}px`;
     }
 
@@ -441,7 +441,7 @@
 
       heroBox.innerHTML = `
         <article id="heroMainArticle" onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden border-x border-b border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
