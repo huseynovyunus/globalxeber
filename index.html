@@ -36,18 +36,18 @@
         </div>
       </button>
 
-      <div class="flex-1 max-w-xl">
-        <div class="flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 sm:px-4 py-1.5 transition">
-          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5 shrink-0"></i>
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
           <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
         </div>
-      </div>
 
-      <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
-        class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
-        <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
-      </button>
+        <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
+        </button>
+      </div>
     </div>
 
     <nav id="categoryNav" class="max-w-7xl mx-auto px-3 sm:px-6 pb-1.5 pt-0.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs"></nav>
