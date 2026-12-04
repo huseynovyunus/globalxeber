@@ -19,7 +19,7 @@
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
-  <!-- Main Header & Navigation (Kölgəsiz) -->
+  <!-- Main Header & Navigation -->
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
@@ -422,7 +422,7 @@
 
       heroBox.innerHTML = `
         <article id="heroMainArticle" onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
@@ -490,7 +490,7 @@
 
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full aspect-video rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 shadow-xl bg-[#081229]">
+        <figure class="w-full aspect-video rounded-none overflow-hidden shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
@@ -498,7 +498,7 @@
       `).join('');
 
       const embedBlock = safeEmbed
-        ? `<div class="w-full rounded-none overflow-hidden border border-slate-200 dark:border-blue-500/30 bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
+        ? `<div class="w-full rounded-none overflow-hidden bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
