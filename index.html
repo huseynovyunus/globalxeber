@@ -120,6 +120,7 @@
     const CARDS_PER_ROW = 4;
     let heroTimer = null;
     let isHeroHovered = false;
+    let fixedHeroHeight = null;
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
@@ -133,16 +134,18 @@
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
 
-    function syncHeroViewportHeight() {
+    function syncHeroViewportHeight(forceRecalc = false) {
       const header = document.getElementById('mainHeader');
       const heroArticle = document.getElementById('heroMainArticle');
-      if (!header || !heroArticle) return;
-      const headerH = header.offsetHeight || 100;
-      const available = Math.max(360, window.innerHeight - headerH - 6);
-      heroArticle.style.height = `${available}px`;
+      if (!heroArticle) return;
+      if (forceRecalc || !fixedHeroHeight) {
+        const headerH = header ? (header.offsetHeight || 100) : 100;
+        fixedHeroHeight = Math.max(360, window.innerHeight - headerH - 6);
+      }
+      heroArticle.style.height = `${fixedHeroHeight}px`;
     }
 
-    window.addEventListener('resize', syncHeroViewportHeight);
+    window.addEventListener('resize', () => syncHeroViewportHeight(true));
 
     function isLikelyImageUrl(val) {
       const s = String(val || '').trim();
@@ -256,11 +259,10 @@
       if (state.currentArticleId) return false;
       if (isHeroHovered) return false;
       if (document.hidden) return false;
-      if (window.scrollY > 120) return false;
       return true;
     }
 
-    function renderHeroSlide(list = getFilteredArticles()) {
+    function renderHeroSlide(list = getFilteredArticles(), recalcHeight = false) {
       const heroBox = document.getElementById('heroFeaturedBox');
       if (!heroBox) return;
       const heroSlides = getHeroSlides(list);
@@ -273,9 +275,10 @@
       const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
+      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
 
       heroBox.innerHTML = `
-        <article id="heroMainArticle"
+        <article id="heroMainArticle" ${heightStyle}
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           onclick="openArticle('${esc(heroItem.id)}')"
@@ -307,7 +310,9 @@
         </article>
       `;
 
-      syncHeroViewportHeight();
+      if (recalcHeight || !fixedHeroHeight) {
+        syncHeroViewportHeight(recalcHeight);
+      }
     }
 
     function ensureHeroAutoSlide() {
@@ -317,7 +322,7 @@
         const heroSlides = getHeroSlides();
         if (heroSlides.length <= 1) return;
         state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
-        renderHeroSlide();
+        renderHeroSlide(undefined, false);
       }, HERO_AUTO_INTERVAL);
     }
 
@@ -477,7 +482,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
-      renderHeroSlide();
+      renderHeroSlide(undefined, false);
     };
 
     window.goToHeroSlide = (idx, ev) => {
@@ -488,7 +493,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      renderHeroSlide();
+      renderHeroSlide(undefined, false);
     };
 
     function renderPortal() {
@@ -513,7 +518,7 @@
       featuredSection.classList.remove('hidden');
       mostReadSection.classList.remove('hidden');
 
-      renderHeroSlide(list);
+      renderHeroSlide(list, true);
 
       gridBox.innerHTML = buildCardsRowsHtml(list);
 
@@ -586,7 +591,7 @@
         } catch {}
       }
 
-      syncHeroViewportHeight();
+      syncHeroViewportHeight(false);
       ensureHeroAutoSlide();
     }
 
