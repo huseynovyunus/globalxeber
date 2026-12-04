@@ -122,7 +122,7 @@
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
-      { name: 'Gündəm', label: 'Gündəm', icon: 'fa-bolt' },
+      { name: 'Breaking', label: 'Breaking', icon: 'fa-bolt' },
       { name: 'World', label: 'World', icon: 'fa-globe' },
       { name: 'Politics', label: 'Politics', icon: 'fa-landmark' },
       { name: 'Economy', label: 'Economy', icon: 'fa-chart-line' },
@@ -186,7 +186,7 @@
       return {
         ...raw,
         id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
-        category: String(raw.category || 'Gündəm').trim(),
+        category: String(raw.category || 'Breaking').trim(),
         title: String(raw.title || raw.headline || '').trim(),
         summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
         body: String(raw.body || raw.content || raw.text || '').trim(),
