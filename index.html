@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -70,13 +71,6 @@
 
     <!-- News Feed & Cards Grid -->
     <section id="mostReadSection" class="hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h2 id="feedHeading" class="flex items-center gap-2 font-semibold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
-          <i class="fa-solid fa-fire text-orange-500"></i>
-          <span>Most Read News</span>
-        </h2>
-      </div>
-
       <div id="newsCardsGrid" class="space-y-4"></div>
     </section>
   </main>
@@ -465,11 +459,6 @@
             </button>
           ` : ''}
         </article>
-      `;
-
-      document.getElementById('feedHeading').innerHTML = `
-        <i class="fa-solid fa-fire text-orange-500"></i>
-        <span>${state.activeCategory === 'All' ? 'Most Read News' : `${state.activeCategory} News`}</span>
       `;
 
       const rows = [];
