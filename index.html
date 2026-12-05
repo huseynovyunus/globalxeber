@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — News Agency</title>
+  <title>24NEWSGLOBAL — Neft Global</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -26,15 +26,16 @@
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold text-base sm:text-lg tracking-tight transition">
-          24
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex flex-col items-center justify-center text-white leading-none px-1 transition">
+          <span class="font-bold text-base sm:text-lg tracking-tight">24</span>
+          <span class="text-[7px] sm:text-[7.5px] font-medium tracking-tight opacity-95 mt-0.5 whitespace-nowrap">Neft Global</span>
         </div>
         <div>
           <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
             24NEWS<span class="text-sky-400">GLOBAL</span>
           </div>
           <div class="text-[9px] sm:text-[10px] font-medium tracking-[0.22em] text-slate-500 dark:text-slate-400 mt-0.5">
-            NEWS AGENCY
+            NEFT GLOBAL
           </div>
         </div>
       </button>
@@ -117,7 +118,7 @@
   <!-- Footer -->
   <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-3 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span></div>
+      <div class="font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · Neft Global</div>
       <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
@@ -466,7 +467,6 @@
             ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
           </div>
         `;
-        // AdSense #2: After the 2nd row of cards on Home view (hidden until filled)
         if (includeInFeedAd && rowIndex === 1 && rows.length > 2) {
           return `${rowMarkup}<div id="adSlotInFeed" class="hidden w-full"></div>`;
         }
@@ -639,12 +639,10 @@
 
       renderHeroSlide(list, true);
 
-      // AdSense #1: Between Hero and Cards Grid
       mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
       gridBox.innerHTML = buildCardsRowsHtml(list, true);
 
-      // AdSense #2: In-feed after 2nd row of cards
       const adInFeedEl = document.getElementById('adSlotInFeed');
       if (adInFeedEl) {
         mountAdSlot(adInFeedEl, 'inFeed', 'auto');
@@ -668,7 +666,6 @@
         const secondPart = paragraphs.slice(splitIdx).map((p) => `<p>${esc(p)}</p>`).join('');
         bodyEl.innerHTML = `${firstPart}<div id="adSlotArtMid" class="hidden w-full my-2"></div>${secondPart}`;
 
-        // AdSense #4: In-article middle ad for longer articles
         const adMidEl = document.getElementById('adSlotArtMid');
         if (adMidEl) {
           mountAdSlot(adMidEl, 'artMid', 'fluid', 'in-article');
@@ -714,13 +711,10 @@
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
 
-      // AdSense #3: Between Article Media and Title/Body
       mountAdSlot(document.getElementById('adSlotArtTop'), 'artTop', 'auto');
 
-      // Article Body + AdSense #4 (Mid-article when >= 4 paragraphs)
       renderArticleBodyWithMidAd(art.body || '');
 
-      // AdSense #5: Between Article Body and Related Cards
       mountAdSlot(document.getElementById('adSlotArtBottom'), 'artBottom', 'auto');
 
       renderRelatedCardsForArticle(art);
