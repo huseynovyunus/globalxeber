@@ -75,9 +75,9 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Hero Section (Aligned with News Feed Grid) -->
-    <section id="featuredSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
-      <div id="heroFeaturedBox" class="w-full"></div>
+    <!-- Full-Viewport Hero -->
+    <section id="featuredSection" class="hidden w-full py-[3px]">
+      <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
     </section>
 
     <!-- AdSense #1: Between Hero and Cards Grid (Hidden until filled) -->
@@ -90,35 +90,45 @@
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-[3px] pb-6 space-y-6">
-    <div id="artMediaGallery" class="space-y-4 w-full lg:w-8/12 mx-auto"></div>
+  <article id="articleView" class="hidden flex-1 w-full py-[3px] pb-6 space-y-6">
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div id="artMediaGallery" class="space-y-4 w-full lg:w-9/12 mx-auto"></div>
+    </div>
 
     <!-- AdSense #3: Between Article Image and Title/Body (Hidden until filled) -->
-    <div id="adSlotArtTop" class="hidden w-full lg:w-8/12 mx-auto"></div>
+    <div id="adSlotArtTop" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div id="adSlotArtTopInner" class="w-full lg:w-9/12 mx-auto"></div>
+    </div>
 
-    <div class="space-y-3 pt-1 w-full lg:w-8/12 mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span id="artCategory" class="text-sky-400 font-semibold"></span>
-          <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="artCategory" class="text-sky-400 font-semibold"></span>
+            <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+          </div>
+          <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+            <i class="fa-regular fa-eye text-[11px]"></i>
+            <strong id="artViews" class="font-semibold">0</strong>
+          </div>
         </div>
-        <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-          <i class="fa-regular fa-eye text-[11px]"></i>
-          <strong id="artViews" class="font-semibold">0</strong>
-        </div>
+        <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+        <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
       </div>
-      <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
-      <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
     </div>
 
     <!-- Article Body (Includes AdSense #4 In-Article slot when long enough) -->
-    <div id="artBody" class="w-full lg:w-8/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div id="artBody" class="w-full lg:w-9/12 mx-auto text-sm sm:text-base lg:text-lg leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
+    </div>
 
     <!-- AdSense #5: Between Article Body and Related Cards (Hidden until filled) -->
-    <div id="adSlotArtBottom" class="hidden w-full lg:w-8/12 mx-auto"></div>
+    <div id="adSlotArtBottom" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div id="adSlotArtBottomInner" class="w-full lg:w-9/12 mx-auto"></div>
+    </div>
 
     <!-- Related Cards at the Very Bottom of Article View -->
-    <section id="relatedArticleSection" class="hidden pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
+    <section id="relatedArticleSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div id="relatedArticleCards" class="space-y-4"></div>
     </section>
   </article>
@@ -157,6 +167,7 @@
     const CARDS_PER_ROW = 4;
     let heroTimer = null;
     let isHeroHovered = false;
+    let fixedHeroHeight = null;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -254,6 +265,25 @@
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch {}
     }
+
+    function syncHeroViewportHeight(forceRecalc = false) {
+      const header = document.getElementById('mainHeader');
+      if (forceRecalc || !fixedHeroHeight) {
+        const headerH = header ? (header.offsetHeight || 100) : 100;
+        fixedHeroHeight = Math.max(360, window.innerHeight - headerH - 6);
+      }
+
+      const heroArticle = document.getElementById('heroMainArticle');
+      if (heroArticle) {
+        heroArticle.style.height = `${fixedHeroHeight}px`;
+      }
+
+      document.querySelectorAll('.article-hero-media').forEach((el) => {
+        el.style.height = `${fixedHeroHeight}px`;
+      });
+    }
+
+    window.addEventListener('resize', () => syncHeroViewportHeight(true));
 
     function isLikelyImageUrl(val) {
       const s = String(val || '').trim();
@@ -364,7 +394,7 @@
       return true;
     }
 
-    function renderHeroSlide(list = getFilteredArticles()) {
+    function renderHeroSlide(list = getFilteredArticles(), recalcHeight = false) {
       const heroBox = document.getElementById('heroFeaturedBox');
       if (!heroBox) return;
       const heroSlides = getHeroSlides(list);
@@ -377,39 +407,44 @@
       const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
+      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
 
       heroBox.innerHTML = `
-        <article id="heroMainArticle"
+        <article id="heroMainArticle" ${heightStyle}
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video max-h-[460px] mx-auto rounded-none overflow-hidden cursor-pointer bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent hover:border-black dark:hover:border-white shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] transition">
+          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
               onerror="this.classList.add('hidden')" />
           ` : ''}
 
-          <div class="absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-10 sm:px-14 py-3 sm:py-5 flex flex-col justify-end">
-            <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
+            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
               ${esc(heroItem.title)}
             </h1>
           </div>
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
         </article>
       `;
+
+      if (recalcHeight || !fixedHeroHeight) {
+        syncHeroViewportHeight(recalcHeight);
+      }
     }
 
     function ensureHeroAutoSlide() {
@@ -419,7 +454,7 @@
         const heroSlides = getHeroSlides();
         if (heroSlides.length <= 1) return;
         state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
-        renderHeroSlide(undefined);
+        renderHeroSlide(undefined, false);
       }, HERO_AUTO_INTERVAL);
     }
 
@@ -618,7 +653,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
-      renderHeroSlide(undefined);
+      renderHeroSlide(undefined, false);
     };
 
     window.goToHeroSlide = (idx, ev) => {
@@ -629,7 +664,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      renderHeroSlide(undefined);
+      renderHeroSlide(undefined, false);
     };
 
     function renderPortal() {
@@ -659,7 +694,7 @@
       featuredSection.classList.remove('hidden');
       mostReadSection.classList.remove('hidden');
 
-      renderHeroSlide(list);
+      renderHeroSlide(list, true);
 
       mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
@@ -729,9 +764,10 @@
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
+      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure class="w-full aspect-video rounded-none overflow-hidden shadow-xl bg-[#081229]">
+        <figure ${heightStyle} class="article-hero-media w-full rounded-none overflow-hidden shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
@@ -743,12 +779,13 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
+      syncHeroViewportHeight(false);
 
-      mountAdSlot(document.getElementById('adSlotArtTop'), 'artTop', 'auto');
+      mountAdSlot(document.getElementById('adSlotArtTopInner'), 'artTop', 'auto');
 
       renderArticleBodyWithMidAd(art.body || '');
 
-      mountAdSlot(document.getElementById('adSlotArtBottom'), 'artBottom', 'auto');
+      mountAdSlot(document.getElementById('adSlotArtBottomInner'), 'artBottom', 'auto');
 
       renderRelatedCardsForArticle(art);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -780,6 +817,7 @@
         } catch {}
       }
 
+      syncHeroViewportHeight(false);
       ensureHeroAutoSlide();
     }
 
