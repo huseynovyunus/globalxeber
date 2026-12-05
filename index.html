@@ -683,6 +683,17 @@
         if (idx !== -1) {
           state.articles[idx].views = (state.articles[idx].views || 0) + 1;
           art = state.articles[idx];
+
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
+          } catch {}
+
+          const base = String(API_BASE_URL || '').replace(/\/+$/, '');
+          if (base) {
+            fetch(`${base}/api/articles/${encodeURIComponent(art.id)}/view`, {
+              method: 'POST'
+            }).catch(() => {});
+          }
         }
       }
 
