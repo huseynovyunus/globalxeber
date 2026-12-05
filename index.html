@@ -25,23 +25,20 @@
   <!-- Main Header & Navigation -->
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
-      
-      <!-- YENİLƏNMİŞ LOQO HİSSƏSİ (Şəkil ilə) -->
-      <a id="logoHomeBtn" href="/" title="Ana səhifə" class="flex items-center text-left cursor-pointer shrink-0 group transition opacity-90 hover:opacity-100">
-        <div class="flex items-center justify-center p-0.5 h-13 sm:h-14">
-          <!-- ŞƏKİL LOQOSUNU BURAYA ƏLAVƏ ET -->
-          <!-- Diqqət: 'src' xanasına öz loqo şəklinin linkini qoy -->
-          <!-- 'alt' xanası loqonun adını göstərir (tərcümə olunmur) -->
-          <!-- 'class' daxilindəki hündürlük ölçüləri ilə (h-10, h-12) oynayaraq şəklin saytda necə göründüyünü tənzimləyə bilərsən -->
-          <img 
-            src="/yol/oz-loqo-sekliniz.png" 
-            alt="24NEWSGLOBAL" 
-            class="h-10 sm:h-12 w-auto object-contain"
-            onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'font-bold text-xl text-red-500\'>LOQO YÜKLƏNMƏDİ</div>'"
-          >
+      <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
+        <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex flex-col items-center justify-center text-center text-white px-1 py-1 transition">
+          <span class="font-bold text-lg sm:text-xl tracking-tight leading-none">24</span>
+          <span class="text-[7px] sm:text-[7.5px] font-medium tracking-tight opacity-95 mt-0.5 leading-none whitespace-nowrap text-center">news global</span>
         </div>
-        <!-- Əlavə mətnlər istəyirsənsə saxlaya bilərsən, amma loqo artıq şəkildir -->
-      </a>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400 mt-1 leading-none">
+            İNFORMASİYA AGENTLİYİ
+          </div>
+        </div>
+      </button>
 
       <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
         <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
@@ -121,7 +118,7 @@
   <!-- Footer -->
   <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-3 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · İnformasiya Agentliyi</div>
+      <div translate="no" class="notranslate font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · İnformasiya Agentliyi</div>
       <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
