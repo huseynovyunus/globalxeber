@@ -132,9 +132,6 @@
   </footer>
 
   <script>
-    // =========================================================
-    // GOOGLE ADSENSE SETTINGS (Paste your Publisher & Slot IDs)
-    // =========================================================
     const ADSENSE_CONFIG = {
       enabled: true,
       clientId: '',
@@ -148,11 +145,11 @@
     };
 
     const API_BASE_URL = '';
+    const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Server və ya localStorage boş olduqda cihazda boş ekran qalmaması üçün nümunə siyahı
     const DEFAULT_ARTICLES = [];
 
     const HERO_AUTO_INTERVAL = 5000;
@@ -540,6 +537,36 @@
       return false;
     }
 
+    function extractListFromPayload(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.articles)) return data.articles;
+      if (data && Array.isArray(data.news)) return data.news;
+      if (data && Array.isArray(data.items)) return data.items;
+      return null;
+    }
+
+    async function loadFromArticlesJson() {
+      const jsonUrl = String(ARTICLES_JSON_URL || '').trim();
+      if (!jsonUrl) return false;
+      try {
+        const sep = jsonUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${jsonUrl}${sep}_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        const list = extractListFromPayload(data);
+        if (Array.isArray(list) && list.length) {
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+          } catch {}
+          return setArticlesList(list);
+        }
+      } catch {}
+      return false;
+    }
+
     async function loadFromApi() {
       const base = String(API_BASE_URL || '').replace(/\/+$/, '');
       if (!base) return false;
@@ -548,8 +575,8 @@
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data?.articles) ? data.articles : null);
-        if (list && list.length) {
+        const list = extractListFromPayload(data);
+        if (Array.isArray(list) && list.length) {
           try {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
           } catch {}
@@ -561,9 +588,8 @@
 
     function applyIncomingData(payload) {
       if (!payload) return false;
-      if (Array.isArray(payload)) return setArticlesList(payload);
-      if (Array.isArray(payload.articles)) return setArticlesList(payload.articles);
-      if (Array.isArray(payload.news)) return setArticlesList(payload.news);
+      const list = extractListFromPayload(payload);
+      if (Array.isArray(list)) return setArticlesList(list);
       return false;
     }
 
@@ -840,8 +866,9 @@
       setArticlesList(DEFAULT_ARTICLES);
     }
     syncRouteFromLocation();
-    loadFromApi().then((loaded) => {
-      if (loaded) syncRouteFromLocation();
+
+    Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
+      if (jsonOk || apiOk) syncRouteFromLocation();
     });
   </script>
 </body>
