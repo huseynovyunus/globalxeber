@@ -47,7 +47,21 @@
 <body class="min-h-screen flex flex-col bg-white text-zinc-900">
 
   <header class="sticky top-0 z-30 bg-white/95 border-b border-zinc-200/80">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button id="fetchJsonBtn" type="button"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+          <span>JSON yüklə (GET)</span>
+        </button>
+
+        <button id="exportJsonBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+          <i class="fa-solid fa-file-export"></i>
+          <span>JSON endir</span>
+        </button>
+      </div>
+
       <button id="pageSwitchBtn" type="button"
         class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
         <i id="pageSwitchIcon" class="fa-solid fa-folder-open"></i>
@@ -71,6 +85,11 @@
         </div>
 
         <div class="space-y-4">
+          <div class="invite-line-group">
+            <label for="jsonUrlInput" class="invite-line-label">JSON fayl ünvanı (GET)</label>
+            <input id="jsonUrlInput" type="text" value="./articles.json" class="invite-line-input text-zinc-700" />
+          </div>
+
           <div class="invite-line-group">
             <label for="titleInput" class="invite-line-label">Başlıq</label>
             <input id="titleInput" type="text" required class="invite-line-input font-medium" />
@@ -131,6 +150,7 @@
 
   <script>
     const STORAGE_KEY = 'single_site_articles_v1';
+    const JSON_URL_STORAGE_KEY = 'admin_articles_json_url_v1';
     const CHANNEL_NAME = 'azerportal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -149,7 +169,7 @@
       el.textContent = text;
       el.classList.remove('hidden');
       clearTimeout(window._msgTimer);
-      window._msgTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      window._msgTimer = setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
     function sanitizeEmbed(html) {
@@ -262,11 +282,74 @@
       }
     }
 
+    function extractArticlesArray(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.articles)) return data.articles;
+      if (data && Array.isArray(data.news)) return data.news;
+      if (data && Array.isArray(data.items)) return data.items;
+      return null;
+    }
+
+    async function loadArticlesFromJsonUrl(url, silent = false) {
+      const targetUrl = String(url || '').trim();
+      if (!targetUrl) {
+        if (!silent) showNotice('JSON fayl ünvanını daxil et.');
+        return false;
+      }
+
+      try {
+        localStorage.setItem(JSON_URL_STORAGE_KEY, targetUrl);
+      } catch {}
+
+      try {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const requestUrl = `${targetUrl}${sep}_t=${Date.now()}`;
+        const res = await fetch(requestUrl, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          if (!silent) showNotice(`JSON yüklənə bilmədi (HTTP ${res.status}).`);
+          return false;
+        }
+
+        const data = await res.json();
+        const list = extractArticlesArray(data);
+        if (!list) {
+          if (!silent) showNotice('JSON formatı siyahı (array) deyil.');
+          return false;
+        }
+
+        articles = list;
+        saveArticles();
+        renderArticles();
+        if (!silent) showNotice(`${articles.length} məlumat GET vasitəsilə yükləndi.`);
+        return true;
+      } catch {
+        if (!silent) showNotice('JSON faylına GET sorğusu zamanı xəta baş verdi.');
+        return false;
+      }
+    }
+
+    function downloadArticlesJson() {
+      const blob = new Blob([JSON.stringify(articles, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'articles.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotice('articles.json faylı endirildi.');
+    }
+
     function resetForm() {
+      const currentJsonUrl = document.getElementById('jsonUrlInput').value;
       document.getElementById('editId').value = '';
       document.getElementById('formTitle').textContent = 'Yükləmə';
       document.getElementById('cancelEditBtn').classList.add('hidden');
       document.getElementById('articleForm').reset();
+      document.getElementById('jsonUrlInput').value = currentJsonUrl || './articles.json';
     }
 
     function renderArticles() {
@@ -308,6 +391,13 @@
         `;
       }).join('');
     }
+
+    document.getElementById('fetchJsonBtn').onclick = () => {
+      const url = document.getElementById('jsonUrlInput').value;
+      loadArticlesFromJsonUrl(url, false);
+    };
+
+    document.getElementById('exportJsonBtn').onclick = downloadArticlesJson;
 
     document.getElementById('imageFileInput').onchange = async (e) => {
       const file = e.target.files?.[0];
@@ -387,8 +477,14 @@
       setPage('uploaded');
     };
 
+    try {
+      const savedUrl = localStorage.getItem(JSON_URL_STORAGE_KEY);
+      if (savedUrl) document.getElementById('jsonUrlInput').value = savedUrl;
+    } catch {}
+
     loadArticles();
     renderArticles();
+    loadArticlesFromJsonUrl(document.getElementById('jsonUrlInput').value, true);
   </script>
 </body>
 </html>
