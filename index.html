@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — İnformasiya Agentliyi</title>
+  <title>24NEWSGLOBAL — Information Agency</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -26,20 +26,24 @@
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <!-- Künclərdəki qara fonu kəsib gizlədən yuvarlaq loqo qutusu -->
-        <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] overflow-hidden shrink-0 bg-[#1d4ed8]">
-          <img
-            src="./logo.png"
-            alt="24 news global"
-            class="w-full h-full object-cover scale-[1.09] select-none pointer-events-none"
-          />
-        </div>
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
         <div>
           <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
             24NEWS<span class="text-sky-400">GLOBAL</span>
           </div>
           <div class="text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400 mt-1 leading-none">
-            İNFORMASİYA AGENTLİYİ
+            INFORMATION AGENCY
           </div>
         </div>
       </button>
@@ -122,7 +126,7 @@
   <!-- Footer -->
   <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-3 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div translate="no" class="notranslate font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · İnformasiya Agentliyi</div>
+      <div translate="no" class="notranslate font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · Information Agency</div>
       <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
