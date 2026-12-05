@@ -152,6 +152,9 @@
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
+    // Server və ya localStorage boş olduqda cihazda boş ekran qalmaması üçün nümunə siyahı
+    const DEFAULT_ARTICLES = [];
+
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 4;
@@ -539,13 +542,17 @@
 
     async function loadFromApi() {
       const base = String(API_BASE_URL || '').replace(/\/+$/, '');
+      if (!base) return false;
       const url = `${base}/api/articles`;
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.articles) ? data.articles : null);
-        if (list) {
+        if (list && list.length) {
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+          } catch {}
           return setArticlesList(list);
         }
       } catch {}
@@ -828,9 +835,14 @@
     });
 
     applyTheme(true);
-    loadFromLocalStorage();
+    const hasLocal = loadFromLocalStorage();
+    if (!hasLocal && Array.isArray(DEFAULT_ARTICLES) && DEFAULT_ARTICLES.length) {
+      setArticlesList(DEFAULT_ARTICLES);
+    }
     syncRouteFromLocation();
-    loadFromApi().then(() => syncRouteFromLocation());
+    loadFromApi().then((loaded) => {
+      if (loaded) syncRouteFromLocation();
+    });
   </script>
 </body>
 </html>
