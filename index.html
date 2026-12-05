@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az" class="dark">
+<html lang="az">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -55,9 +55,9 @@
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
         </div>
 
-        <button id="themeToggleBtn" type="button" title="Switch to Light Mode" aria-label="Toggle theme"
+        <button id="themeToggleBtn" type="button" title="Switch to Dark Mode" aria-label="Toggle theme"
           class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
-          <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
+          <i id="themeIcon" class="fa-solid fa-moon text-slate-700 text-sm"></i>
         </button>
       </div>
     </div>
@@ -262,7 +262,10 @@
       if (!heroArticle) return;
       if (forceRecalc || !fixedHeroHeight) {
         const headerH = header ? (header.offsetHeight || 100) : 100;
-        fixedHeroHeight = Math.max(360, window.innerHeight - headerH - 6);
+        const isMobile = window.innerWidth < 640;
+        fixedHeroHeight = isMobile
+          ? Math.max(220, Math.min(330, Math.round((window.innerHeight - headerH) * 0.5)))
+          : Math.max(360, window.innerHeight - headerH - 6);
       }
       heroArticle.style.height = `${fixedHeroHeight}px`;
     }
@@ -405,21 +408,21 @@
               onerror="this.classList.add('hidden')" />
           ` : ''}
 
-          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
-            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+          <div class="relative z-10 h-full px-11 sm:px-16 py-3.5 sm:py-6 flex flex-col justify-end">
+            <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
               ${esc(heroItem.title)}
             </h1>
           </div>
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
@@ -860,7 +863,7 @@
       }
     });
 
-    applyTheme(true);
+    applyTheme(false);
     const hasLocal = loadFromLocalStorage();
     if (!hasLocal && Array.isArray(DEFAULT_ARTICLES) && DEFAULT_ARTICLES.length) {
       setArticlesList(DEFAULT_ARTICLES);
