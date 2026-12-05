@@ -133,13 +133,60 @@
     </section>
   </article>
 
+  <!-- Info Modal (About Us / Privacy Policy / Contact Details) -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
+    <div class="w-full max-w-lg bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/30 shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-blue-500/20 pb-3">
+        <h3 id="infoModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white"></h3>
+        <button type="button" onclick="closeInfoModal()" aria-label="Close"
+          class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-blue-950/60 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 dark:text-slate-300 space-y-2.5"></div>
+    </div>
+  </div>
+
   <!-- Footer -->
-  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-3 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <div translate="no" class="notranslate font-bold text-slate-900 dark:text-white">24NEWS<span class="text-sky-400">GLOBAL</span> · Information Agency</div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onclick="openInfoModal('about')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">About Us</button>
+        <button type="button" onclick="openInfoModal('privacy')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Privacy Policy</button>
+        <a href="#contact-section" class="hover:text-sky-500 dark:hover:text-sky-400 transition">Contact</a>
+      </div>
       <div>© 2026 All Rights Reserved</div>
     </div>
   </footer>
+
+  <!-- Bottom Contact Section (Lap aşağıda əlaqə bölməsi) -->
+  <section id="contact-section" class="bg-slate-100 dark:bg-[#040814] border-t border-slate-200 dark:border-blue-500/20 py-5 px-3 sm:px-6 text-xs text-slate-600 dark:text-slate-300">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-envelope text-sky-500 dark:text-sky-400"></i>
+          <span>Contact & Editorial Desk</span>
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          For news tips, corrections, partnerships, or advertising inquiries, reach out to our team.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="mailto:contact@24newsglobal.com"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+          <i class="fa-regular fa-paper-plane text-xs"></i>
+          <span>contact@24newsglobal.com</span>
+        </a>
+        <button type="button" onclick="copyContactEmail(this)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#091226] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 text-slate-700 dark:text-slate-200 font-medium cursor-pointer transition">
+          <i class="fa-regular fa-copy text-xs"></i>
+          <span>Copy</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <script>
     const ADSENSE_CONFIG = {
@@ -154,6 +201,7 @@
       }
     };
 
+    const CONTACT_EMAIL = 'contact@24newsglobal.com';
     const API_BASE_URL = '';
     const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
@@ -181,6 +229,61 @@
       { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
+
+    window.openInfoModal = (type) => {
+      const modal = document.getElementById('infoModal');
+      const titleEl = document.getElementById('infoModalTitle');
+      const contentEl = document.getElementById('infoModalContent');
+      if (!modal || !titleEl || !contentEl) return;
+
+      if (type === 'about') {
+        titleEl.textContent = 'About Us — 24NEWSGLOBAL';
+        contentEl.innerHTML = `
+          <p>24NEWSGLOBAL Information Agency publishes timely coverage across world affairs, politics, economy, technology, science, sports, and society.</p>
+          <p>Our goal is to deliver clear, accurate, and accessible reporting in a clean reading experience.</p>
+        `;
+      } else if (type === 'privacy') {
+        titleEl.textContent = 'Privacy Policy';
+        contentEl.innerHTML = `
+          <p>24NEWSGLOBAL respects visitor privacy. Basic technical logs and local browser storage may be used to remember display preferences and load published articles.</p>
+          <p>Third-party advertising partners, including Google AdSense, may use cookies or web beacons to serve relevant ads and measure ad performance in accordance with Google advertising policies.</p>
+        `;
+      } else {
+        titleEl.textContent = 'Contact';
+        contentEl.innerHTML = `
+          <p>Reach our editorial and partnership desk directly via email:</p>
+          <p><a href="mailto:${esc(CONTACT_EMAIL)}" class="text-sky-500 dark:text-sky-400 font-semibold underline">${esc(CONTACT_EMAIL)}</a></p>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeInfoModal = () => {
+      const modal = document.getElementById('infoModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.copyContactEmail = async (btn) => {
+      try {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = CONTACT_EMAIL;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+      }
+      if (btn) {
+        const span = btn.querySelector('span');
+        const prev = span ? span.textContent : 'Copy';
+        if (span) span.textContent = 'Copied';
+        setTimeout(() => {
+          if (span) span.textContent = prev;
+        }, 1500);
+      }
+    };
 
     function ensureAdSenseScript() {
       const client = String(ADSENSE_CONFIG.clientId || '').trim();
