@@ -75,9 +75,9 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Full-Viewport Hero -->
-    <section id="featuredSection" class="hidden w-full py-[3px]">
-      <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
+    <!-- Hero Section (Aligned with News Feed Grid) -->
+    <section id="featuredSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
+      <div id="heroFeaturedBox" class="w-full"></div>
     </section>
 
     <!-- AdSense #1: Between Hero and Cards Grid (Hidden until filled) -->
@@ -157,7 +157,6 @@
     const CARDS_PER_ROW = 4;
     let heroTimer = null;
     let isHeroHovered = false;
-    let fixedHeroHeight = null;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -255,22 +254,6 @@
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch {}
     }
-
-    function syncHeroViewportHeight(forceRecalc = false) {
-      const header = document.getElementById('mainHeader');
-      const heroArticle = document.getElementById('heroMainArticle');
-      if (!heroArticle) return;
-      if (forceRecalc || !fixedHeroHeight) {
-        const headerH = header ? (header.offsetHeight || 100) : 100;
-        const isMobile = window.innerWidth < 640;
-        fixedHeroHeight = isMobile
-          ? Math.max(220, Math.min(330, Math.round((window.innerHeight - headerH) * 0.5)))
-          : Math.max(360, window.innerHeight - headerH - 6);
-      }
-      heroArticle.style.height = `${fixedHeroHeight}px`;
-    }
-
-    window.addEventListener('resize', () => syncHeroViewportHeight(true));
 
     function isLikelyImageUrl(val) {
       const s = String(val || '').trim();
@@ -381,7 +364,7 @@
       return true;
     }
 
-    function renderHeroSlide(list = getFilteredArticles(), recalcHeight = false) {
+    function renderHeroSlide(list = getFilteredArticles()) {
       const heroBox = document.getElementById('heroFeaturedBox');
       if (!heroBox) return;
       const heroSlides = getHeroSlides(list);
@@ -394,23 +377,22 @@
       const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
-      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
 
       heroBox.innerHTML = `
-        <article id="heroMainArticle" ${heightStyle}
+        <article id="heroMainArticle"
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video max-h-[460px] mx-auto rounded-none overflow-hidden cursor-pointer bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent hover:border-black dark:hover:border-white shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] transition">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
               onerror="this.classList.add('hidden')" />
           ` : ''}
 
-          <div class="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-11 sm:px-16 py-3.5 sm:py-6 flex flex-col justify-end">
+          <div class="relative z-10 h-full px-10 sm:px-14 py-3 sm:py-5 flex flex-col justify-end">
             <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
               ${esc(heroItem.title)}
             </h1>
@@ -418,20 +400,16 @@
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
         </article>
       `;
-
-      if (recalcHeight || !fixedHeroHeight) {
-        syncHeroViewportHeight(recalcHeight);
-      }
     }
 
     function ensureHeroAutoSlide() {
@@ -441,7 +419,7 @@
         const heroSlides = getHeroSlides();
         if (heroSlides.length <= 1) return;
         state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
-        renderHeroSlide(undefined, false);
+        renderHeroSlide(undefined);
       }, HERO_AUTO_INTERVAL);
     }
 
@@ -640,7 +618,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
-      renderHeroSlide(undefined, false);
+      renderHeroSlide(undefined);
     };
 
     window.goToHeroSlide = (idx, ev) => {
@@ -651,7 +629,7 @@
       const heroSlides = getHeroSlides();
       if (!heroSlides.length) return;
       state.heroIndex = ((idx % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      renderHeroSlide(undefined, false);
+      renderHeroSlide(undefined);
     };
 
     function renderPortal() {
@@ -681,7 +659,7 @@
       featuredSection.classList.remove('hidden');
       mostReadSection.classList.remove('hidden');
 
-      renderHeroSlide(list, true);
+      renderHeroSlide(list);
 
       mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
@@ -802,7 +780,6 @@
         } catch {}
       }
 
-      syncHeroViewportHeight(false);
       ensureHeroAutoSlide();
     }
 
