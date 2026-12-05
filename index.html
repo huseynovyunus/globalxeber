@@ -26,9 +26,13 @@
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
-        <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-lg bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 flex flex-col items-center justify-center text-center text-white px-1 py-1 transition">
-          <span class="font-bold text-lg sm:text-xl tracking-tight leading-none">24</span>
-          <span class="text-[7px] sm:text-[7.5px] font-medium tracking-tight opacity-95 mt-0.5 leading-none whitespace-nowrap text-center">news global</span>
+        <!-- Künclərdəki qara fonu kəsib gizlədən yuvarlaq loqo qutusu -->
+        <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] overflow-hidden shrink-0 bg-[#1d4ed8]">
+          <img
+            src="./logo.png"
+            alt="24 news global"
+            class="w-full h-full object-cover scale-[1.09] select-none pointer-events-none"
+          />
         </div>
         <div>
           <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
@@ -129,13 +133,13 @@
     // =========================================================
     const ADSENSE_CONFIG = {
       enabled: true,
-      clientId: '', // Məsələn: 'ca-pub-1234567890123456'
+      clientId: '',
       slots: {
-        heroToGrid: '', // #1: Hero ilə kartlar arası (Responsive Display)
-        inFeed: '',     // #2: 2-ci kart sırasından sonra (In-feed / Horizontal)
-        artTop: '',     // #3: Məqalə şəkli ilə başlıq arası (Responsive Display)
-        artMid: '',     // #4: Uzun məqalənin ortası (In-article)
-        artBottom: ''   // #5: Məqalə sonu ilə alt kartlar arası (Responsive)
+        heroToGrid: '',
+        inFeed: '',
+        artTop: '',
+        artMid: '',
+        artBottom: ''
       }
     };
 
