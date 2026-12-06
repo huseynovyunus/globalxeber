@@ -234,6 +234,30 @@
       { name: 'Science', label: 'Science' }
     ];
 
+    const CATEGORY_ALIASES = {
+      agenda: ['agenda', 'gündəm', 'gundem'],
+      world: ['world', 'dünya', 'dunya'],
+      'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
+      politics: ['politics', 'siyasət', 'siyaset'],
+      economy: ['economy', 'iqtisadiyyat', 'iqtisadiyat', 'business', 'biznes'],
+      technology: ['technology', 'tech', 'texnologiya'],
+      sports: ['sports', 'sport', 'idman', 'i̇dman'],
+      science: ['science', 'elm']
+    };
+
+    function normalizeCategoryKey(val) {
+      const low = String(val || '').trim().toLowerCase();
+      if (!low) return '';
+      for (const [canonical, aliases] of Object.entries(CATEGORY_ALIASES)) {
+        if (aliases.includes(low)) return canonical;
+      }
+      return low;
+    }
+
+    function isSameCategory(catA, catB) {
+      return normalizeCategoryKey(catA) === normalizeCategoryKey(catB);
+    }
+
     function getSavedViewsMap() {
       try {
         const parsed = JSON.parse(localStorage.getItem(LOCAL_VIEWS_KEY) || '{}');
@@ -599,13 +623,11 @@
 
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
+      const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
       return state.articles.filter((a) => {
-        const cat = String(a.category || '').trim().toLowerCase();
-        const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
         const catMatch =
           activeCat === 'all' ||
-          cat === activeCat ||
-          (activeCat === 'agenda' && (cat === 'agenda' || cat === 'gündəm' || cat === 'gundem'));
+          isSameCategory(a.category, activeCat);
         const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
         return catMatch && qMatch;
       });
@@ -733,15 +755,17 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       if (!relatedSection || !relatedCardsBox) return;
 
-      const otherArticles = state.articles.filter((a) => a && a.id !== currentArt.id);
-      if (!otherArticles.length) {
+      const sameCategoryArticles = state.articles.filter(
+        (a) => a && a.id !== currentArt.id && isSameCategory(a.category, currentArt.category)
+      );
+      if (!sameCategoryArticles.length) {
         relatedSection.classList.add('hidden');
         relatedCardsBox.innerHTML = '';
         return;
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(otherArticles, false);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles, false);
     }
 
     function applyTheme(isDark) {
@@ -841,23 +865,24 @@
 
     function renderCategories() {
       const nav = document.getElementById('categoryNav');
-      const hiddenAliases = new Set(['gündəm', 'gundem', 'agenda']);
-      const extraCats = state.articles
-        .map((a) => a.category)
-        .filter((c) => {
-          const low = String(c || '').trim().toLowerCase();
-          if (!low || hiddenAliases.has(low)) return false;
-          return !CATEGORY_META.some((m) => m.name.toLowerCase() === low);
-        });
+      const seenKeys = new Set(CATEGORY_META.map((m) => normalizeCategoryKey(m.name)));
+      const uniqueExtra = [];
 
-      const uniqueExtra = [...new Set(extraCats)];
+      state.articles.forEach((a) => {
+        const rawCat = String(a.category || '').trim();
+        const key = normalizeCategoryKey(rawCat);
+        if (!key || seenKeys.has(key)) return;
+        seenKeys.add(key);
+        uniqueExtra.push({ name: rawCat, label: rawCat });
+      });
+
       const items = [
         ...CATEGORY_META,
-        ...uniqueExtra.map((c) => ({ name: c, label: c }))
+        ...uniqueExtra
       ];
 
       nav.innerHTML = items.map((item) => {
-        const active = String(state.activeCategory).toLowerCase() === String(item.name).toLowerCase();
+        const active = isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
             class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center cursor-pointer transition ${
