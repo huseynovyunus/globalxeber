@@ -807,13 +807,22 @@
 
       emptyBox.classList.add('hidden');
       featuredSection.classList.remove('hidden');
-      mostReadSection.classList.remove('hidden');
 
       renderHeroSlide(list, true);
 
       mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
-      gridBox.innerHTML = buildCardsRowsHtml(list, true);
+      const heroSlides = getHeroSlides(list);
+      const heroIds = new Set(heroSlides.map((h) => h.id));
+      const remainingCards = list.filter((a) => !heroIds.has(a.id));
+
+      if (remainingCards.length) {
+        mostReadSection.classList.remove('hidden');
+        gridBox.innerHTML = buildCardsRowsHtml(remainingCards, true);
+      } else {
+        mostReadSection.classList.add('hidden');
+        gridBox.innerHTML = '';
+      }
 
       const adInFeedEl = document.getElementById('adSlotInFeed');
       if (adInFeedEl) {
