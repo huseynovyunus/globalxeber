@@ -69,7 +69,7 @@
 
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 w-full">
-    <section id="emptyStateBox" class="max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <section id="emptyStateBox" class="hidden max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
@@ -911,7 +911,8 @@
       const list = getFilteredArticles();
 
       if (!list.length) {
-        emptyBox.classList.remove('hidden');
+        const isDefaultEmpty = String(state.activeCategory).toLowerCase() === 'all' && !state.searchQuery.trim();
+        emptyBox.classList.toggle('hidden', !isDefaultEmpty);
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
         if (adHeroGridEl) {
