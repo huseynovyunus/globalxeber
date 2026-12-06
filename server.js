@@ -63,9 +63,13 @@ function applyHeroLimit(list, targetId, wantsHero) {
     const heroes = updated.filter((item) => Boolean(item.isHeadline));
     if (heroes.length > MAX_HERO_COUNT) {
       heroes.sort((a, b) => (a.heroOrder || 0) - (b.heroOrder || 0));
-      const removeCount = heroes.length - MAX_HERO_COUNT;
-      const oldestHeroIds = new Set(heroes.slice(0, removeCount).map((h) => h.id));
-      updated = updated.filter((item) => !oldestHeroIds.has(item.id));
+      const demoteCount = heroes.length - MAX_HERO_COUNT;
+      const demoteIds = new Set(heroes.slice(0, demoteCount).map((h) => h.id));
+      updated = updated.map((item) =>
+        demoteIds.has(item.id)
+          ? { ...item, isHeadline: false, heroOrder: 0 }
+          : item
+      );
     }
   }
 
