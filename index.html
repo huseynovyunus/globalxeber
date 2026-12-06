@@ -620,6 +620,7 @@
 
     function canAutoAdvanceHero() {
       if (state.currentArticleId) return false;
+      if (String(state.activeCategory).toLowerCase() !== 'all') return false;
       if (isHeroHovered) return false;
       if (document.hidden) return false;
       return true;
@@ -909,9 +910,10 @@
       const adHeroGridEl = document.getElementById('adSlotHeroGrid');
 
       const list = getFilteredArticles();
+      const isHomeView = String(state.activeCategory).toLowerCase() === 'all';
 
       if (!list.length) {
-        const isDefaultEmpty = String(state.activeCategory).toLowerCase() === 'all' && !state.searchQuery.trim();
+        const isDefaultEmpty = isHomeView && !state.searchQuery.trim();
         emptyBox.classList.toggle('hidden', !isDefaultEmpty);
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
@@ -925,30 +927,46 @@
       }
 
       emptyBox.classList.add('hidden');
-      featuredSection.classList.remove('hidden');
 
-      renderHeroSlide(list, true);
+      if (isHomeView) {
+        featuredSection.classList.remove('hidden');
+        renderHeroSlide(list, true);
+        mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
-      mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
+        const heroSlides = getHeroSlides(list);
+        const heroIds = new Set(heroSlides.map((h) => h.id));
+        const remainingCards = list.filter((a) => !heroIds.has(a.id));
 
-      const heroSlides = getHeroSlides(list);
-      const heroIds = new Set(heroSlides.map((h) => h.id));
-      const remainingCards = list.filter((a) => !heroIds.has(a.id));
+        if (remainingCards.length) {
+          mostReadSection.classList.remove('hidden');
+          gridBox.innerHTML = buildCardsRowsHtml(remainingCards, true);
+        } else {
+          mostReadSection.classList.add('hidden');
+          gridBox.innerHTML = '';
+        }
 
-      if (remainingCards.length) {
-        mostReadSection.classList.remove('hidden');
-        gridBox.innerHTML = buildCardsRowsHtml(remainingCards, true);
+        const adInFeedEl = document.getElementById('adSlotInFeed');
+        if (adInFeedEl) {
+          mountAdSlot(adInFeedEl, 'inFeed', 'auto');
+        }
+
+        ensureHeroAutoSlide();
       } else {
-        mostReadSection.classList.add('hidden');
-        gridBox.innerHTML = '';
-      }
+        featuredSection.classList.add('hidden');
+        heroBox.innerHTML = '';
+        if (adHeroGridEl) {
+          adHeroGridEl.classList.add('hidden');
+          adHeroGridEl.innerHTML = '';
+        }
 
-      const adInFeedEl = document.getElementById('adSlotInFeed');
-      if (adInFeedEl) {
-        mountAdSlot(adInFeedEl, 'inFeed', 'auto');
-      }
+        mostReadSection.classList.remove('hidden');
+        gridBox.innerHTML = buildCardsRowsHtml(list, true);
 
-      ensureHeroAutoSlide();
+        const adInFeedEl = document.getElementById('adSlotInFeed');
+        if (adInFeedEl) {
+          mountAdSlot(adInFeedEl, 'inFeed', 'auto');
+        }
+      }
     }
 
     function renderArticleBodyWithMidAd(bodyText) {
