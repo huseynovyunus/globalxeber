@@ -205,6 +205,7 @@
     const API_BASE_URL = '';
     const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
+    const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -229,6 +230,24 @@
       { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
     ];
+
+    function getSavedViewsMap() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_VIEWS_KEY) || '{}');
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveArticleViewCount(id, count) {
+      if (!id) return;
+      try {
+        const map = getSavedViewsMap();
+        map[id] = Number(count || 0);
+        localStorage.setItem(LOCAL_VIEWS_KEY, JSON.stringify(map));
+      } catch {}
+    }
 
     window.openInfoModal = (type) => {
       const modal = document.getElementById('infoModal');
@@ -465,15 +484,24 @@
         embedHtml = String(raw.embedCode);
       }
 
+      const id = String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+      const savedMap = getSavedViewsMap();
+      const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
+      const mergedViews = Math.max(
+        Number(raw.views || 0),
+        Number(savedMap[id] || 0),
+        Number(existingInState?.views || 0)
+      );
+
       return {
         ...raw,
-        id: String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        id,
         category: String(raw.category || 'Top Stories').trim(),
         title: String(raw.title || raw.headline || '').trim(),
         summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
         body: String(raw.body || raw.content || raw.text || '').trim(),
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
-        views: Number(raw.views || 0),
+        views: mergedViews,
         isHeadline: Boolean(raw.isHeadline),
         heroOrder: Number(raw.heroOrder || 0),
         media: mediaList,
@@ -674,11 +702,17 @@
     function setArticlesList(rawList) {
       if (!Array.isArray(rawList)) return false;
       state.articles = rawList.map(normalizeArticle).filter((x) => x && x.title);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
+      } catch {}
       state.heroIndex = 0;
       renderCategories();
       if (state.currentArticleId) {
         const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
-        if (currentArt) renderRelatedCardsForArticle(currentArt);
+        if (currentArt) {
+          document.getElementById('artViews').textContent = currentArt.views || 0;
+          renderRelatedCardsForArticle(currentArt);
+        }
       } else {
         renderPortal();
       }
@@ -717,9 +751,6 @@
         const data = await res.json();
         const list = extractListFromPayload(data);
         if (Array.isArray(list) && list.length) {
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-          } catch {}
           return setArticlesList(list);
         }
       } catch {}
@@ -736,9 +767,6 @@
         const data = await res.json();
         const list = extractListFromPayload(data);
         if (Array.isArray(list) && list.length) {
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-          } catch {}
           return setArticlesList(list);
         }
       } catch {}
@@ -889,26 +917,34 @@
       }
     }
 
+    function incrementArticleViews(art) {
+      if (!art) return art;
+      const idx = state.articles.findIndex((x) => x.id === art.id);
+      if (idx === -1) return art;
+
+      const nextViews = Number(state.articles[idx].views || 0) + 1;
+      state.articles[idx].views = nextViews;
+      saveArticleViewCount(art.id, nextViews);
+
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
+      } catch {}
+
+      const base = String(API_BASE_URL || '').replace(/\/+$/, '');
+      if (base) {
+        fetch(`${base}/api/articles/${encodeURIComponent(art.id)}/view`, {
+          method: 'POST'
+        }).catch(() => {});
+      }
+
+      return state.articles[idx];
+    }
+
     function renderArticleView(art, incrementView = false) {
       if (!art) return;
 
       if (incrementView) {
-        const idx = state.articles.findIndex((x) => x.id === art.id);
-        if (idx !== -1) {
-          state.articles[idx].views = (state.articles[idx].views || 0) + 1;
-          art = state.articles[idx];
-
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
-          } catch {}
-
-          const base = String(API_BASE_URL || '').replace(/\/+$/, '');
-          if (base) {
-            fetch(`${base}/api/articles/${encodeURIComponent(art.id)}/view`, {
-              method: 'POST'
-            }).catch(() => {});
-          }
-        }
+        art = incrementArticleViews(art);
       }
 
       state.currentArticleId = art.id;
@@ -959,7 +995,7 @@
         } catch {}
       }
 
-      renderArticleView(art, pushHistory);
+      renderArticleView(art, true);
     };
 
     function showHomeView(syncHistory = false) {
@@ -979,17 +1015,17 @@
     }
 
     window.addEventListener('popstate', () => {
-      syncRouteFromLocation();
+      syncRouteFromLocation(false);
     });
 
-    function syncRouteFromLocation() {
+    function syncRouteFromLocation(countView = false) {
       const h = window.location.hash || '';
       const match = h.match(/^#article=(.+)$/);
       if (match && match[1]) {
         const id = decodeURIComponent(match[1]);
         const art = state.articles.find((x) => x.id === id);
         if (art) {
-          renderArticleView(art, false);
+          renderArticleView(art, countView);
           return;
         }
       }
@@ -1030,7 +1066,7 @@
     });
 
     window.addEventListener('storage', (ev) => {
-      if (ev.key === LOCAL_STORAGE_KEY) {
+      if (ev.key === LOCAL_STORAGE_KEY || ev.key === LOCAL_VIEWS_KEY) {
         loadFromLocalStorage();
       }
     });
@@ -1040,10 +1076,10 @@
     if (!hasLocal && Array.isArray(DEFAULT_ARTICLES) && DEFAULT_ARTICLES.length) {
       setArticlesList(DEFAULT_ARTICLES);
     }
-    syncRouteFromLocation();
+    syncRouteFromLocation(true);
 
     Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
-      if (jsonOk || apiOk) syncRouteFromLocation();
+      if (jsonOk || apiOk) syncRouteFromLocation(false);
     });
   </script>
 </body>
