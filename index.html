@@ -75,8 +75,8 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Articles will appear here once loaded from your admin or live feed.</p>
     </section>
 
-    <!-- Full-Viewport Hero -->
-    <section id="featuredSection" class="hidden w-full py-[3px]">
+    <!-- Full-Viewport Hero (Desktop) / Card-sized aspect-video (Mobile) -->
+    <section id="featuredSection" class="hidden w-full pt-3 sm:py-[3px]">
       <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
     </section>
 
@@ -90,7 +90,7 @@
   </main>
 
   <!-- Full Article Reader View -->
-  <article id="articleView" class="hidden flex-1 w-full py-[3px] pb-6 space-y-6">
+  <article id="articleView" class="hidden flex-1 w-full pt-3 sm:py-[3px] pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div id="artMediaGallery" class="space-y-4 w-full lg:w-9/12 mx-auto"></div>
     </div>
@@ -160,7 +160,7 @@
     </div>
   </footer>
 
-  <!-- Bottom Contact Section (Lap aşağıda əlaqə bölməsi) -->
+  <!-- Bottom Contact Section -->
   <section id="contact-section" class="bg-slate-100 dark:bg-[#040814] border-t border-slate-200 dark:border-blue-500/20 py-5 px-3 sm:px-6 text-xs text-slate-600 dark:text-slate-300">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-1">
@@ -369,19 +369,33 @@
       } catch {}
     }
 
+    function isMobileViewport() {
+      return window.innerWidth < 640;
+    }
+
     function syncHeroViewportHeight(forceRecalc = false) {
+      const heroArticle = document.getElementById('heroMainArticle');
+      const mediaEls = document.querySelectorAll('.article-hero-media');
+
+      if (isMobileViewport()) {
+        if (heroArticle) heroArticle.style.height = '';
+        mediaEls.forEach((el) => {
+          el.style.height = '';
+        });
+        return;
+      }
+
       const header = document.getElementById('mainHeader');
       if (forceRecalc || !fixedHeroHeight) {
         const headerH = header ? (header.offsetHeight || 100) : 100;
         fixedHeroHeight = Math.max(360, window.innerHeight - headerH - 6);
       }
 
-      const heroArticle = document.getElementById('heroMainArticle');
       if (heroArticle) {
         heroArticle.style.height = `${fixedHeroHeight}px`;
       }
 
-      document.querySelectorAll('.article-hero-media').forEach((el) => {
+      mediaEls.forEach((el) => {
         el.style.height = `${fixedHeroHeight}px`;
       });
     }
@@ -510,44 +524,42 @@
       const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
       const hasMultiple = heroSlides.length > 1;
-      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
+      const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
 
       heroBox.innerHTML = `
         <article id="heroMainArticle" ${heightStyle}
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
           ${heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
               onerror="this.classList.add('hidden')" />
           ` : ''}
 
-          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-12 sm:px-16 py-5 sm:py-6 flex flex-col justify-end">
-            <h1 class="text-base sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+          <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
+            <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
               ${esc(heroItem.title)}
             </h1>
           </div>
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-9 h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
         </article>
       `;
 
-      if (recalcHeight || !fixedHeroHeight) {
-        syncHeroViewportHeight(recalcHeight);
-      }
+      syncHeroViewportHeight(recalcHeight);
     }
 
     function ensureHeroAutoSlide() {
@@ -867,10 +879,10 @@
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
-      const heightStyle = fixedHeroHeight ? `style="height:${fixedHeroHeight}px"` : '';
+      const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure ${heightStyle} class="article-hero-media w-full rounded-none overflow-hidden shadow-xl bg-[#081229]">
+        <figure ${heightStyle} class="article-hero-media w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
           <img src="${esc(m.url)}" alt="${esc(art.title)}"
             class="w-full h-full object-cover object-center"
             onerror="this.closest('figure').classList.add('hidden')" />
