@@ -133,7 +133,7 @@
     </section>
   </article>
 
-  <!-- Info Modal (About Us / Privacy Policy / Terms / Contact Details) -->
+  <!-- Info Modal (About Us / Privacy Policy / Terms / Contact Form) -->
   <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
     <div class="w-full max-w-lg bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/30 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-blue-500/20 pb-3">
@@ -165,24 +165,24 @@
     </div>
   </footer>
 
-  <!-- Bottom Contact Section -->
+  <!-- Bottom Contact Section (No email exposed) -->
   <section id="contact-section" class="bg-slate-100 dark:bg-[#040814] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-600 dark:text-slate-300">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div>
         <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <i class="fa-solid fa-envelope text-sky-500 dark:text-sky-400"></i>
-          <span>Contact</span>
+          <span>Contact Editorial Desk</span>
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          Editorial, partnership, and advertising inquiries.
+          News tips, corrections, partnerships, and advertising inquiries.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openInfoModal('contact')"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer transition">
+          class="inline-flex items-center gap-2 px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer transition">
           <i class="fa-regular fa-paper-plane text-xs"></i>
-          <span>huseynovyunis359@gmail.com</span>
+          <span>Send a Message</span>
         </button>
       </div>
     </div>
@@ -201,7 +201,9 @@
       }
     };
 
-    const CONTACT_EMAIL = 'huseynovyunis359@gmail.com';
+    // Web3Forms Access Key (alınan gizli açarı buraya yaz — e-poçt ünvanın kodda görünməyəcək)
+    const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
+
     const API_BASE_URL = '';
     const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
@@ -275,26 +277,49 @@
       } else {
         titleEl.textContent = 'Contact — 24NEWSGLOBAL';
         contentEl.innerHTML = `
-          <p>For news tips, factual corrections, partnerships, or advertising inquiries, contact our editorial team:</p>
-          <div class="p-3 bg-slate-100 dark:bg-[#0c152b] border border-slate-200 dark:border-blue-500/25 flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-900 dark:text-white select-all">${esc(CONTACT_EMAIL)}</span>
-            <button type="button" onclick="copyContactEmail(this)"
-              class="px-2.5 py-1 rounded bg-white dark:bg-[#091226] border border-slate-300 dark:border-blue-500/30 text-xs font-medium cursor-pointer">
-              <span>Copy</span>
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
-              <i class="fa-regular fa-paper-plane"></i>
-              <span>Write via Gmail</span>
-            </a>
-            <a href="mailto:${esc(CONTACT_EMAIL)}"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-[#0c152b] hover:border-sky-400 border border-transparent text-slate-800 dark:text-slate-200 text-xs font-medium transition">
-              <i class="fa-regular fa-envelope"></i>
-              <span>Open Default Mail App</span>
-            </a>
-          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Have a news tip, correction, or partnership inquiry? Fill out the form below to reach our editorial team directly.
+          </p>
+          <form id="contactModalForm" onsubmit="submitContactForm(event)" class="space-y-3 pt-1">
+            <input type="checkbox" name="botcheck" class="hidden" style="display:none" />
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Your Name</label>
+              <input type="text" name="name" required placeholder="Enter your name"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Your Email</label>
+              <input type="email" name="email" required placeholder="name@example.com"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Subject</label>
+              <select name="subject"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white">
+                <option value="Editorial / News Tip">Editorial / News Tip</option>
+                <option value="Factual Correction">Factual Correction</option>
+                <option value="Advertising & Partnership">Advertising & Partnership</option>
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Message</label>
+              <textarea name="message" rows="4" required placeholder="Write your message here..."
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white resize-y"></textarea>
+            </div>
+            <div id="contactFormStatus" class="hidden text-xs font-medium px-3 py-2"></div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="closeInfoModal()"
+                class="px-3.5 py-2 bg-slate-200 dark:bg-[#0c152b] text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer transition">
+                Cancel
+              </button>
+              <button id="contactSubmitBtn" type="submit"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium cursor-pointer transition">
+                <i class="fa-regular fa-paper-plane"></i>
+                <span>Send Message</span>
+              </button>
+            </div>
+          </form>
         `;
       }
 
@@ -306,24 +331,56 @@
       if (modal) modal.classList.add('hidden');
     };
 
-    window.copyContactEmail = async (btn) => {
-      try {
-        await navigator.clipboard.writeText(CONTACT_EMAIL);
-      } catch {
-        const tmp = document.createElement('textarea');
-        tmp.value = CONTACT_EMAIL;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
+    window.submitContactForm = async (ev) => {
+      ev.preventDefault();
+      const form = ev.target;
+      const statusEl = document.getElementById('contactFormStatus');
+      const submitBtn = document.getElementById('contactSubmitBtn');
+
+      const showStatus = (ok, msg) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = `text-xs font-medium px-3 py-2 border ${
+          ok
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+            : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+        }`;
+      };
+
+      const accessKey = String(WEB3FORMS_ACCESS_KEY || '').trim();
+      if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        showStatus(false, 'Contact service is not configured yet. Please add your Web3Forms access key.');
+        return;
       }
-      if (btn) {
-        const span = btn.querySelector('span');
-        const prev = span ? span.textContent : 'Copy';
-        if (span) span.textContent = 'Copied';
-        setTimeout(() => {
-          if (span) span.textContent = prev;
-        }, 1500);
+
+      const formData = new FormData(form);
+      formData.append('access_key', accessKey);
+      formData.append('from_name', '24NEWSGLOBAL Contact Form');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60');
+      }
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showStatus(true, 'Thank you! Your message has been delivered to our editorial team.');
+          form.reset();
+        } else {
+          showStatus(false, 'Unable to send message right now. Please try again later.');
+        }
+      } catch {
+        showStatus(false, 'Network error. Please check your connection and try again.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60');
+        }
       }
     };
 
