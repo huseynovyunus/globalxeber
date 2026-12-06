@@ -754,9 +754,14 @@
 
     function renderCategories() {
       const nav = document.getElementById('categoryNav');
+      const hiddenAliases = new Set(['gündəm', 'gundem', 'agenda']);
       const extraCats = state.articles
         .map((a) => a.category)
-        .filter((c) => c && !CATEGORY_META.some((m) => m.name.toLowerCase() === String(c).toLowerCase()));
+        .filter((c) => {
+          const low = String(c || '').trim().toLowerCase();
+          if (!low || hiddenAliases.has(low)) return false;
+          return !CATEGORY_META.some((m) => m.name.toLowerCase() === low);
+        });
 
       const uniqueExtra = [...new Set(extraCats)];
       const items = [
