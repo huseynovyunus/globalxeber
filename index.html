@@ -801,7 +801,7 @@
         const active = String(state.activeCategory).toLowerCase() === String(item.name).toLowerCase();
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center cursor-pointer transition ${
+            class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center cursor-pointer transition ${
               active
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
