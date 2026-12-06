@@ -220,11 +220,11 @@
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home', icon: 'fa-house' },
-      { name: 'Top Stories', label: 'Top Stories', icon: 'fa-bolt' },
+      { name: 'Agenda', label: 'Agenda', icon: 'fa-list-check' },
       { name: 'World', label: 'World', icon: 'fa-globe' },
+      { name: 'Top Stories', label: 'Top Stories', icon: 'fa-bolt' },
       { name: 'Politics', label: 'Politics', icon: 'fa-landmark' },
       { name: 'Economy', label: 'Economy', icon: 'fa-chart-line' },
-      { name: 'Society', label: 'Society', icon: 'fa-users' },
       { name: 'Technology', label: 'Technology', icon: 'fa-microchip' },
       { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
       { name: 'Science', label: 'Science', icon: 'fa-flask' }
@@ -514,7 +514,12 @@
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
       return state.articles.filter((a) => {
-        const catMatch = state.activeCategory === 'All' || a.category === state.activeCategory;
+        const cat = String(a.category || '').trim().toLowerCase();
+        const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
+        const catMatch =
+          activeCat === 'all' ||
+          cat === activeCat ||
+          (activeCat === 'agenda' && (cat === 'agenda' || cat === 'gündəm' || cat === 'gundem'));
         const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
         return catMatch && qMatch;
       });
@@ -751,7 +756,7 @@
       const nav = document.getElementById('categoryNav');
       const extraCats = state.articles
         .map((a) => a.category)
-        .filter((c) => c && !CATEGORY_META.some((m) => m.name === c));
+        .filter((c) => c && !CATEGORY_META.some((m) => m.name.toLowerCase() === String(c).toLowerCase()));
 
       const uniqueExtra = [...new Set(extraCats)];
       const items = [
@@ -760,7 +765,7 @@
       ];
 
       nav.innerHTML = items.map((item) => {
-        const active = state.activeCategory === item.name;
+        const active = String(state.activeCategory).toLowerCase() === String(item.name).toLowerCase();
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
             class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
