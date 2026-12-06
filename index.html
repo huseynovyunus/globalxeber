@@ -143,7 +143,7 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 dark:text-slate-300 space-y-2.5"></div>
+      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 dark:text-slate-300 space-y-3"></div>
     </div>
   </div>
 
@@ -158,7 +158,7 @@
         <button type="button" onclick="openInfoModal('about')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">About Us</button>
         <button type="button" onclick="openInfoModal('privacy')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Privacy Policy</button>
         <button type="button" onclick="openInfoModal('terms')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Terms</button>
-        <a href="#contact-section" class="hover:text-sky-500 dark:hover:text-sky-400 transition">Contact</a>
+        <button type="button" onclick="openInfoModal('contact')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Contact</button>
       </nav>
 
       <div>© 2026 24NEWSGLOBAL</div>
@@ -179,10 +179,15 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a href="mailto:contact@24newsglobal.com"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+        <button type="button" onclick="openInfoModal('contact')"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer transition">
           <i class="fa-regular fa-paper-plane text-xs"></i>
-          <span>contact@24newsglobal.com</span>
+          <span>huseynovyunis359@gmail.com</span>
+        </button>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=huseynovyunis359%40gmail.com" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#091226] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 text-slate-700 dark:text-slate-200 font-medium transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          <span>Gmail</span>
         </a>
         <button type="button" onclick="copyContactEmail(this)"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#091226] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 text-slate-700 dark:text-slate-200 font-medium cursor-pointer transition">
@@ -206,7 +211,7 @@
       }
     };
 
-    const CONTACT_EMAIL = 'contact@24newsglobal.com';
+    const CONTACT_EMAIL = 'huseynovyunis359@gmail.com';
     const API_BASE_URL = '';
     const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
@@ -259,9 +264,28 @@
           <p>Content on <strong>24newsglobal.com</strong> is provided for general informational purposes only and may be updated or removed at any time.</p>
         `;
       } else {
-        titleEl.textContent = 'Contact';
+        titleEl.textContent = 'Contact — 24NEWSGLOBAL';
         contentEl.innerHTML = `
-          <p>Contact us by email at <a href="mailto:${esc(CONTACT_EMAIL)}" class="text-sky-500 dark:text-sky-400 font-semibold underline">${esc(CONTACT_EMAIL)}</a>.</p>
+          <p>For news tips, factual corrections, partnerships, or advertising inquiries, contact our editorial team:</p>
+          <div class="p-3 bg-slate-100 dark:bg-[#0c152b] border border-slate-200 dark:border-blue-500/25 flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-900 dark:text-white select-all">${esc(CONTACT_EMAIL)}</span>
+            <button type="button" onclick="copyContactEmail(this)"
+              class="px-2.5 py-1 rounded bg-white dark:bg-[#091226] border border-slate-300 dark:border-blue-500/30 text-xs font-medium cursor-pointer">
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
+              <i class="fa-regular fa-paper-plane"></i>
+              <span>Write via Gmail</span>
+            </a>
+            <a href="mailto:${esc(CONTACT_EMAIL)}"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-200 dark:bg-[#0c152b] hover:border-sky-400 border border-transparent text-slate-800 dark:text-slate-200 text-xs font-medium transition">
+              <i class="fa-regular fa-envelope"></i>
+              <span>Open Default Mail App</span>
+            </a>
+          </div>
         `;
       }
 
