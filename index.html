@@ -220,15 +220,15 @@
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
-      { name: 'All', label: 'Home', icon: 'fa-house' },
-      { name: 'Agenda', label: 'Agenda', icon: 'fa-list-check' },
-      { name: 'World', label: 'World', icon: 'fa-globe' },
-      { name: 'Top Stories', label: 'Top Stories', icon: 'fa-bolt' },
-      { name: 'Politics', label: 'Politics', icon: 'fa-landmark' },
-      { name: 'Economy', label: 'Economy', icon: 'fa-chart-line' },
-      { name: 'Technology', label: 'Technology', icon: 'fa-microchip' },
-      { name: 'Sports', label: 'Sports', icon: 'fa-trophy' },
-      { name: 'Science', label: 'Science', icon: 'fa-flask' }
+      { name: 'All', label: 'Home' },
+      { name: 'Agenda', label: 'Agenda' },
+      { name: 'World', label: 'World' },
+      { name: 'Top Stories', label: 'Top Stories' },
+      { name: 'Politics', label: 'Politics' },
+      { name: 'Economy', label: 'Economy' },
+      { name: 'Technology', label: 'Technology' },
+      { name: 'Sports', label: 'Sports' },
+      { name: 'Science', label: 'Science' }
     ];
 
     function getSavedViewsMap() {
@@ -794,19 +794,18 @@
       const uniqueExtra = [...new Set(extraCats)];
       const items = [
         ...CATEGORY_META,
-        ...uniqueExtra.map((c) => ({ name: c, label: c, icon: 'fa-tag' }))
+        ...uniqueExtra.map((c) => ({ name: c, label: c }))
       ];
 
       nav.innerHTML = items.map((item) => {
         const active = String(state.activeCategory).toLowerCase() === String(item.name).toLowerCase();
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition ${
+            class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap inline-flex items-center cursor-pointer transition ${
               active
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
             }">
-            <i class="fa-solid ${esc(item.icon)} text-[11px] ${active ? 'text-white' : 'text-sky-400'}"></i>
             <span>${esc(item.label)}</span>
           </button>
         `;
