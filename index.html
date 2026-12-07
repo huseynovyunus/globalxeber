@@ -671,19 +671,25 @@
 
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
-      const videosOnly = list
-        .filter((a) => isVideoArticle(a))
-        .map((a, idx) => ({ a, idx, ts: getArticleTimestamp(a) }))
-        .sort((x, y) => (y.ts !== x.ts ? y.ts - x.ts : x.idx - y.idx))
-        .map((x) => x.a);
 
-      if (videosOnly.length) {
-        return videosOnly.slice(0, HERO_LATEST_LIMIT);
-      }
+      const validMediaArticles = list.filter(
+        (a) => (Array.isArray(a.media) && a.media.some((m) => m && m.url)) || isVideoArticle(a)
+      );
+      const pool = validMediaArticles.length ? validMediaArticles : list;
 
-      const latestWithImages = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m && m.url));
-      const pool = latestWithImages.length ? latestWithImages : list;
-      return pool.slice(0, HERO_LATEST_LIMIT);
+      const sorted = [...pool].sort((a, b) => {
+        const dateA = Date.parse(a.date || '') || 0;
+        const dateB = Date.parse(b.date || '') || 0;
+        if (dateB !== dateA) return dateB - dateA;
+
+        const tsA = getArticleTimestamp(a);
+        const tsB = getArticleTimestamp(b);
+        if (tsB !== tsA) return tsB - tsA;
+
+        return 0;
+      });
+
+      return sorted.slice(0, HERO_LATEST_LIMIT);
     }
 
     function canAutoAdvanceHero() {
