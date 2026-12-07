@@ -18,6 +18,12 @@
     ins.adsbygoogle[data-ad-status="unfilled"] {
       display: none !important;
     }
+    #heroMainArticle iframe,
+    #heroMainArticle video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
@@ -536,6 +542,16 @@
       );
     }
 
+    function buildHeroVideoEmbed(videoUrl) {
+      const url = String(videoUrl || '').trim();
+      if (!url) return '';
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (ytMatch && ytMatch[1]) {
+        return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${esc(ytMatch[1])}?rel=0" title="Video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      return `<video controls playsinline class="w-full h-full object-cover bg-black"><source src="${esc(url)}" /></video>`;
+    }
+
     function normalizeArticle(raw) {
       if (!raw || typeof raw !== 'object') return null;
 
@@ -566,6 +582,11 @@
         embedHtml = String(raw.embedCode);
       }
 
+      const rawVideoUrl = String(raw.videoUrl || raw.video || '').trim();
+      if (!embedHtml && rawVideoUrl) {
+        embedHtml = buildHeroVideoEmbed(rawVideoUrl);
+      }
+
       const id = String(raw.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
       const savedMap = getSavedViewsMap();
       const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
@@ -587,6 +608,7 @@
         isHeadline: Boolean(raw.isHeadline),
         heroOrder: Number(raw.heroOrder || 0),
         media: mediaList,
+        videoUrl: rawVideoUrl,
         embedHtml
       };
     }
@@ -633,8 +655,32 @@
       });
     }
 
+    function isVideoArticle(item) {
+      return Boolean(item && (String(item.embedHtml || '').trim() || String(item.videoUrl || '').trim()));
+    }
+
+    function getArticleTimestamp(item) {
+      const idMatch = String(item?.id || '').match(/(\d{10,13})/);
+      if (idMatch) {
+        const n = Number(idMatch[1]);
+        return n < 1e12 ? n * 1000 : n;
+      }
+      const parsed = Date.parse(item?.date || '');
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
+      const videosOnly = list
+        .filter((a) => isVideoArticle(a))
+        .map((a, idx) => ({ a, idx, ts: getArticleTimestamp(a) }))
+        .sort((x, y) => (y.ts !== x.ts ? y.ts - x.ts : x.idx - y.idx))
+        .map((x) => x.a);
+
+      if (videosOnly.length) {
+        return videosOnly.slice(0, HERO_LATEST_LIMIT);
+      }
+
       const latestWithImages = list.filter((a) => Array.isArray(a.media) && a.media.some((m) => m && m.url));
       const pool = latestWithImages.length ? latestWithImages : list;
       return pool.slice(0, HERO_LATEST_LIMIT);
@@ -645,6 +691,14 @@
       if (String(state.activeCategory).toLowerCase() !== 'all') return false;
       if (isHeroHovered) return false;
       if (document.hidden) return false;
+      const heroBox = document.getElementById('heroFeaturedBox');
+      if (heroBox) {
+        const activeVideo = heroBox.querySelector('video');
+        if (activeVideo && !activeVideo.paused) return false;
+        if (document.activeElement && heroBox.contains(document.activeElement) && document.activeElement.tagName === 'IFRAME') {
+          return false;
+        }
+      }
       return true;
     }
 
@@ -660,6 +714,8 @@
       state.heroIndex = safeHeroIdx;
       const heroItem = heroSlides[safeHeroIdx];
       const heroImg = heroItem.media?.[0]?.url || '';
+      const safeEmbed = sanitizeEmbed(heroItem.embedHtml);
+      const hasVideo = Boolean(safeEmbed);
       const hasMultiple = heroSlides.length > 1;
       const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
 
@@ -667,29 +723,46 @@
         <article id="heroMainArticle" ${heightStyle}
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
-          onclick="openArticle('${esc(heroItem.id)}')"
-          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden cursor-pointer shadow-xl bg-[#081229]">
-          ${heroImg ? `
+          ${hasVideo ? '' : `onclick="openArticle('${esc(heroItem.id)}')"`}
+          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229]">
+          ${hasVideo ? `
+            <div class="absolute inset-0 w-full h-full bg-black z-0">
+              ${safeEmbed}
+            </div>
+          ` : (heroImg ? `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
               class="absolute inset-0 w-full h-full object-cover object-center"
               onerror="this.classList.add('hidden')" />
-          ` : ''}
+          ` : '')}
 
-          <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+          ${hasVideo ? `
+            <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none z-10"></div>
+            <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none">
+              <button type="button" onclick="openArticle('${esc(heroItem.id)}')"
+                class="pointer-events-auto text-left text-xs sm:text-base lg:text-lg font-bold leading-snug text-white hover:text-sky-300 line-clamp-1 drop-shadow cursor-pointer transition">
+                ${esc(heroItem.title)}
+              </button>
+              <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 bg-black/60 text-sky-300 border border-white/15">
+                ${safeHeroIdx + 1} / ${heroSlides.length}
+              </span>
+            </div>
+          ` : `
+            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-          <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
-            <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
-              ${esc(heroItem.title)}
-            </h1>
-          </div>
+            <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
+              <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+                ${esc(heroItem.title)}
+              </h1>
+            </div>
+          `}
 
           ${hasMultiple ? `
             <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-30 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/55 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 cursor-pointer transition shadow-md">
+              class="flex w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-black/65 hover:bg-sky-600 text-white border border-white/25 items-center justify-center absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-30 cursor-pointer transition shadow-md">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           ` : ''}
