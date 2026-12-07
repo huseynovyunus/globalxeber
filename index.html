@@ -899,6 +899,14 @@
     window.selectCategory = (cat) => {
       state.activeCategory = cat;
       state.heroIndex = 0;
+
+      try {
+        const isAll = String(cat || 'All').toLowerCase() === 'all';
+        const hash = isAll ? '' : `#category=${encodeURIComponent(cat)}`;
+        const targetUrl = `${window.location.pathname}${window.location.search}${hash}`;
+        window.history.pushState({ category: cat, articleId: null }, '', targetUrl);
+      } catch {}
+
       showHomeView(false);
       renderCategories();
       renderPortal();
@@ -1106,8 +1114,10 @@
 
       if (syncHistory) {
         try {
-          const cleanUrl = `${window.location.pathname}${window.location.search}`;
-          window.history.pushState({ articleId: null }, '', cleanUrl);
+          const isAll = String(state.activeCategory || 'All').toLowerCase() === 'all';
+          const hash = isAll ? '' : `#category=${encodeURIComponent(state.activeCategory)}`;
+          const cleanUrl = `${window.location.pathname}${window.location.search}${hash}`;
+          window.history.pushState({ category: state.activeCategory, articleId: null }, '', cleanUrl);
         } catch {}
       }
 
@@ -1121,15 +1131,24 @@
 
     function syncRouteFromLocation(countView = false) {
       const h = window.location.hash || '';
-      const match = h.match(/^#article=(.+)$/);
-      if (match && match[1]) {
-        const id = decodeURIComponent(match[1]);
+
+      const artMatch = h.match(/^#article=(.+)$/);
+      if (artMatch && artMatch[1]) {
+        const id = decodeURIComponent(artMatch[1]);
         const art = state.articles.find((x) => x.id === id);
         if (art) {
           renderArticleView(art, countView);
           return;
         }
       }
+
+      const catMatch = h.match(/^#category=(.+)$/);
+      if (catMatch && catMatch[1]) {
+        state.activeCategory = decodeURIComponent(catMatch[1]);
+      } else if (!h) {
+        state.activeCategory = 'All';
+      }
+
       showHomeView(false);
       renderCategories();
       renderPortal();
