@@ -230,7 +230,6 @@
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home' },
-      { name: 'Agenda', label: 'Agenda' },
       { name: 'World', label: 'World' },
       { name: 'Top Stories', label: 'Top Stories' },
       { name: 'Politics', label: 'Politics' },
@@ -241,8 +240,7 @@
     ];
 
     const CATEGORY_ALIASES = {
-      agenda: ['agenda', 'gündəm', 'gundem'],
-      world: ['world', 'dünya', 'dunya'],
+      world: ['world', 'dünya', 'dunya', 'agenda', 'gündəm', 'gundem'],
       'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
       politics: ['politics', 'siyasət', 'siyaset'],
       economy: ['economy', 'iqtisadiyyat', 'iqtisadiyat', 'business', 'biznes'],
@@ -596,10 +594,15 @@
         Number(existingInState?.views || 0)
       );
 
+      let cleanCategory = String(raw.category || 'Top Stories').trim();
+      if (['agenda', 'gündəm', 'gundem'].includes(cleanCategory.toLowerCase())) {
+        cleanCategory = 'World';
+      }
+
       return {
         ...raw,
         id,
-        category: String(raw.category || 'Top Stories').trim(),
+        category: cleanCategory,
         title: String(raw.title || raw.headline || '').trim(),
         summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
         body: String(raw.body || raw.content || raw.text || '').trim(),
