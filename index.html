@@ -132,7 +132,7 @@
       <div id="adSlotArtBottomInner" class="w-full lg:w-9/12 mx-auto"></div>
     </div>
 
-    <!-- Related Cards at the Very Bottom of Article View -->
+    <!-- All Categories Cards at the Bottom of Article View -->
     <section id="relatedArticleSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div id="relatedArticleCards" class="space-y-4"></div>
     </section>
@@ -836,17 +836,17 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       if (!relatedSection || !relatedCardsBox) return;
 
-      const sameCategoryArticles = state.articles.filter(
-        (a) => a && a.id !== currentArt.id && isSameCategory(a.category, currentArt.category)
+      const allOtherArticles = state.articles.filter(
+        (a) => a && a.id !== currentArt.id
       );
-      if (!sameCategoryArticles.length) {
+      if (!allOtherArticles.length) {
         relatedSection.classList.add('hidden');
         relatedCardsBox.innerHTML = '';
         return;
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles, false);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(allOtherArticles, false);
     }
 
     function applyTheme(isDark) {
