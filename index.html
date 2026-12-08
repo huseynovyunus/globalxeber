@@ -227,6 +227,7 @@
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home' },
+      { name: 'Lifestyle', label: 'Lifestyle' },
       { name: 'World', label: 'World' },
       { name: 'Top Stories', label: 'Top Stories' },
       { name: 'Politics', label: 'Politics' },
@@ -236,6 +237,7 @@
     ];
 
     const CATEGORY_ALIASES = {
+      lifestyle: ['lifestyle', 'health', 'wellness', 'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'],
       world: ['world', 'dünya', 'dunya', 'agenda', 'gündəm', 'gundem'],
       'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
       politics: ['politics', 'siyasət', 'siyaset'],
@@ -284,7 +286,7 @@
       if (type === 'about') {
         titleEl.textContent = 'About Us';
         contentEl.innerHTML = `
-          <p><strong>24NEWSGLOBAL</strong> is an online news portal sharing articles across world news, politics, economy, technology, sports, and society.</p>
+          <p><strong>24NEWSGLOBAL</strong> is an online news portal sharing articles across lifestyle, health, world news, politics, economy, technology, and sports.</p>
           <p>Our focus is clear and timely coverage in a simple reading layout.</p>
         `;
       } else if (type === 'privacy') {
@@ -595,6 +597,8 @@
         cleanCategory = 'World';
       } else if (['science', 'elm'].includes(lowCat)) {
         cleanCategory = 'Technology';
+      } else if (['health', 'wellness', 'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'].includes(lowCat)) {
+        cleanCategory = 'Lifestyle';
       }
 
       return {
