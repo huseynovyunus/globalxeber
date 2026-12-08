@@ -648,22 +648,6 @@
       return tpl.innerHTML;
     }
 
-    function getFilteredArticles() {
-      const q = state.searchQuery.trim().toLowerCase();
-      const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
-      return state.articles.filter((a) => {
-        const catMatch =
-          activeCat === 'all' ||
-          isSameCategory(a.category, activeCat);
-        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
-        return catMatch && qMatch;
-      });
-    }
-
-    function isVideoArticle(item) {
-      return Boolean(item && (String(item.embedHtml || '').trim() || String(item.videoUrl || '').trim()));
-    }
-
     function getArticleTimestamp(item) {
       const idMatch = String(item?.id || '').match(/(\d{10,13})/);
       if (idMatch) {
@@ -674,27 +658,50 @@
       return Number.isNaN(parsed) ? 0 : parsed;
     }
 
+    function sortArticlesNewestFirst(list) {
+      if (!Array.isArray(list)) return [];
+      const indexed = list.map((item, idx) => ({ item, idx }));
+      indexed.sort((a, b) => {
+        const dateA = Date.parse(a.item?.date || '') || 0;
+        const dateB = Date.parse(b.item?.date || '') || 0;
+        if (dateB !== dateA) return dateB - dateA;
+
+        const tsA = getArticleTimestamp(a.item);
+        const tsB = getArticleTimestamp(b.item);
+        if (tsB !== tsA) return tsB - tsA;
+
+        return b.idx - a.idx;
+      });
+      return indexed.map((entry) => entry.item);
+    }
+
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
+      const filtered = state.articles.filter((a) => {
+        const catMatch =
+          activeCat === 'all' ||
+          isSameCategory(a.category, activeCat);
+        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+      return sortArticlesNewestFirst(filtered);
+    }
+
+    function isVideoArticle(item) {
+      return Boolean(item && (String(item.embedHtml || '').trim() || String(item.videoUrl || '').trim()));
+    }
+
     function getHeroSlides(list = getFilteredArticles()) {
       if (!Array.isArray(list) || !list.length) return [];
 
-      const validMediaArticles = list.filter(
+      const sorted = sortArticlesNewestFirst(list);
+      const validMediaArticles = sorted.filter(
         (a) => (Array.isArray(a.media) && a.media.some((m) => m && m.url)) || isVideoArticle(a)
       );
-      const pool = validMediaArticles.length ? validMediaArticles : list;
+      const pool = validMediaArticles.length ? validMediaArticles : sorted;
 
-      const sorted = [...pool].sort((a, b) => {
-        const dateA = Date.parse(a.date || '') || 0;
-        const dateB = Date.parse(b.date || '') || 0;
-        if (dateB !== dateA) return dateB - dateA;
-
-        const tsA = getArticleTimestamp(a);
-        const tsB = getArticleTimestamp(b);
-        if (tsB !== tsA) return tsB - tsA;
-
-        return 0;
-      });
-
-      return sorted.slice(0, HERO_LATEST_LIMIT);
+      return pool.slice(0, HERO_LATEST_LIMIT);
     }
 
     function canAutoAdvanceHero() {
@@ -840,8 +847,8 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       if (!relatedSection || !relatedCardsBox) return;
 
-      const allOtherArticles = state.articles.filter(
-        (a) => a && a.id !== currentArt.id
+      const allOtherArticles = sortArticlesNewestFirst(
+        state.articles.filter((a) => a && a.id !== currentArt.id)
       );
       if (!allOtherArticles.length) {
         relatedSection.classList.add('hidden');
@@ -869,7 +876,9 @@
 
     function setArticlesList(rawList) {
       if (!Array.isArray(rawList)) return false;
-      state.articles = rawList.map(normalizeArticle).filter((x) => x && x.title);
+      state.articles = sortArticlesNewestFirst(
+        rawList.map(normalizeArticle).filter((x) => x && x.title)
+      );
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
       } catch {}
