@@ -201,6 +201,9 @@
     </div>
   </section>
 
+  <!-- External Config (Optional: define window.PORTAL_CONFIG in ./config.js) -->
+  <script src="./config.js" onerror="void(0)"></script>
+
   <script>
     const ADSENSE_CONFIG = {
       enabled: true,
@@ -216,7 +219,11 @@
 
     const WEB3FORMS_ACCESS_KEY = '7cf60812-2137-48ba-b511-a4e2cf45f584';
 
-    const API_BASE_URL = '';
+    const EXTERNAL_CONFIG = (window.PORTAL_CONFIG && typeof window.PORTAL_CONFIG === 'object')
+      ? window.PORTAL_CONFIG
+      : {};
+
+    const API_BASE_URL = String(EXTERNAL_CONFIG.apiBaseUrl || '').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
     const ARTICLES_JSON_URL = './articles.json';
     const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
@@ -224,98 +231,7 @@
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    const DEFAULT_ARTICLES = [
-      {
-        id: 'site-1765230000010',
-        title: 'Reuters — Breaking International & Business News',
-        category: 'World',
-        url: 'https://www.reuters.com',
-        image: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 9, 2026',
-        body: "Reuters is one of the world's largest independent news agencies, delivering real-time global coverage across world politics, financial markets, technology, and breaking international developments.\n\nIdeal for readers seeking fast, fact-checked reporting and live market data from bureaus worldwide."
-      },
-      {
-        id: 'site-1765230000009',
-        title: 'BBC News — Global Headlines & In-Depth Reports',
-        category: 'Top Stories',
-        url: 'https://www.bbc.com/news',
-        image: 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 9, 2026',
-        body: 'BBC News provides comprehensive international journalism, video dispatches, and regional sections covering Europe, North America, Asia, and the Middle East.\n\nThe platform features live event trackers, investigative documentaries, and accessible daily summaries.'
-      },
-      {
-        id: 'site-1765230000008',
-        title: 'Associated Press (AP News) — Fact-Based Journalism',
-        category: 'World',
-        url: 'https://apnews.com',
-        image: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 8, 2026',
-        body: 'Associated Press is a non-profit global news cooperative known for straightforward, neutral reporting on global affairs, U.S. politics, science, and major world events.\n\nIts clean reading interface makes it easy to follow developing stories without clutter.'
-      },
-      {
-        id: 'site-1765230000007',
-        title: 'Bloomberg — Global Finance, Markets & Economy',
-        category: 'Economy',
-        url: 'https://www.bloomberg.com',
-        image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 8, 2026',
-        body: 'Bloomberg delivers authoritative coverage of global stock markets, central bank policies, macroeconomic trends, and corporate leadership.\n\nReaders can track live indices, currencies, commodities, and in-depth economic analysis.'
-      },
-      {
-        id: 'site-1765230000006',
-        title: 'TechCrunch — Startups, AI & Venture Capital News',
-        category: 'Technology',
-        url: 'https://techcrunch.com',
-        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 7, 2026',
-        body: 'TechCrunch focuses on emerging technology startups, artificial intelligence breakthroughs, software platforms, and global venture capital deals.\n\nIt is a go-to daily resource for founders, developers, and tech investors.'
-      },
-      {
-        id: 'site-1765230000005',
-        title: 'Politico — Policy, Elections & Government Coverage',
-        category: 'Politics',
-        url: 'https://www.politico.com',
-        image: 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 7, 2026',
-        body: 'Politico specializes in legislative developments, election analysis, diplomacy, and policy debates across Washington and European capitals.\n\nThe site offers daily newsletters and insider briefings on governance and public policy.'
-      },
-      {
-        id: 'site-1765230000004',
-        title: 'CNN Health & Wellness — Everyday Lifestyle Guides',
-        category: 'Lifestyle',
-        url: 'https://www.cnn.com/health',
-        image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 6, 2026',
-        body: 'CNN Health covers evidence-based wellness advice, nutrition research, sleep science, mental health strategies, and healthy daily routines.\n\nArticles translate medical studies into practical lifestyle tips for everyday readers.'
-      },
-      {
-        id: 'site-1765230000003',
-        title: 'ESPN — Live Scores, Football & Global Sports',
-        category: 'Sports',
-        url: 'https://www.espn.com',
-        image: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 6, 2026',
-        body: 'ESPN offers real-time scores, match highlights, transfer news, and expert commentary across football, basketball, tennis, Formula 1, and international tournaments.\n\nFans can follow live fixtures, standings, and athlete interviews in one place.'
-      },
-      {
-        id: 'site-1765230000002',
-        title: 'The Verge — Consumer Tech, Science & Digital Culture',
-        category: 'Technology',
-        url: 'https://www.theverge.com',
-        image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 5, 2026',
-        body: 'The Verge explores how technology shapes everyday life, featuring gadget reviews, AI software updates, space exploration news, and digital policy.\n\nKnown for clean visuals and detailed product testing.'
-      },
-      {
-        id: 'site-1765230000001',
-        title: 'CNBC Make It — Career, Productivity & Business Mindset',
-        category: 'Lifestyle',
-        url: 'https://www.cnbc.com/make-it',
-        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80',
-        date: 'December 5, 2026',
-        body: 'CNBC Make It shares practical stories on entrepreneurship, career growth, personal finance habits, and workplace productivity.\n\nReaders can explore founder routines, side-business lessons, and actionable self-improvement strategies.'
-      }
-    ];
+    const DEFAULT_ARTICLES = [];
 
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
@@ -1457,4 +1373,4 @@
     }, API_POLL_INTERVAL);
   </script>
 </body>
-              </html>
+      </html>
