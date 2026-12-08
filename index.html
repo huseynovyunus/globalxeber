@@ -72,12 +72,12 @@
 
   <!-- Home Portal View -->
   <main id="homeView" class="flex-1 w-full">
-    <section id="emptyStateBox" class="hidden max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <section id="emptyStateBox" class="max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-globe"></i>
       </div>
       <h2 class="text-base font-semibold text-slate-900 dark:text-white">No websites listed yet</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Add websites to articles.json to display them in the directory.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Waiting for data from articles.json or API.</p>
     </section>
 
     <!-- Full-Viewport Hero (Desktop) / Card-sized aspect-video (Mobile) -->
@@ -201,7 +201,7 @@
     </div>
   </section>
 
-  <!-- External Config (Optional: define window.PORTAL_CONFIG in ./config.js) -->
+  <!-- External Config (define window.PORTAL_CONFIG in ./config.js) -->
   <script src="./config.js" onerror="void(0)"></script>
 
   <script>
@@ -224,14 +224,15 @@
       : {};
 
     const API_BASE_URL = String(EXTERNAL_CONFIG.apiBaseUrl || '').trim();
+    const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
     const ARTICLES_JSON_URL = './articles.json';
-    const LOCAL_STORAGE_KEY = 'single_site_articles_v1';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    const DEFAULT_ARTICLES = [];
+    // Köhnə keşlənmiş saxta/nümunə kartları təmizlə
+    try { localStorage.removeItem('single_site_articles_v1'); } catch {}
 
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
@@ -641,7 +642,7 @@
         Number(existingInState?.views || 0)
       );
 
-      let cleanCategory = String(raw.category || 'Top Stories').trim();
+      let cleanCategory = String(raw.category || raw.section || raw.tag || 'Top Stories').trim();
       const lowCat = cleanCategory.toLowerCase();
       if (['agenda', 'gündəm', 'gundem'].includes(lowCat)) {
         cleanCategory = 'World';
@@ -938,9 +939,6 @@
       state.articles = sortArticlesNewestFirst(
         rawList.map(normalizeArticle).filter((x) => x && x.title)
       );
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
-      } catch {}
       state.heroIndex = 0;
       renderCategories();
       if (state.currentArticleId) {
@@ -953,17 +951,6 @@
         renderPortal();
       }
       return true;
-    }
-
-    function loadFromLocalStorage() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-        if (Array.isArray(raw) && raw.length) {
-          setArticlesList(raw);
-          return true;
-        }
-      } catch {}
-      return false;
     }
 
     function extractListFromPayload(data) {
@@ -988,7 +975,7 @@
         if (!res.ok) return false;
         const data = await res.json();
         const list = extractListFromPayload(data);
-        if (Array.isArray(list) && list.length) {
+        if (Array.isArray(list)) {
           return setArticlesList(list);
         }
       } catch {}
@@ -998,13 +985,14 @@
     async function loadFromApi() {
       const base = String(API_BASE_URL || '').replace(/\/+$/, '');
       if (!base) return false;
-      const url = `${base}/api/articles`;
+      const endpoint = API_ENDPOINT.startsWith('/') ? API_ENDPOINT : `/${API_ENDPOINT}`;
+      const url = `${base}${endpoint}`;
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         const list = extractListFromPayload(data);
-        if (Array.isArray(list) && list.length) {
+        if (Array.isArray(list)) {
           return setArticlesList(list);
         }
       } catch {}
@@ -1181,10 +1169,6 @@
       state.articles[idx].views = nextViews;
       saveArticleViewCount(art.id, nextViews);
 
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state.articles));
-      } catch {}
-
       const base = String(API_BASE_URL || '').replace(/\/+$/, '');
       if (base) {
         fetch(`${base}/api/articles/${encodeURIComponent(art.id)}/view`, {
@@ -1348,17 +1332,7 @@
       applyIncomingData(data);
     });
 
-    window.addEventListener('storage', (ev) => {
-      if (ev.key === LOCAL_STORAGE_KEY || ev.key === LOCAL_VIEWS_KEY) {
-        loadFromLocalStorage();
-      }
-    });
-
     applyTheme(false);
-    const hasLocal = loadFromLocalStorage();
-    if (!hasLocal && Array.isArray(DEFAULT_ARTICLES) && DEFAULT_ARTICLES.length) {
-      setArticlesList(DEFAULT_ARTICLES);
-    }
     syncRouteFromLocation(true);
 
     Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
