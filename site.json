@@ -1,0 +1,50 @@
+[
+  {
+    "id": "src-1",
+    "name": "Reuters",
+    "url": "https://www.reuters.com",
+    "rss": "https://www.reutersagency.com/feed/?best-topics=business-finance&post_type=best",
+    "category": "World",
+    "enabled": true
+  },
+  {
+    "id": "src-2",
+    "name": "BBC News",
+    "url": "https://www.bbc.com/news",
+    "rss": "https://feeds.bbci.co.uk/news/rss.xml",
+    "category": "Top Stories",
+    "enabled": true
+  },
+  {
+    "id": "src-3",
+    "name": "TechCrunch",
+    "url": "https://techcrunch.com",
+    "rss": "https://techcrunch.com/feed/",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-4",
+    "name": "CNBC Economy",
+    "url": "https://www.cnbc.com/economy",
+    "rss": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
+    "category": "Economy",
+    "enabled": true
+  },
+  {
+    "id": "src-5",
+    "name": "ESPN",
+    "url": "https://www.espn.com",
+    "rss": "https://www.espn.com/espn/rss/news",
+    "category": "Sports",
+    "enabled": true
+  },
+  {
+    "id": "src-6",
+    "name": "CNN Health",
+    "url": "https://www.cnn.com/health",
+    "rss": "http://rss.cnn.com/rss/cnn_health.rss",
+    "category": "Lifestyle",
+    "enabled": true
+  }
+]
