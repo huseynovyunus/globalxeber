@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en-US">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1046,17 +1046,8 @@
         renderHeroSlide(list, true);
         mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
 
-        const heroSlides = getHeroSlides(list);
-        const heroIds = new Set(heroSlides.map((h) => h.id));
-        const remainingCards = list.filter((a) => !heroIds.has(a.id));
-
-        if (remainingCards.length) {
-          mostReadSection.classList.remove('hidden');
-          gridBox.innerHTML = buildCardsRowsHtml(remainingCards, true);
-        } else {
-          mostReadSection.classList.add('hidden');
-          gridBox.innerHTML = '';
-        }
+        mostReadSection.classList.remove('hidden');
+        gridBox.innerHTML = buildCardsRowsHtml(list, true);
 
         const adInFeedEl = document.getElementById('adSlotInFeed');
         if (adInFeedEl) {
