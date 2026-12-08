@@ -235,8 +235,7 @@
       { name: 'Politics', label: 'Politics' },
       { name: 'Economy', label: 'Economy' },
       { name: 'Technology', label: 'Technology' },
-      { name: 'Sports', label: 'Sports' },
-      { name: 'Science', label: 'Science' }
+      { name: 'Sports', label: 'Sports' }
     ];
 
     const CATEGORY_ALIASES = {
@@ -244,9 +243,8 @@
       'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
       politics: ['politics', 'siyasət', 'siyaset'],
       economy: ['economy', 'iqtisadiyyat', 'iqtisadiyat', 'business', 'biznes'],
-      technology: ['technology', 'tech', 'texnologiya'],
-      sports: ['sports', 'sport', 'idman', 'i̇dman'],
-      science: ['science', 'elm']
+      technology: ['technology', 'tech', 'texnologiya', 'science', 'elm'],
+      sports: ['sports', 'sport', 'idman', 'i̇dman']
     };
 
     function normalizeCategoryKey(val) {
@@ -289,7 +287,7 @@
       if (type === 'about') {
         titleEl.textContent = 'About Us';
         contentEl.innerHTML = `
-          <p><strong>24NEWSGLOBAL</strong> is an online news portal sharing articles across world news, politics, economy, technology, science, sports, and society.</p>
+          <p><strong>24NEWSGLOBAL</strong> is an online news portal sharing articles across world news, politics, economy, technology, sports, and society.</p>
           <p>Our focus is clear and timely coverage in a simple reading layout.</p>
         `;
       } else if (type === 'privacy') {
@@ -595,8 +593,11 @@
       );
 
       let cleanCategory = String(raw.category || 'Top Stories').trim();
-      if (['agenda', 'gündəm', 'gundem'].includes(cleanCategory.toLowerCase())) {
+      const lowCat = cleanCategory.toLowerCase();
+      if (['agenda', 'gündəm', 'gundem'].includes(lowCat)) {
         cleanCategory = 'World';
+      } else if (['science', 'elm'].includes(lowCat)) {
+        cleanCategory = 'Technology';
       }
 
       return {
