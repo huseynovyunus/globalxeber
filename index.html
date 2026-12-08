@@ -794,12 +794,13 @@
       const img = item.media?.[0]?.url || '';
       return `
         <article onclick="openArticle('${esc(item.id)}')"
-          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent hover:border-black dark:hover:border-white cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col transition">
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
                 class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
+              <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
             ` : ''}
           </div>
 
