@@ -1,14 +1,6 @@
 [
   {
     "id": "src-1",
-    "name": "Reuters",
-    "url": "https://www.reuters.com",
-    "rss": "https://www.reutersagency.com/feed/?best-topics=business-finance&post_type=best",
-    "category": "World",
-    "enabled": true
-  },
-  {
-    "id": "src-2",
     "name": "BBC News",
     "url": "https://www.bbc.com/news",
     "rss": "https://feeds.bbci.co.uk/news/rss.xml",
@@ -16,15 +8,47 @@
     "enabled": true
   },
   {
+    "id": "src-2",
+    "name": "Al Jazeera",
+    "url": "https://www.aljazeera.com",
+    "rss": "https://www.aljazeera.com/xml/rss/all.xml",
+    "category": "World",
+    "enabled": true
+  },
+  {
     "id": "src-3",
-    "name": "TechCrunch",
-    "url": "https://techcrunch.com",
-    "rss": "https://techcrunch.com/feed/",
-    "category": "Technology",
+    "name": "The Guardian World",
+    "url": "https://www.theguardian.com/world",
+    "rss": "https://www.theguardian.com/world/rss",
+    "category": "World",
     "enabled": true
   },
   {
     "id": "src-4",
+    "name": "The Verge",
+    "url": "https://www.theverge.com",
+    "rss": "https://www.theverge.com/rss/index.xml",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-5",
+    "name": "Ars Technica",
+    "url": "https://arstechnica.com",
+    "rss": "https://feeds.arstechnica.com/arstechnica/index",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-6",
+    "name": "Wired",
+    "url": "https://www.wired.com",
+    "rss": "https://www.wired.com/feed/rss",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-7",
     "name": "CNBC Economy",
     "url": "https://www.cnbc.com/economy",
     "rss": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
@@ -32,7 +56,15 @@
     "enabled": true
   },
   {
-    "id": "src-5",
+    "id": "src-8",
+    "name": "BBC Business",
+    "url": "https://www.bbc.com/news/business",
+    "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "category": "Economy",
+    "enabled": true
+  },
+  {
+    "id": "src-9",
     "name": "ESPN",
     "url": "https://www.espn.com",
     "rss": "https://www.espn.com/espn/rss/news",
@@ -40,11 +72,75 @@
     "enabled": true
   },
   {
-    "id": "src-6",
+    "id": "src-10",
+    "name": "BBC Sport",
+    "url": "https://www.bbc.com/sport",
+    "rss": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "category": "Sports",
+    "enabled": true
+  },
+  {
+    "id": "src-11",
+    "name": "ScienceDaily",
+    "url": "https://www.sciencedaily.com",
+    "rss": "https://www.sciencedaily.com/rss/all.xml",
+    "category": "Science",
+    "enabled": true
+  },
+  {
+    "id": "src-12",
+    "name": "Space.com",
+    "url": "https://www.space.com",
+    "rss": "https://www.space.com/feeds/all",
+    "category": "Science",
+    "enabled": true
+  },
+  {
+    "id": "src-13",
     "name": "CNN Health",
     "url": "https://www.cnn.com/health",
     "rss": "http://rss.cnn.com/rss/cnn_health.rss",
     "category": "Lifestyle",
+    "enabled": true
+  },
+  {
+    "id": "src-14",
+    "name": "The Guardian Life & Style",
+    "url": "https://www.theguardian.com/lifeandstyle",
+    "rss": "https://www.theguardian.com/lifeandstyle/rss",
+    "category": "Lifestyle",
+    "enabled": true
+  },
+  {
+    "id": "src-15",
+    "name": "Variety",
+    "url": "https://variety.com",
+    "rss": "https://variety.com/feed/",
+    "category": "Entertainment",
+    "enabled": true
+  },
+  {
+    "id": "src-16",
+    "name": "CoinDesk",
+    "url": "https://www.coindesk.com",
+    "rss": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "category": "Crypto",
+    "enabled": true
+  },
+  {
+    "id": "src-17",
+    "name": "Autoblog",
+    "url": "https://www.autoblog.com",
+    "rss": "https://www.autoblog.com/rss.xml",
+    "category": "Auto",
+    "enabled": true
+  },
+  {
+    "id": "src-18",
+    "name": "Lonely Planet",
+    "url": "https://www.lonelyplanet.com",
+    "rss": "https://www.lonelyplanet.com/news/feed/atom/",
+    "category": "Travel",
     "enabled": true
   }
 ]
