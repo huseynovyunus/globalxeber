@@ -52,26 +52,49 @@ function resolveUrl(rawUrl, baseUrl) {
   }
 }
 
+function upgradeImageQuality(url = '') {
+  if (!url) return '';
+  let upgraded = url;
+
+  // Query parametrlərində kiçik width/w ölçüsünü böyütməyə çalış
+  try {
+    const u = new URL(upgraded);
+    for (const key of ['w', 'width', 'size']) {
+      const val = u.searchParams.get(key);
+      if (val && /^\d+$/.test(val) && Number(val) > 0 && Number(val) < 800) {
+        u.searchParams.set(key, '1200');
+      }
+    }
+    upgraded = u.toString();
+  } catch {}
+
+  return upgraded;
+}
+
 function isBadImage(url = '') {
   const low = url.toLowerCase();
 
-  // Kiçik kəsilmiş miniatürləri rədd et (məsələn 150x150, 300x200-dən kiçik olanlar)
+  // Kiçik miniatür ölçülərini rədd et (məsələn 150x150, 320x180, 480x270)
   const sizeSuffix = low.match(/-(\d{1,3})x(\d{1,3})\.(jpg|jpeg|png|webp)(?:$|\?)/i);
   if (sizeSuffix) {
     const w = Number(sizeSuffix[1]);
     const h = Number(sizeSuffix[2]);
-    if (w < 400 || h < 220) return true;
+    if (w < 600 || h < 320) return true;
   }
 
+  // URL yolunda açıq kiçik ölçü göstəriciləri varsa rədd et
+  const pathSizeMatch = low.match(/\/(?:thumb|thumbs|thumbnail|small|tiny|xs|sm|w_\d{1,2}|w_[1-5]\d\d)(?:\/|_|-)/);
+  if (pathSizeMatch) return true;
+
   const smallParam = low.match(/[?&](?:w|width|h|height)=(\d{1,3})(?:&|$)/);
-  if (smallParam && Number(smallParam[1]) < 400) return true;
+  if (smallParam && Number(smallParam[1]) < 600) return true;
 
   const badTokens = [
     'logo', 'favicon', 'avatar', 'spinner', 'loader', 'loading',
     'placeholder', 'nophoto', 'no-photo', 'no_image', 'default-image',
     '1x1', 'pixel', 'tracking', 'doubleclick', 'googlesyndication',
     'sprite', '.svg', 'icon', 'badge', 'button', 'author', 'profile',
-    'share', 'social', 'promo', 'banner-ad', 'advert'
+    'share', 'social', 'promo', 'banner-ad', 'advert', 'live-photo-icon'
   ];
 
   return badTokens.some((token) => low.includes(token));
@@ -88,7 +111,7 @@ function extractImageFromItem(itemXml = '', baseUrl = '') {
   for (const re of patterns) {
     const m = itemXml.match(re);
     if (m && m[1]) {
-      const full = resolveUrl(m[1], baseUrl);
+      const full = upgradeImageQuality(resolveUrl(m[1], baseUrl));
       if (full && !isBadImage(full)) return full;
     }
   }
@@ -187,7 +210,7 @@ function pickBestFromSrcset(srcsetValue = '', baseUrl = '') {
     .filter(Boolean)
     .map((part) => {
       const tokens = part.split(/\s+/);
-      const url = resolveUrl(tokens[0], baseUrl);
+      const url = upgradeImageQuality(resolveUrl(tokens[0], baseUrl));
       const descriptor = tokens[1] || '';
       let score = 0;
       if (descriptor.endsWith('w')) {
@@ -197,7 +220,7 @@ function pickBestFromSrcset(srcsetValue = '', baseUrl = '') {
       }
       return { url, score };
     })
-    .filter((e) => e.url && !isBadImage(e.url));
+    .filter((e) => e.url && e.score >= 600 && !isBadImage(e.url));
 
   if (!entries.length) return '';
   entries.sort((a, b) => b.score - a.score);
@@ -218,7 +241,7 @@ function extractTagImages(tagHtml = '', baseUrl = '') {
   ];
   for (const m of attrMatches) {
     if (!m[1]) continue;
-    const resolved = resolveUrl(m[1], baseUrl);
+    const resolved = upgradeImageQuality(resolveUrl(m[1], baseUrl));
     if (resolved && !isBadImage(resolved) && !found.includes(resolved)) {
       found.push(resolved);
     }
@@ -231,7 +254,6 @@ async function extractDirectFromWebpage(articleUrl) {
   try {
     const html = await fetchTextWithTimeout(articleUrl, 12000);
 
-    // 1. Ən etibarlı əsas şəkil: og:image / twitter:image
     const metaPatterns = [
       /<meta[^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["']/i
@@ -241,7 +263,7 @@ async function extractDirectFromWebpage(articleUrl) {
     for (const re of metaPatterns) {
       const m = html.match(re);
       if (m && m[1]) {
-        const candidate = resolveUrl(m[1], articleUrl);
+        const candidate = upgradeImageQuality(resolveUrl(m[1], articleUrl));
         if (candidate && !isBadImage(candidate)) {
           thumbnail = candidate;
           break;
@@ -249,13 +271,12 @@ async function extractDirectFromWebpage(articleUrl) {
       }
     }
 
-    // 2. JSON-LD şəkil axtarışı
     if (!thumbnail) {
       const ldMatches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
       for (const lm of ldMatches) {
         const urlMatch = lm[1].match(/"(?:url|contentUrl|thumbnailUrl)"\s*:\s*"(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i);
         if (urlMatch && urlMatch[1]) {
-          const candidate = resolveUrl(urlMatch[1], articleUrl);
+          const candidate = upgradeImageQuality(resolveUrl(urlMatch[1], articleUrl));
           if (candidate && !isBadImage(candidate)) {
             thumbnail = candidate;
             break;
@@ -264,7 +285,6 @@ async function extractDirectFromWebpage(articleUrl) {
       }
     }
 
-    // 3. Məqalə gövdəsindən ortadakı təmiz şəkilləri və abzasları çıxar
     const articleMatch =
       html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ||
       html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
@@ -383,23 +403,28 @@ async function run() {
         const rawDate = apiData?.head?.published_time || item.pubDate;
         if (!isWithinLastWeek(rawDate, weekCutoffMs)) continue;
 
-        let finalImage = item.image && !isBadImage(item.image) ? item.image : '';
-        if (!finalImage && apiData?.thumbnail_url && !isBadImage(apiData.thumbnail_url)) {
-          finalImage = apiData.thumbnail_url;
+        const rssImg = upgradeImageQuality(item.image || '');
+        const apiImg = upgradeImageQuality(apiData?.thumbnail_url || '');
+        let finalImage = rssImg && !isBadImage(rssImg) ? rssImg : '';
+        if (!finalImage && apiImg && !isBadImage(apiImg)) {
+          finalImage = apiImg;
         }
 
         let finalBody = apiData?.deep_data?.pageContent || '';
         let inlineImages = [];
 
         const direct = await extractDirectFromWebpage(item.link);
-        if (!finalImage && direct.thumbnail && !isBadImage(direct.thumbnail)) {
-          finalImage = direct.thumbnail;
+        const directThumb = upgradeImageQuality(direct.thumbnail || '');
+        if (!finalImage && directThumb && !isBadImage(directThumb)) {
+          finalImage = directThumb;
         }
         if (direct.fullBody && direct.fullBody.length > finalBody.length) {
           finalBody = direct.fullBody;
         }
         if (Array.isArray(direct.inlineImages) && direct.inlineImages.length > 0) {
-          inlineImages = direct.inlineImages.filter((img) => !isBadImage(img));
+          inlineImages = direct.inlineImages
+            .map((img) => upgradeImageQuality(img))
+            .filter((img) => img && !isBadImage(img));
         }
 
         if (!finalBody) {
