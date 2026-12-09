@@ -13,7 +13,7 @@ const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 const MAX_AGE_DAYS = 7;
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_ITEMS_PER_SITE = 20;
-const MAX_TOTAL_ARTICLES = 150;
+const MAX_TOTAL_ARTICLES = 250;
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -56,10 +56,12 @@ function resolveUrl(rawUrl, baseUrl) {
 
 function isJunkImage(url = '') {
   const low = url.toLowerCase();
+  if (low.includes('/wp-content/uploads/')) return false;
+
   return [
     'logo', 'icon', 'favicon', 'avatar', 'spinner', 'loader',
-    'placeholder', 'nophoto', 'no-photo', 'default', '1x1',
-    'pixel', 'banner', 'ads', 'doubleclick', 'sprite'
+    'placeholder', 'nophoto', 'no-photo', '1x1',
+    'pixel', 'doubleclick', 'sprite', '.svg'
   ].some((k) => low.includes(k));
 }
 
@@ -140,7 +142,6 @@ async function fetchTextWithTimeout(url, timeoutMs = 12000) {
   }
 }
 
-// 1. Varsa Render API-dən tam məlumat alır
 async function enrichWithRenderApi(articleUrl) {
   if (!SCRAPER_API_URL) return null;
   const controller = new AbortController();
@@ -167,12 +168,41 @@ async function enrichWithRenderApi(articleUrl) {
   }
 }
 
-// 2. Birbaşa məqalə səhifəsinin HTML-indən HD thumbnail və tam mətni çıxarır
+function extractAllImageUrls(tagHtml = '', baseUrl = '') {
+  const candidates = [];
+
+  const attrMatches = [
+    ...tagHtml.matchAll(/\b(?:src|data-src|data-lazy-src|data-original|data-hi-res-src)=["']([^"']+)["']/gi)
+  ];
+  for (const m of attrMatches) {
+    if (m[1]) candidates.push(m[1]);
+  }
+
+  const srcsetMatches = [...tagHtml.matchAll(/\b(?:srcset|data-srcset)=["']([^"']+)["']/gi)];
+  for (const sm of srcsetMatches) {
+    const parts = sm[1]
+      .split(',')
+      .map((s) => s.trim().split(/\s+/)[0])
+      .filter(Boolean);
+    if (parts.length) {
+      candidates.push(parts[parts.length - 1]);
+    }
+  }
+
+  const valid = [];
+  for (const raw of candidates) {
+    const full = resolveUrl(raw, baseUrl);
+    if (full && !isJunkImage(full)) {
+      valid.push(full);
+    }
+  }
+  return valid;
+}
+
 async function extractDirectFromWebpage(articleUrl) {
   try {
-    const html = await fetchTextWithTimeout(articleUrl, 10000);
+    const html = await fetchTextWithTimeout(articleUrl, 12000);
 
-    // A) og:image / twitter:image axtarışı (hər iki atribut sırasını tutur)
     const metaPatterns = [
       /<meta[^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["']/i
@@ -190,27 +220,52 @@ async function extractDirectFromWebpage(articleUrl) {
       }
     }
 
-    // Meta şəkil yoxdursa, məqalə daxilindəki ilk böyük <img> teqini götür
     if (!thumbnail) {
-      const imgMatches = [...html.matchAll(/<img[^>]+(?:src|data-src|data-lazy-src)=["']([^"']+)["'][^>]*>/gi)];
-      for (const m of imgMatches) {
-        const candidate = resolveUrl(m[1], articleUrl);
-        if (candidate && !isJunkImage(candidate)) {
-          thumbnail = candidate;
-          break;
+      const ldMatches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+      for (const lm of ldMatches) {
+        const urlMatch = lm[1].match(/"(?:url|contentUrl|thumbnailUrl)"\s*:\s*"(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i);
+        if (urlMatch && urlMatch[1]) {
+          const candidate = resolveUrl(urlMatch[1], articleUrl);
+          if (candidate && !isJunkImage(candidate)) {
+            thumbnail = candidate;
+            break;
+          }
         }
       }
     }
 
-    // B) Səhifədəki bütün məqalə abzaslarını (<p>) çıxar
-    const cleanedHtml = html
+    const articleMatch =
+      html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ||
+      html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    const contentScope = (articleMatch ? articleMatch[1] : html)
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<(header|nav|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
 
+    const inlineImages = [];
+    const seenImgs = new Set();
+    if (thumbnail) seenImgs.add(thumbnail);
+
+    const mediaTags = [...contentScope.matchAll(/<(?:img|source)\b[^>]*>/gi)];
+    for (const tag of mediaTags) {
+      const urls = extractAllImageUrls(tag[0], articleUrl);
+      for (const u of urls) {
+        if (!seenImgs.has(u)) {
+          seenImgs.add(u);
+          inlineImages.push(u);
+        }
+        if (inlineImages.length >= 10) break;
+      }
+      if (inlineImages.length >= 10) break;
+    }
+
+    if (!thumbnail && inlineImages.length > 0) {
+      thumbnail = inlineImages[0];
+    }
+
     const seenParas = new Set();
     const paragraphs = [];
-    const pMatches = [...cleanedHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
+    const pMatches = [...contentScope.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
 
     for (const pm of pMatches) {
       const text = stripHtml(pm[1]);
@@ -225,9 +280,9 @@ async function extractDirectFromWebpage(articleUrl) {
     }
 
     const fullBody = paragraphs.join('\n\n');
-    return { thumbnail, fullBody };
+    return { thumbnail, inlineImages, fullBody };
   } catch {
-    return { thumbnail: '', fullBody: '' };
+    return { thumbnail: '', inlineImages: [], fullBody: '' };
   }
 }
 
@@ -259,7 +314,6 @@ async function run() {
   const weekCutoffMs = nowMs - MAX_AGE_MS;
 
   const sites = readJsonSafe(SITES_PATH, []);
-  // Əvvəlki qısa və ya şəkilsiz yazıları təmizləyib yenidən tam yükləmək üçün yalnız son 7 günü saxla
   const existingArticles = readJsonSafe(ARTICLES_PATH, []).filter(
     (a) => isWithinLastWeek(a.publishedAt || a.date, weekCutoffMs) && a.image && (a.body || '').length > 250
   );
@@ -290,22 +344,24 @@ async function run() {
         seenLinks.add(item.link);
         seenTitles.add(normTitle);
 
-        // 1. Varsa Render API-ni yoxla
         const apiData = await enrichWithRenderApi(item.link);
         const rawDate = apiData?.head?.published_time || item.pubDate;
         if (!isWithinLastWeek(rawDate, weekCutoffMs)) continue;
 
         let finalImage = apiData?.thumbnail_url || item.image || '';
         let finalBody = apiData?.deep_data?.pageContent || '';
+        let inlineImages = [];
 
-        // 2. Əgər şəkil yoxdursa və ya mətn 300 simvoldan qısadırsa, birbaşa səhifəyə girib tam çıxar
-        if (!finalImage || finalBody.length < 300) {
+        if (!finalImage || finalBody.length < 300 || inlineImages.length === 0) {
           const direct = await extractDirectFromWebpage(item.link);
           if (!finalImage && direct.thumbnail) {
             finalImage = direct.thumbnail;
           }
           if (direct.fullBody && direct.fullBody.length > finalBody.length) {
             finalBody = direct.fullBody;
+          }
+          if (Array.isArray(direct.inlineImages) && direct.inlineImages.length > 0) {
+            inlineImages = direct.inlineImages;
           }
         }
 
@@ -324,6 +380,7 @@ async function run() {
           category: site.category || 'Top Stories',
           url: item.link,
           image: finalImage,
+          images: inlineImages,
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
           summary: finalSummary,
