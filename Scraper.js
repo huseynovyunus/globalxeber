@@ -5,12 +5,15 @@ const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const ARTICLES_PATH = path.join(ROOT_DIR, 'articles.json');
 
-// Render-dəki API ünvanın (məs: https://senin-servisin.onrender.com)
+// Render-dəki API ünvanın (varsa)
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-const MAX_ITEMS_PER_SITE = 5;
-const MAX_TOTAL_ARTICLES = 60;
+// Son 7 gün (1 həftə) ərzində olan məlumatlar üçün tənzimləmələr
+const MAX_AGE_DAYS = 7;
+const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+const MAX_ITEMS_PER_SITE = 25;
+const MAX_TOTAL_ARTICLES = 150;
 
 function decodeXml(str = '') {
   return String(str)
@@ -48,28 +51,53 @@ function extractImageFromItem(itemXml = '') {
   return '';
 }
 
-function parseRssItems(xmlText = '') {
-  const blocks = [...xmlText.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+function parseFeedItems(xmlText = '') {
+  // Həm standart RSS (<item>), həm də Atom (<entry>) formatlarını dəstəkləyir
+  const rssBlocks = [...xmlText.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+  const atomBlocks = [...xmlText.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)];
+  const blocks = rssBlocks.length ? rssBlocks : atomBlocks;
+
   return blocks
     .map((b) => {
       const itemXml = b[1] || '';
       const title = stripHtml((itemXml.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
-      const link = decodeXml((itemXml.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '');
+
+      const linkTag = (itemXml.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '';
+      const linkHref = (itemXml.match(/<link\b[^>]*href=["']([^"']+)["']/i) || [])[1] || '';
+      const link = decodeXml(linkTag || linkHref);
+
       const rawDesc =
         (itemXml.match(/<content:encoded\b[^>]*>([\s\S]*?)<\/content:encoded>/i) || [])[1] ||
         (itemXml.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i) || [])[1] ||
+        (itemXml.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i) || [])[1] ||
+        (itemXml.match(/<content\b[^>]*>([\s\S]*?)<\/content>/i) || [])[1] ||
         '';
       const summary = stripHtml(rawDesc);
-      const pubDate = decodeXml((itemXml.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
+
+      const pubDate = decodeXml(
+        (itemXml.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] ||
+        (itemXml.match(/<published\b[^>]*>([\s\S]*?)<\/published>/i) || [])[1] ||
+        (itemXml.match(/<updated\b[^>]*>([\s\S]*?)<\/updated>/i) || [])[1] ||
+        (itemXml.match(/<dc:date\b[^>]*>([\s\S]*?)<\/dc:date>/i) || [])[1] ||
+        ''
+      );
+
       const image = extractImageFromItem(itemXml);
       return { title, link, summary, image, pubDate };
     })
     .filter((x) => x.title && x.link);
 }
 
+function isWithinLastWeek(dateStr, cutoffMs) {
+  if (!dateStr) return true; // Tarix göstərilməyibsə buraxırıq
+  const parsedMs = Date.parse(dateStr);
+  if (Number.isNaN(parsedMs)) return true;
+  return parsedMs >= cutoffMs;
+}
+
 async function fetchRss(url) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 14000);
   try {
     const res = await fetch(url, {
       signal: controller.signal,
@@ -82,7 +110,6 @@ async function fetchRss(url) {
   }
 }
 
-// Sənin Render API-inə sorğu göndərib tam məqalə və əsas şəkli çəkir
 async function enrichWithRenderApi(articleUrl) {
   if (!SCRAPER_API_URL) return null;
   const controller = new AbortController();
@@ -127,9 +154,20 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
+function parseTimestamp(dateStr) {
+  const ms = Date.parse(dateStr || '');
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
 async function run() {
+  const nowMs = Date.now();
+  const weekCutoffMs = nowMs - MAX_AGE_MS;
+
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingArticles = readJsonSafe(ARTICLES_PATH, []);
+  // Köhnə (7 gündən əvvəlki) yazıları da təmizləyib yalnız son 1 həftəni saxlayırıq
+  const existingArticles = readJsonSafe(ARTICLES_PATH, []).filter((a) =>
+    isWithinLastWeek(a.publishedAt || a.date, weekCutoffMs)
+  );
 
   const seenLinks = new Set(
     existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
@@ -145,48 +183,56 @@ async function run() {
 
     try {
       const xml = await fetchRss(site.rss);
-      const items = parseRssItems(xml).slice(0, MAX_ITEMS_PER_SITE);
+      const recentItems = parseFeedItems(xml)
+        .filter((item) => isWithinLastWeek(item.pubDate, weekCutoffMs))
+        .slice(0, MAX_ITEMS_PER_SITE);
 
-      for (let idx = 0; idx < items.length; idx++) {
-        const item = items[idx];
+      for (let idx = 0; idx < recentItems.length; idx++) {
+        const item = recentItems[idx];
         const normTitle = item.title.toLowerCase();
         if (seenLinks.has(item.link) || seenTitles.has(normTitle)) continue;
 
         seenLinks.add(item.link);
         seenTitles.add(normTitle);
 
-        // Əgər SCRAPER_API_URL verilibsə, Render API-indən tam mətn və HD şəkil al
         const apiData = await enrichWithRenderApi(item.link);
+        const rawDate = apiData?.head?.published_time || item.pubDate;
+
+        // API dəqiq tarix qaytardısa, bir daha son 7 gün yoxlaması et
+        if (!isWithinLastWeek(rawDate, weekCutoffMs)) continue;
 
         const finalTitle = apiData?.name || item.title;
         const finalSummary = apiData?.description || item.summary;
         const finalBody = apiData?.deep_data?.pageContent || item.summary || `${finalTitle} — ${site.name}`;
         const finalImage = apiData?.thumbnail_url || item.image;
-        const finalDate = formatDate(apiData?.head?.published_time || item.pubDate);
+        const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
 
-        const ts = Date.now() - idx * 1000;
         newlyCollected.push({
-          id: `art-${ts}-${Math.random().toString(36).slice(2, 6)}`,
+          id: `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`,
           sourceName: site.name,
           title: finalTitle,
           category: site.category || 'Top Stories',
           url: item.link,
           image: finalImage,
-          date: finalDate,
+          date: formatDate(rawDate),
+          publishedAt: new Date(itemTs).toISOString(),
           summary: finalSummary.slice(0, 220),
           body: finalBody
         });
       }
 
-      console.log(`[OK] ${site.name}`);
+      console.log(`[OK] ${site.name} (son 7 gün üzrə yoxlanıldı)`);
     } catch (err) {
       console.warn(`[WARN] ${site.name}: ${err.message}`);
     }
   }
 
-  const merged = [...newlyCollected, ...existingArticles].slice(0, MAX_TOTAL_ARTICLES);
+  const merged = [...newlyCollected, ...existingArticles]
+    .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
+    .slice(0, MAX_TOTAL_ARTICLES);
+
   fs.writeFileSync(ARTICLES_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
-  console.log(`Added ${newlyCollected.length} new items. Total: ${merged.length}`);
+  console.log(`Son 7 gün üzrə ${newlyCollected.length} yeni məlumat əlavə olundu. Cəmi: ${merged.length}`);
 }
 
 run();
