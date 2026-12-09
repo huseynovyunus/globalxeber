@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>24NEWSGLOBAL — Web Directory</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -23,6 +24,9 @@
       width: 100% !important;
       height: 100% !important;
       object-fit: cover;
+    }
+    img {
+      image-rendering: -webkit-optimize-contrast;
     }
   </style>
 </head>
@@ -231,7 +235,6 @@
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Köhnə keşlənmiş saxta/nümunə kartları təmizlə
     try { localStorage.removeItem('single_site_articles_v1'); } catch {}
 
     const HERO_AUTO_INTERVAL = 5000;
@@ -244,13 +247,17 @@
 
     const CATEGORY_META = [
       { name: 'All', label: 'Home' },
-      { name: 'Lifestyle', label: 'Lifestyle' },
-      { name: 'World', label: 'World' },
       { name: 'Top Stories', label: 'Top Stories' },
-      { name: 'Politics', label: 'Politics' },
-      { name: 'Economy', label: 'Economy' },
+      { name: 'World', label: 'World' },
       { name: 'Technology', label: 'Technology' },
-      { name: 'Sports', label: 'Sports' }
+      { name: 'Economy', label: 'Economy' },
+      { name: 'Sports', label: 'Sports' },
+      { name: 'Science', label: 'Science' },
+      { name: 'Lifestyle', label: 'Lifestyle' },
+      { name: 'Entertainment', label: 'Entertainment' },
+      { name: 'Crypto', label: 'Crypto' },
+      { name: 'Auto', label: 'Auto' },
+      { name: 'Travel', label: 'Travel' }
     ];
 
     const CATEGORY_ALIASES = {
@@ -259,8 +266,39 @@
       'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
       politics: ['politics', 'siyasət', 'siyaset'],
       economy: ['economy', 'iqtisadiyyat', 'iqtisadiyat', 'business', 'biznes'],
-      technology: ['technology', 'tech', 'texnologiya', 'science', 'elm'],
-      sports: ['sports', 'sport', 'idman', 'i̇dman']
+      technology: ['technology', 'tech', 'texnologiya'],
+      science: ['science', 'elm'],
+      sports: ['sports', 'sport', 'idman', 'i̇dman'],
+      entertainment: ['entertainment', 'mədəniyyət', 'şou'],
+      crypto: ['crypto', 'kripto', 'blockchain'],
+      auto: ['auto', 'avto', 'cars'],
+      travel: ['travel', 'səyahət', 'seyahet']
+    };
+
+    // Kiçik ölçülü şəkli böyük ekrana dartıb bulanıqlaşdırmamaq üçün ağıllı şəkil tənzimləyicisi
+    window.handleSmartImageLoad = (imgEl, bgEl) => {
+      if (!imgEl) return;
+      const w = imgEl.naturalWidth || 0;
+      const h = imgEl.naturalHeight || 0;
+
+      // Əgər çox kiçik/zibil pikseldirsə gizlət
+      if (w > 0 && w < 220) {
+        const container = imgEl.closest('figure, .card-img-wrap');
+        if (container) container.classList.add('hidden');
+        else imgEl.classList.add('hidden');
+        return;
+      }
+
+      // Əgər şəkil orta ölçülüdürsə (məsələn 300-680px), 950px-ə dartıb pikselləşdirmə:
+      // Öz kəskin ölçüsündə mərkəzdə saxla, arxada isə özünün bulanıq fonunu göstər
+      if (w > 0 && w < 680) {
+        imgEl.classList.remove('w-full', 'h-full', 'object-cover');
+        imgEl.classList.add('relative', 'z-[1]', 'max-w-full', 'max-h-full', 'w-auto', 'h-auto', 'mx-auto', 'object-contain', 'shadow-lg');
+        if (bgEl) {
+          bgEl.style.backgroundImage = `url("${imgEl.currentSrc || imgEl.src}")`;
+          bgEl.classList.remove('hidden');
+        }
+      }
     };
 
     function normalizeCategoryKey(val) {
@@ -555,7 +593,7 @@
       const header = document.getElementById('mainHeader');
       if (forceRecalc || !fixedHeroHeight) {
         const headerH = header ? (header.offsetHeight || 100) : 100;
-        fixedHeroHeight = Math.max(360, window.innerHeight - headerH - 6);
+        fixedHeroHeight = Math.min(520, Math.max(360, window.innerHeight - headerH - 6));
       }
 
       if (heroArticle) {
@@ -615,6 +653,10 @@
         }
       }
 
+      const extraImages = Array.isArray(raw.images)
+        ? raw.images.filter((u) => isLikelyImageUrl(u) && !mediaList.some((m) => m.url === u))
+        : [];
+
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const previewIframe = !embedHtml && raw.embedPreview && siteUrl
         ? `<iframe src="${esc(siteUrl)}" title="${esc(raw.title || 'Website preview')}" class="w-full h-full bg-white" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>`
@@ -646,8 +688,8 @@
       const lowCat = cleanCategory.toLowerCase();
       if (['agenda', 'gündəm', 'gundem'].includes(lowCat)) {
         cleanCategory = 'World';
-      } else if (['science', 'elm'].includes(lowCat)) {
-        cleanCategory = 'Technology';
+      } else if (['elm'].includes(lowCat)) {
+        cleanCategory = 'Science';
       } else if (['health', 'wellness', 'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'].includes(lowCat)) {
         cleanCategory = 'Lifestyle';
       }
@@ -665,6 +707,7 @@
         isHeadline: Boolean(raw.isHeadline),
         heroOrder: Number(raw.heroOrder || 0),
         media: mediaList,
+        extraImages,
         videoUrl: rawVideoUrl,
         embedHtml
       };
@@ -794,20 +837,22 @@
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           ${hasVideo ? '' : `onclick="openArticle('${esc(heroItem.id)}')"`}
-          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229] flex items-center justify-center">
           ${hasVideo ? `
             <div class="absolute inset-0 w-full h-full bg-black z-0">
               ${safeEmbed}
             </div>
           ` : (heroImg ? `
-            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}"
+            <div class="hero-blur-bg hidden absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-45 pointer-events-none"></div>
+            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
               class="absolute inset-0 w-full h-full object-cover object-center"
+              onload="handleSmartImageLoad(this, this.previousElementSibling)"
               onerror="this.classList.add('hidden')" />
           ` : '')}
 
           ${hasVideo ? `
             <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none z-10"></div>
-            <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none">
+            <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none w-full self-start">
               <button type="button" onclick="openArticle('${esc(heroItem.id)}')"
                 class="pointer-events-auto text-left text-xs sm:text-base lg:text-lg font-bold leading-snug text-white hover:text-sky-300 line-clamp-1 drop-shadow cursor-pointer transition">
                 ${esc(heroItem.title)}
@@ -817,9 +862,9 @@
               </span>
             </div>
           ` : `
-            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none z-10"></div>
 
-            <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
+            <div class="relative z-20 w-full h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
               <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
                 ${esc(heroItem.title)}
               </h1>
@@ -859,9 +904,9 @@
       return `
         <article onclick="openArticle('${esc(item.id)}')"
           class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
-          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+          <div class="card-img-wrap relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
-              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
+              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer"
                 class="w-full h-full object-cover object-center"
                 onerror="this.classList.add('hidden')" />
               <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
@@ -1136,7 +1181,7 @@
       }
     }
 
-    function renderArticleBodyWithMidAd(bodyText) {
+    function renderArticleBodyWithMidAd(bodyText, extraImages = []) {
       const bodyEl = document.getElementById('artBody');
       if (!bodyEl) return;
 
@@ -1145,18 +1190,35 @@
         .map((p) => p.trim())
         .filter(Boolean);
 
-      if (paragraphs.length >= 4) {
-        const splitIdx = 2;
-        const firstPart = paragraphs.slice(0, splitIdx).map((p) => `<p>${esc(p)}</p>`).join('');
-        const secondPart = paragraphs.slice(splitIdx).map((p) => `<p>${esc(p)}</p>`).join('');
-        bodyEl.innerHTML = `${firstPart}<div id="adSlotArtMid" class="hidden w-full my-2"></div>${secondPart}`;
+      let imgCursor = 0;
+      const chunks = [];
 
-        const adMidEl = document.getElementById('adSlotArtMid');
-        if (adMidEl) {
-          mountAdSlot(adMidEl, 'artMid', 'fluid', 'in-article');
+      paragraphs.forEach((p, idx) => {
+        chunks.push(`<p>${esc(p)}</p>`);
+
+        if (idx === 1 && paragraphs.length >= 4) {
+          chunks.push(`<div id="adSlotArtMid" class="hidden w-full my-2"></div>`);
         }
-      } else {
-        bodyEl.innerHTML = paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
+
+        // Hər 2 abzasdan bir məqalənin ortasındakı şəkli yerləşdir
+        if ((idx + 1) % 2 === 0 && imgCursor < extraImages.length) {
+          const inlineUrl = extraImages[imgCursor++];
+          chunks.push(`
+            <figure class="my-4 w-full overflow-hidden bg-[#081229]/5 dark:bg-[#081229] flex items-center justify-center">
+              <img src="${esc(inlineUrl)}" alt="Article photo" loading="lazy" referrerpolicy="no-referrer"
+                class="max-w-full max-h-[480px] w-auto h-auto mx-auto object-contain"
+                onload="if(this.naturalWidth && this.naturalWidth < 250) this.closest('figure').classList.add('hidden')"
+                onerror="this.closest('figure').classList.add('hidden')" />
+            </figure>
+          `);
+        }
+      });
+
+      bodyEl.innerHTML = chunks.join('');
+
+      const adMidEl = document.getElementById('adSlotArtMid');
+      if (adMidEl) {
+        mountAdSlot(adMidEl, 'artMid', 'fluid', 'in-article');
       }
     }
 
@@ -1216,9 +1278,11 @@
       const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure ${heightStyle} class="article-hero-media w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
-          <img src="${esc(m.url)}" alt="${esc(art.title)}"
+        <figure ${heightStyle} class="article-hero-media relative w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229] flex items-center justify-center">
+          <div class="hidden absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-45 pointer-events-none"></div>
+          <img src="${esc(m.url)}" alt="${esc(art.title)}" referrerpolicy="no-referrer"
             class="w-full h-full object-cover object-center"
+            onload="handleSmartImageLoad(this, this.previousElementSibling)"
             onerror="this.closest('figure').classList.add('hidden')" />
         </figure>
       `).join('');
@@ -1232,7 +1296,7 @@
 
       mountAdSlot(document.getElementById('adSlotArtTopInner'), 'artTop', 'auto');
 
-      renderArticleBodyWithMidAd(art.body || art.summary || '');
+      renderArticleBodyWithMidAd(art.body || art.summary || '', art.extraImages || []);
 
       mountAdSlot(document.getElementById('adSlotArtBottomInner'), 'artBottom', 'auto');
 
