@@ -56,13 +56,23 @@ function resolveUrl(rawUrl, baseUrl) {
 
 function isJunkImage(url = '') {
   const low = url.toLowerCase();
-  if (low.includes('/wp-content/uploads/')) return false;
+  if (low.includes('/wp-content/uploads/')) {
+    if (/-\d{2,3}x\d{2,3}\.(jpg|jpeg|png|webp)/i.test(low)) return true;
+    return false;
+  }
 
-  return [
-    'logo', 'icon', 'favicon', 'avatar', 'spinner', 'loader',
-    'placeholder', 'nophoto', 'no-photo', '1x1',
-    'pixel', 'doubleclick', 'sprite', '.svg'
-  ].some((k) => low.includes(k));
+  const badWords = [
+    'logo', 'favicon', 'avatar', 'spinner', 'loader',
+    'placeholder', 'nophoto', 'no-photo', '1x1', 'pixel',
+    'doubleclick', 'sprite', '.svg', 'icon', 'badge', 'button',
+    'author', 'profile', 'share', 'social', 'ad-banner', 'promo'
+  ];
+  if (badWords.some((k) => low.includes(k))) return true;
+
+  const smallDimMatch = low.match(/[?&](?:w|width|h|height)=(\d{1,2}|1[0-4]\d)(?:&|$)/);
+  if (smallDimMatch) return true;
+
+  return false;
 }
 
 function extractImageFromItem(itemXml = '', baseUrl = '') {
