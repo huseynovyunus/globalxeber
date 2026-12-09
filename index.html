@@ -25,9 +25,6 @@
       height: 100% !important;
       object-fit: cover;
     }
-    img {
-      image-rendering: -webkit-optimize-contrast;
-    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
@@ -275,31 +272,36 @@
       travel: ['travel', 'səyahət', 'seyahet']
     };
 
-    // Kiçik ölçülü şəkli böyük ekrana dartıb bulanıqlaşdırmamaq üçün ağıllı şəkil tənzimləyicisi
-    window.handleSmartImageLoad = (imgEl, bgEl) => {
-      if (!imgEl) return;
-      const w = imgEl.naturalWidth || 0;
-      const h = imgEl.naturalHeight || 0;
+    // Eyni şəklin fərqli ölçülü/CDN variantlarını tanımaq üçün dəqiq açar çıxarışı
+    function getNormalizedImageSignature(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        // Fayl adının özünü və son hissəsini təmizlə (məs: -1200x800, -scaled, _small və s.)
+        const parts = u.pathname.toLowerCase().split('/').filter(Boolean);
+        const fileName = (parts[parts.length - 1] || '')
+          .replace(/-\d{2,4}x\d{2,4}(?=\.[a-z0-9]+$)/i, '')
+          .replace(/-(?:scaled|large|medium|small|thumb|thumbnail|original|full|crop|hero|lead)(?=\.[a-z0-9]+$)/i, '')
+          .replace(/\.[a-z0-9]+$/i, '');
 
-      // Əgər çox kiçik/zibil pikseldirsə gizlət
-      if (w > 0 && w < 220) {
-        const container = imgEl.closest('figure, .card-img-wrap');
-        if (container) container.classList.add('hidden');
-        else imgEl.classList.add('hidden');
-        return;
-      }
-
-      // Əgər şəkil orta ölçülüdürsə (məsələn 300-680px), 950px-ə dartıb pikselləşdirmə:
-      // Öz kəskin ölçüsündə mərkəzdə saxla, arxada isə özünün bulanıq fonunu göstər
-      if (w > 0 && w < 680) {
-        imgEl.classList.remove('w-full', 'h-full', 'object-cover');
-        imgEl.classList.add('relative', 'z-[1]', 'max-w-full', 'max-h-full', 'w-auto', 'h-auto', 'mx-auto', 'object-contain', 'shadow-lg');
-        if (bgEl) {
-          bgEl.style.backgroundImage = `url("${imgEl.currentSrc || imgEl.src}")`;
-          bgEl.classList.remove('hidden');
+        // Əgər fayl adı mənalı uzunluqdadırsa (məsələn >= 6 simvol), birbaşa fayl adı ilə müqayisə et
+        if (fileName.length >= 6 && !/^(image|photo|img|pic|default|cover)\d*$/.test(fileName)) {
+          return `${u.hostname.toLowerCase()}::${fileName}`;
         }
+
+        const cleanPath = u.pathname
+          .toLowerCase()
+          .replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+$)/i, '')
+          .replace(/-scaled(?=\.[a-z]+$)/i, '')
+          .replace(/\/resize\/\d+\//i, '/')
+          .replace(/\/w_\d+(,|\b)/i, '/')
+          .replace(/\/width\/\d+\//i, '/');
+        return `${u.hostname.toLowerCase()}::${cleanPath}`;
+      } catch {
+        return s.toLowerCase().split('?')[0];
       }
-    };
+    }
 
     function normalizeCategoryKey(val) {
       const low = String(val || '').trim().toLowerCase();
@@ -593,7 +595,7 @@
       const header = document.getElementById('mainHeader');
       if (forceRecalc || !fixedHeroHeight) {
         const headerH = header ? (header.offsetHeight || 100) : 100;
-        fixedHeroHeight = Math.min(520, Math.max(360, window.innerHeight - headerH - 6));
+        fixedHeroHeight = Math.min(540, Math.max(360, window.innerHeight - headerH - 6));
       }
 
       if (heroArticle) {
@@ -653,9 +655,27 @@
         }
       }
 
-      const extraImages = Array.isArray(raw.images)
-        ? raw.images.filter((u) => isLikelyImageUrl(u) && !mediaList.some((m) => m.url === u))
-        : [];
+      // Yalnız 1 əsas şəkil saxla ki, yuxarıda təkrarlanmasın
+      if (mediaList.length > 1) {
+        mediaList = [mediaList[0]];
+      }
+
+      // Əsas şəkillə eyni olan bütün dublikatları (fərqli ölçülər daxil) təmizlə
+      const usedSignatures = new Set(
+        mediaList.map((m) => getNormalizedImageSignature(m.url)).filter(Boolean)
+      );
+
+      const extraImages = [];
+      if (Array.isArray(raw.images)) {
+        for (const imgUrl of raw.images) {
+          if (!isLikelyImageUrl(imgUrl)) continue;
+          const sig = getNormalizedImageSignature(imgUrl);
+          if (sig && !usedSignatures.has(sig)) {
+            usedSignatures.add(sig);
+            extraImages.push(imgUrl);
+          }
+        }
+      }
 
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const previewIframe = !embedHtml && raw.embedPreview && siteUrl
@@ -837,22 +857,20 @@
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
           ${hasVideo ? '' : `onclick="openArticle('${esc(heroItem.id)}')"`}
-          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229] flex items-center justify-center">
+          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229]">
           ${hasVideo ? `
             <div class="absolute inset-0 w-full h-full bg-black z-0">
               ${safeEmbed}
             </div>
           ` : (heroImg ? `
-            <div class="hero-blur-bg hidden absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-45 pointer-events-none"></div>
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
               class="absolute inset-0 w-full h-full object-cover object-center"
-              onload="handleSmartImageLoad(this, this.previousElementSibling)"
               onerror="this.classList.add('hidden')" />
           ` : '')}
 
           ${hasVideo ? `
             <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none z-10"></div>
-            <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none w-full self-start">
+            <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none">
               <button type="button" onclick="openArticle('${esc(heroItem.id)}')"
                 class="pointer-events-auto text-left text-xs sm:text-base lg:text-lg font-bold leading-snug text-white hover:text-sky-300 line-clamp-1 drop-shadow cursor-pointer transition">
                 ${esc(heroItem.title)}
@@ -862,9 +880,9 @@
               </span>
             </div>
           ` : `
-            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none z-10"></div>
+            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
 
-            <div class="relative z-20 w-full h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
+            <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
               <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
                 ${esc(heroItem.title)}
               </h1>
@@ -904,7 +922,7 @@
       return `
         <article onclick="openArticle('${esc(item.id)}')"
           class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
-          <div class="card-img-wrap relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer"
                 class="w-full h-full object-cover object-center"
@@ -1200,14 +1218,13 @@
           chunks.push(`<div id="adSlotArtMid" class="hidden w-full my-2"></div>`);
         }
 
-        // Hər 2 abzasdan bir məqalənin ortasındakı şəkli yerləşdir
-        if ((idx + 1) % 2 === 0 && imgCursor < extraImages.length) {
+        // Hər 3 abzasdan bir yalnız fərqli məqalə daxili şəkli göstər
+        if ((idx + 1) % 3 === 0 && imgCursor < extraImages.length) {
           const inlineUrl = extraImages[imgCursor++];
           chunks.push(`
-            <figure class="my-4 w-full overflow-hidden bg-[#081229]/5 dark:bg-[#081229] flex items-center justify-center">
-              <img src="${esc(inlineUrl)}" alt="Article photo" loading="lazy" referrerpolicy="no-referrer"
-                class="max-w-full max-h-[480px] w-auto h-auto mx-auto object-contain"
-                onload="if(this.naturalWidth && this.naturalWidth < 250) this.closest('figure').classList.add('hidden')"
+            <figure class="my-4 w-full overflow-hidden bg-[#081229]">
+              <img src="${esc(inlineUrl)}" alt="Article image" loading="lazy" referrerpolicy="no-referrer"
+                class="w-full max-h-[480px] object-cover object-center"
                 onerror="this.closest('figure').classList.add('hidden')" />
             </figure>
           `);
@@ -1277,15 +1294,14 @@
 
       const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
       const safeEmbed = sanitizeEmbed(art.embedHtml);
-      const mediaItems = (art.media || []).filter((m) => m?.url).map((m) => `
-        <figure ${heightStyle} class="article-hero-media relative w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229] flex items-center justify-center">
-          <div class="hidden absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-45 pointer-events-none"></div>
-          <img src="${esc(m.url)}" alt="${esc(art.title)}" referrerpolicy="no-referrer"
+      const primaryMedia = art.media?.[0];
+      const mediaItems = primaryMedia?.url ? `
+        <figure ${heightStyle} class="article-hero-media w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="${esc(primaryMedia.url)}" alt="${esc(art.title)}" referrerpolicy="no-referrer"
             class="w-full h-full object-cover object-center"
-            onload="handleSmartImageLoad(this, this.previousElementSibling)"
             onerror="this.closest('figure').classList.add('hidden')" />
         </figure>
-      `).join('');
+      ` : '';
 
       const embedBlock = safeEmbed
         ? `<div class="w-full rounded-none overflow-hidden bg-white dark:bg-[#091226] p-3">${safeEmbed}</div>`
