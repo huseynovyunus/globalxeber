@@ -56,12 +56,18 @@ function upgradeImageQuality(url = '') {
   if (!url) return '';
   let upgraded = url;
 
-  // Query parametrlərində kiçik width/w ölçüsünü böyütməyə çalış
+  // BBC ichef.bbci.co.uk şəkillərini 240/480-dən 1024 HD ölçüyə qaldır
+  upgraded = upgraded
+    .replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2')
+    .replace(/\/resize\/\d{2,3}\//i, '/resize/1200/')
+    .replace(/\/w_\d{2,3}(,|\b)/i, '/w_1200$1')
+    .replace(/\/width\/\d{2,3}\//i, '/width/1200/');
+
   try {
     const u = new URL(upgraded);
     for (const key of ['w', 'width', 'size']) {
       const val = u.searchParams.get(key);
-      if (val && /^\d+$/.test(val) && Number(val) > 0 && Number(val) < 800) {
+      if (val && /^\d+$/.test(val) && Number(val) > 0 && Number(val) < 1000) {
         u.searchParams.set(key, '1200');
       }
     }
@@ -74,7 +80,6 @@ function upgradeImageQuality(url = '') {
 function isBadImage(url = '') {
   const low = url.toLowerCase();
 
-  // Kiçik miniatür ölçülərini rədd et (məsələn 150x150, 320x180, 480x270)
   const sizeSuffix = low.match(/-(\d{1,3})x(\d{1,3})\.(jpg|jpeg|png|webp)(?:$|\?)/i);
   if (sizeSuffix) {
     const w = Number(sizeSuffix[1]);
@@ -82,19 +87,12 @@ function isBadImage(url = '') {
     if (w < 600 || h < 320) return true;
   }
 
-  // URL yolunda açıq kiçik ölçü göstəriciləri varsa rədd et
-  const pathSizeMatch = low.match(/\/(?:thumb|thumbs|thumbnail|small|tiny|xs|sm|w_\d{1,2}|w_[1-5]\d\d)(?:\/|_|-)/);
-  if (pathSizeMatch) return true;
-
-  const smallParam = low.match(/[?&](?:w|width|h|height)=(\d{1,3})(?:&|$)/);
-  if (smallParam && Number(smallParam[1]) < 600) return true;
-
   const badTokens = [
     'logo', 'favicon', 'avatar', 'spinner', 'loader', 'loading',
     'placeholder', 'nophoto', 'no-photo', 'no_image', 'default-image',
     '1x1', 'pixel', 'tracking', 'doubleclick', 'googlesyndication',
     'sprite', '.svg', 'icon', 'badge', 'button', 'author', 'profile',
-    'share', 'social', 'promo', 'banner-ad', 'advert', 'live-photo-icon'
+    'share', 'social', 'promo', 'banner-ad', 'advert'
   ];
 
   return badTokens.some((token) => low.includes(token));
@@ -103,9 +101,9 @@ function isBadImage(url = '') {
 function extractImageFromItem(itemXml = '', baseUrl = '') {
   const patterns = [
     /<media:content[^>]+url=["']([^"']+)["']/i,
-    /<media:thumbnail[^>]+url=["']([^"']+)["']/i,
     /<enclosure[^>]+url=["']([^"']+)["'][^>]*type=["']image\//i,
     /<enclosure[^>]+url=["']([^"']+)["']/i,
+    /<media:thumbnail[^>]+url=["']([^"']+)["']/i,
     /<img[^>]+src=["']([^"']+)["']/i
   ];
   for (const re of patterns) {
@@ -203,53 +201,6 @@ async function enrichWithRenderApi(articleUrl) {
   }
 }
 
-function pickBestFromSrcset(srcsetValue = '', baseUrl = '') {
-  const entries = srcsetValue
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const tokens = part.split(/\s+/);
-      const url = upgradeImageQuality(resolveUrl(tokens[0], baseUrl));
-      const descriptor = tokens[1] || '';
-      let score = 0;
-      if (descriptor.endsWith('w')) {
-        score = parseInt(descriptor, 10) || 0;
-      } else if (descriptor.endsWith('x')) {
-        score = (parseFloat(descriptor) || 1) * 800;
-      }
-      return { url, score };
-    })
-    .filter((e) => e.url && e.score >= 600 && !isBadImage(e.url));
-
-  if (!entries.length) return '';
-  entries.sort((a, b) => b.score - a.score);
-  return entries[0].url;
-}
-
-function extractTagImages(tagHtml = '', baseUrl = '') {
-  const found = [];
-
-  const srcsetMatch = tagHtml.match(/\b(?:srcset|data-srcset)=["']([^"']+)["']/i);
-  if (srcsetMatch && srcsetMatch[1]) {
-    const bestSrcset = pickBestFromSrcset(srcsetMatch[1], baseUrl);
-    if (bestSrcset) found.push(bestSrcset);
-  }
-
-  const attrMatches = [
-    ...tagHtml.matchAll(/\b(?:src|data-src|data-lazy-src|data-original|data-hi-res-src|data-full-url)=["']([^"']+)["']/gi)
-  ];
-  for (const m of attrMatches) {
-    if (!m[1]) continue;
-    const resolved = upgradeImageQuality(resolveUrl(m[1], baseUrl));
-    if (resolved && !isBadImage(resolved) && !found.includes(resolved)) {
-      found.push(resolved);
-    }
-  }
-
-  return found;
-}
-
 async function extractDirectFromWebpage(articleUrl) {
   try {
     const html = await fetchTextWithTimeout(articleUrl, 12000);
@@ -271,48 +222,13 @@ async function extractDirectFromWebpage(articleUrl) {
       }
     }
 
-    if (!thumbnail) {
-      const ldMatches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-      for (const lm of ldMatches) {
-        const urlMatch = lm[1].match(/"(?:url|contentUrl|thumbnailUrl)"\s*:\s*"(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i);
-        if (urlMatch && urlMatch[1]) {
-          const candidate = upgradeImageQuality(resolveUrl(urlMatch[1], articleUrl));
-          if (candidate && !isBadImage(candidate)) {
-            thumbnail = candidate;
-            break;
-          }
-        }
-      }
-    }
-
     const articleMatch =
       html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ||
       html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
     const contentScope = (articleMatch ? articleMatch[1] : html)
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<(header|nav|footer|aside|form|figure\s+class=["'][^"']*ad[^"']*["'])[\s\S]*?<\/\1>/gi, ' ');
-
-    const inlineImages = [];
-    const seenImgs = new Set();
-    if (thumbnail) seenImgs.add(thumbnail);
-
-    const mediaTags = [...contentScope.matchAll(/<(?:img|source)\b[^>]*>/gi)];
-    for (const tag of mediaTags) {
-      const urls = extractTagImages(tag[0], articleUrl);
-      for (const u of urls) {
-        if (!seenImgs.has(u)) {
-          seenImgs.add(u);
-          inlineImages.push(u);
-        }
-        if (inlineImages.length >= 8) break;
-      }
-      if (inlineImages.length >= 8) break;
-    }
-
-    if (!thumbnail && inlineImages.length > 0) {
-      thumbnail = inlineImages[0];
-    }
+      .replace(/<(header|nav|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
 
     const seenParas = new Set();
     const paragraphs = [];
@@ -331,9 +247,9 @@ async function extractDirectFromWebpage(articleUrl) {
     }
 
     const fullBody = paragraphs.join('\n\n');
-    return { thumbnail, inlineImages, fullBody };
+    return { thumbnail, fullBody };
   } catch {
-    return { thumbnail: '', inlineImages: [], fullBody: '' };
+    return { thumbnail: '', fullBody: '' };
   }
 }
 
@@ -365,13 +281,20 @@ async function run() {
   const weekCutoffMs = nowMs - MAX_AGE_MS;
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingArticles = readJsonSafe(ARTICLES_PATH, []).filter(
-    (a) =>
-      isWithinLastWeek(a.publishedAt || a.date, weekCutoffMs) &&
-      a.image &&
-      !isBadImage(a.image) &&
-      (a.body || '').length > 250
-  );
+  // Köhnə kiçik 240/480 şəkilləri də avtomatik 1024 HD-yə yüksəlt
+  const existingArticles = readJsonSafe(ARTICLES_PATH, [])
+    .filter(
+      (a) =>
+        isWithinLastWeek(a.publishedAt || a.date, weekCutoffMs) &&
+        a.image &&
+        !isBadImage(a.image) &&
+        (a.body || '').length > 250
+    )
+    .map((a) => ({
+      ...a,
+      image: upgradeImageQuality(a.image),
+      images: []
+    }));
 
   const seenLinks = new Set(
     existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
@@ -403,30 +326,25 @@ async function run() {
         const rawDate = apiData?.head?.published_time || item.pubDate;
         if (!isWithinLastWeek(rawDate, weekCutoffMs)) continue;
 
-        const rssImg = upgradeImageQuality(item.image || '');
+        const direct = await extractDirectFromWebpage(item.link);
+
+        const directThumb = upgradeImageQuality(direct.thumbnail || '');
         const apiImg = upgradeImageQuality(apiData?.thumbnail_url || '');
-        let finalImage = rssImg && !isBadImage(rssImg) ? rssImg : '';
-        if (!finalImage && apiImg && !isBadImage(apiImg)) {
+        const rssImg = upgradeImageQuality(item.image || '');
+
+        let finalImage = '';
+        if (directThumb && !isBadImage(directThumb)) {
+          finalImage = directThumb;
+        } else if (apiImg && !isBadImage(apiImg)) {
           finalImage = apiImg;
+        } else if (rssImg && !isBadImage(rssImg)) {
+          finalImage = rssImg;
         }
 
         let finalBody = apiData?.deep_data?.pageContent || '';
-        let inlineImages = [];
-
-        const direct = await extractDirectFromWebpage(item.link);
-        const directThumb = upgradeImageQuality(direct.thumbnail || '');
-        if (!finalImage && directThumb && !isBadImage(directThumb)) {
-          finalImage = directThumb;
-        }
         if (direct.fullBody && direct.fullBody.length > finalBody.length) {
           finalBody = direct.fullBody;
         }
-        if (Array.isArray(direct.inlineImages) && direct.inlineImages.length > 0) {
-          inlineImages = direct.inlineImages
-            .map((img) => upgradeImageQuality(img))
-            .filter((img) => img && !isBadImage(img));
-        }
-
         if (!finalBody) {
           finalBody = item.summary || `${item.title} — ${site.name}`;
         }
@@ -442,7 +360,7 @@ async function run() {
           category: site.category || 'Top Stories',
           url: item.link,
           image: finalImage,
-          images: inlineImages,
+          images: [],
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
           summary: finalSummary,
