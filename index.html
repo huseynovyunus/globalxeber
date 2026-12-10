@@ -48,12 +48,12 @@
     #artMediaGallery .article-hero-media {
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 540px;
+      max-height: 460px;
       overflow: hidden;
     }
     @media (min-width: 640px) {
       #artMediaGallery .article-hero-media {
-        height: clamp(360px, calc(100vh - 110px), 540px);
+        height: 460px;
         aspect-ratio: auto;
       }
     }
@@ -304,7 +304,7 @@
     const CARDS_BATCH_SIZE = 24;
     let heroTimer = null;
     let isHeroHovered = false;
-    let fixedHeroHeight = null;
+    let fixedHeroHeight = 460;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -642,10 +642,8 @@
         return;
       }
 
-      const header = document.getElementById('mainHeader');
       if (forceRecalc || !fixedHeroHeight) {
-        const headerH = header ? (header.offsetHeight || 100) : 100;
-        fixedHeroHeight = Math.min(540, Math.max(360, window.innerHeight - headerH - 6));
+        fixedHeroHeight = 460;
       }
 
       if (heroArticle) {
