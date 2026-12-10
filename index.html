@@ -45,25 +45,6 @@
       height: 100% !important;
       object-fit: cover;
     }
-    #artMediaGallery .article-hero-media {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 460px;
-      overflow: hidden;
-    }
-    @media (min-width: 640px) {
-      #artMediaGallery .article-hero-media {
-        height: 460px;
-        aspect-ratio: auto;
-      }
-    }
-    #artMediaGallery .article-hero-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top;
-      display: block;
-    }
   </style>
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
@@ -304,7 +285,7 @@
     const CARDS_BATCH_SIZE = 24;
     let heroTimer = null;
     let isHeroHovered = false;
-    let fixedHeroHeight = 460;
+    let fixedHeroHeight = null;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -642,8 +623,10 @@
         return;
       }
 
+      const header = document.getElementById('mainHeader');
       if (forceRecalc || !fixedHeroHeight) {
-        fixedHeroHeight = 460;
+        const headerH = header ? (header.offsetHeight || 100) : 100;
+        fixedHeroHeight = Math.min(540, Math.max(360, window.innerHeight - headerH - 6));
       }
 
       if (heroArticle) {
@@ -1377,7 +1360,7 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
-      requestAnimationFrame(() => syncHeroViewportHeight(false));
+      syncHeroViewportHeight(false);
 
       mountAdSlot(document.getElementById('adSlotArtTopInner'), 'artTop', 'auto');
 
