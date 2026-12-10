@@ -11,7 +11,6 @@
 
     let shellHtml = await res.text();
 
-    // Ana səhifədəki nisbi yolları ../ ilə düzəlt
     shellHtml = shellHtml
       .replace(/href="\.\/index\.html"/g, 'href="../index.html"')
       .replace(/src="\.\/config\.js"/g, 'src="../config.js"')
@@ -19,8 +18,29 @@
       .replace(/const CUSTOM_ARTICLES_JSON_URL = '\.\/custom-articles\.json';/g, "const CUSTOM_ARTICLES_JSON_URL = '../custom-articles.json';")
       .replace(/\.\/news\//g, './');
 
-    // Məqalə məlumatını birbaşa window-a ötür ki, dərhal rendersin
-    const bootInjection = `<script>window.__INITIAL_SEO_ARTICLE__ = ${JSON.stringify(embeddedArticle).replace(/<\//g, '<\\/')};<\/script>`;
+    const instantLockStyle = `<style id="instant-media-lock">
+      #artMediaGallery .article-hero-media {
+        width: 100% !important;
+        aspect-ratio: 16 / 9 !important;
+        max-height: 460px !important;
+        overflow: hidden !important;
+      }
+      @media (min-width: 640px) {
+        #artMediaGallery .article-hero-media {
+          height: 460px !important;
+          aspect-ratio: auto !important;
+        }
+      }
+      #artMediaGallery .article-hero-media img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: top !important;
+        display: block !important;
+      }
+    </style>`;
+
+    const bootInjection = `${instantLockStyle}\n<script>window.__INITIAL_SEO_ARTICLE__ = ${JSON.stringify(embeddedArticle).replace(/<\//g, '<\\/')};<\/script>`;
     shellHtml = shellHtml.replace('</head>', `${bootInjection}\n</head>`);
 
     document.open();
