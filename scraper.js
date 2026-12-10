@@ -18,22 +18,6 @@ const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_ITEMS_PER_SITE = 50;
 const MAX_TOTAL_ARTICLES = 1000;
 
-const STATIC_CATEGORIES = [
-  { name: 'All', label: 'Home' },
-  { name: 'Top Stories', label: 'Top Stories' },
-  { name: 'World', label: 'World' },
-  { name: 'Politics', label: 'Politics' },
-  { name: 'Technology', label: 'Technology' },
-  { name: 'Economy', label: 'Economy' },
-  { name: 'Sports', label: 'Sports' },
-  { name: 'Science', label: 'Science' },
-  { name: 'Lifestyle', label: 'Lifestyle' },
-  { name: 'Entertainment', label: 'Entertainment' },
-  { name: 'Crypto', label: 'Crypto' },
-  { name: 'Auto', label: 'Auto' },
-  { name: 'Travel', label: 'Travel' }
-];
-
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
   'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -74,6 +58,10 @@ function escHtml(str = '') {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function safeJsonForScript(obj) {
+  return JSON.stringify(obj).replace(/<\//g, '<\\/');
 }
 
 function resolveUrl(rawUrl, baseUrl) {
@@ -332,25 +320,11 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-function buildStaticCategoriesNav(activeCategory) {
-  return STATIC_CATEGORIES.map((cat) => {
-    const isActive = String(cat.name).toLowerCase() === String(activeCategory || '').toLowerCase();
-    const href = cat.name === 'All'
-      ? '../index.html'
-      : `../index.html#category=${encodeURIComponent(cat.name)}`;
-    return `
-      <a href="${href}"
-        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition ${
-          isActive
-            ? 'bg-sky-600 text-white'
-            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60'
-        }">
-        <span>${escHtml(cat.label)}</span>
-      </a>`;
-  }).join('');
-}
-
-function buildStaticArticleHtml(article, relatedArticles) {
+/**
+ * Google botları üçün tam SEO meta teqləri + təmiz semantic məqalə HTML-i saxlayır,
+ * brauzerdə isə URL-i dəyişmədən dizaynı ../article-shell.js (index.html şablonu) ilə göstərir.
+ */
+function buildSeoDataArticleHtml(article) {
   const pageUrl = `${SITE_BASE_URL}/news/${article.slug}`;
   const description = (article.summary || article.body || article.title)
     .replace(/\s+/g, ' ')
@@ -362,27 +336,7 @@ function buildStaticArticleHtml(article, relatedArticles) {
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p>${escHtml(p)}</p>`)
-    .join('\n        ');
-
-  const relatedHtml = relatedArticles
-    .slice(0, 8)
-    .map(
-      (rel) => `
-        <a href="./${escHtml(rel.slug)}"
-          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
-          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
-            <img src="${escHtml(rel.image)}" alt="${escHtml(rel.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
-              class="w-full h-full object-cover object-top" />
-            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
-          </div>
-          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
-            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
-              ${escHtml(rel.title)}
-            </h3>
-          </div>
-        </a>`
-    )
+    .map((p) => `    <p>${escHtml(p)}</p>`)
     .join('\n');
 
   const jsonLd = {
@@ -404,6 +358,20 @@ function buildStaticArticleHtml(article, relatedArticles) {
     }
   };
 
+  const payload = {
+    id: article.id,
+    slug: article.slug,
+    title: article.title,
+    category: article.category,
+    sourceName: article.sourceName || '',
+    url: article.url || '',
+    image: article.image || '',
+    date: article.date || '',
+    publishedAt: isoDate,
+    summary: article.summary || '',
+    body: article.body || ''
+  };
+
   return `<!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -414,147 +382,31 @@ function buildStaticArticleHtml(article, relatedArticles) {
   <meta name="description" content="${escHtml(description)}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="${escHtml(pageUrl)}" />
-
-  <!-- Open Graph / Social SEO -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="${escHtml(article.title)}" />
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(pageUrl)}" />
   ${article.image ? `<meta property="og:image" content="${escHtml(article.image)}" />` : ''}
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escHtml(article.title)}" />
   <meta name="twitter:description" content="${escHtml(description)}" />
   ${article.image ? `<meta name="twitter:image" content="${escHtml(article.image)}" />` : ''}
-
-  <!-- Schema.org NewsArticle Structured Data -->
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <script>
-    tailwind.config = { darkMode: 'class' };
-    try {
-      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    } catch {}
-  </script>
-  <style>
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, 'Inter', sans-serif;
-      overflow-x: hidden;
-    }
-  </style>
+  <script type="application/ld+json">${safeJsonForScript(jsonLd)}</script>
+  <script id="article-data" type="application/json">${safeJsonForScript(payload)}</script>
+  <script src="../article-shell.js" defer></script>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
-
-  <!-- Main Header & Always-Visible Categories -->
-  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
-        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
-          <defs>
-            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="48%" stop-color="#2563eb" />
-              <stop offset="100%" stop-color="#4f46e5" />
-            </linearGradient>
-          </defs>
-          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
-          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
-          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
-        </svg>
-        <div>
-          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
-            24NEWS<span class="text-sky-400">GLOBAL</span>
-          </div>
-        </div>
-      </a>
-
-      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
-        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
-          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
-          <input type="search" name="q" placeholder="Search websites..."
-            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
-        </form>
-
-        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
-          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
-          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
-          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
-      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
-        ${buildStaticCategoriesNav(article.category)}
-      </nav>
-    </div>
-  </header>
-
-  <!-- Full Article Content -->
-  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
-    ${article.image ? `
-    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
-      <div class="w-full lg:w-9/12 mx-auto">
-        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
-          <img src="${escHtml(article.image)}" alt="${escHtml(article.title)}" referrerpolicy="no-referrer"
-            class="w-full h-full object-cover object-top" />
-        </figure>
-      </div>
-    </div>` : ''}
-
-    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
-      <div class="w-full lg:w-9/12 mx-auto space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <a href="../index.html#category=${encodeURIComponent(article.category)}" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">${escHtml(article.category)}</a>
-            <time datetime="${escHtml(isoDate)}" class="text-slate-600 dark:text-slate-300 font-medium">${escHtml(article.date)}</time>
-            ${article.sourceName ? `<span class="text-slate-500 dark:text-slate-400 font-medium">· ${escHtml(article.sourceName)}</span>` : ''}
-          </div>
-          ${article.url ? `
-          <a href="${escHtml(article.url)}" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
-            <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-          </a>` : ''}
-        </div>
-        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">${escHtml(article.title)}</h1>
-      </div>
-    </div>
-
-    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
-      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
-        ${paragraphsHtml}
-      </div>
-    </div>
-
-    ${relatedHtml ? `
-    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        ${relatedHtml}
-      </div>
-    </section>` : ''}
-  </article>
-
-  <!-- Footer -->
-  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
-        24NEWS<span class="text-sky-400">GLOBAL</span>
-      </a>
-      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
-        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
-        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
-      </nav>
-      <div>© 2026 24NEWSGLOBAL</div>
-    </div>
-  </footer>
+<body>
+  <main id="seo-article-content">
+    <article>
+      <header>
+        <p><a href="../index.html">24NEWSGLOBAL</a> · <span>${escHtml(article.category)}</span> · <time datetime="${escHtml(isoDate)}">${escHtml(article.date)}</time></p>
+        <h1>${escHtml(article.title)}</h1>
+      </header>
+      ${article.image ? `<img src="${escHtml(article.image)}" alt="${escHtml(article.title)}" />` : ''}
+${paragraphsHtml}
+    </article>
+  </main>
 </body>
 </html>`;
 }
@@ -572,10 +424,7 @@ function generateSeoFiles(allArticles) {
     }
     activeSlugs.add(art.slug);
 
-    const related = allArticles.filter(
-      (other) => other.id !== art.id && other.category === art.category
-    );
-    const htmlContent = buildStaticArticleHtml(art, related);
+    const htmlContent = buildSeoDataArticleHtml(art);
     fs.writeFileSync(path.join(NEWS_DIR, art.slug), htmlContent, 'utf8');
   }
 
@@ -606,7 +455,7 @@ function generateSeoFiles(allArticles) {
   const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
   fs.writeFileSync(ROBOTS_PATH, robotsTxt, 'utf8');
 
-  console.log(`Generated ${allArticles.length} static SEO pages, sitemap.xml and robots.txt`);
+  console.log(`Generated ${allArticles.length} SEO data pages, sitemap.xml and robots.txt`);
 }
 
 async function run() {
