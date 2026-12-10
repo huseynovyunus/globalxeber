@@ -114,47 +114,48 @@
     </section>
   </main>
 
-  <!-- Full Website Detail & Preview View (Fallback if static file not yet generated) -->
+  <!-- Full Website Detail & Preview View -->
   <article id="articleView" class="hidden flex-1 w-full pt-3 sm:py-[3px] pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
-      <div id="artMediaGallery" class="space-y-4 w-full lg:w-9/12 mx-auto"></div>
-    </div>
+      <div class="w-full lg:w-9/12 mx-auto">
+        <div id="artMediaGallery" class="space-y-4 w-full"></div>
 
-    <div id="adSlotArtTop" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
-      <div id="adSlotArtTopInner" class="w-full lg:w-9/12 mx-auto"></div>
-    </div>
-
-    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
-      <div class="w-full lg:w-9/12 mx-auto space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="artCategory" class="text-sky-400 font-semibold"></span>
-            <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
-            <span id="artDomainBadge" class="text-slate-500 dark:text-slate-400 font-medium"></span>
-          </div>
-          <div class="flex items-center gap-3">
-            <a id="artVisitBtn" href="#" target="_blank" rel="noopener noreferrer"
-              class="hidden inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
-              <span>Visit Site</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-            </a>
-            <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-              <i class="fa-regular fa-eye text-[11px]"></i>
-              <strong id="artViews" class="font-semibold">0</strong>
-            </div>
-          </div>
+        <div id="adSlotArtTop" class="hidden w-full pt-4">
+          <div id="adSlotArtTopInner" class="w-full"></div>
         </div>
-        <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
-        <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
+
+        <!-- Pure White Background Container Aligned Exactly With Image Edges -->
+        <div class="bg-white dark:bg-[#091226] px-4 sm:px-8 py-5 sm:py-7 space-y-5 shadow-sm">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-200 dark:border-blue-500/20">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span id="artCategory" class="text-sky-500 dark:text-sky-400 font-semibold"></span>
+                <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
+                <span id="artDomainBadge" class="text-slate-500 dark:text-slate-400 font-medium"></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <a id="artVisitBtn" href="#" target="_blank" rel="noopener noreferrer"
+                  class="hidden inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
+                  <span>Visit Site</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                </a>
+                <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                  <i class="fa-regular fa-eye text-[11px]"></i>
+                  <strong id="artViews" class="font-semibold">0</strong>
+                </div>
+              </div>
+            </div>
+            <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+            <p id="artSummary" class="hidden text-xs sm:text-sm text-slate-700 dark:text-white/90 border-l-4 border-sky-400 pl-3 font-medium break-words"></p>
+          </div>
+
+          <div id="artBody" class="text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
+        </div>
+
+        <div id="adSlotArtBottom" class="hidden w-full pt-4">
+          <div id="adSlotArtBottomInner" class="w-full"></div>
+        </div>
       </div>
-    </div>
-
-    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
-      <div id="artBody" class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
-    </div>
-
-    <div id="adSlotArtBottom" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
-      <div id="adSlotArtBottomInner" class="w-full lg:w-9/12 mx-auto"></div>
     </div>
 
     <section id="relatedArticleSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
@@ -193,29 +194,6 @@
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>
-
-  <!-- Bottom Contact Section (Submit a Website / Inquiry) -->
-  <section id="contact-section" class="bg-slate-100 dark:bg-[#040814] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-600 dark:text-slate-300">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <i class="fa-solid fa-envelope text-sky-500 dark:text-sky-400"></i>
-          <span>Submit a Website & Contact</span>
-        </h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          Share a ready website, request listing updates, or reach out for partnerships.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openInfoModal('contact')"
-          class="inline-flex items-center gap-2 px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer transition">
-          <i class="fa-regular fa-paper-plane text-xs"></i>
-          <span>Send a Message</span>
-        </button>
-      </div>
-    </div>
-  </section>
 
   <script src="./config.js" onerror="void(0)"></script>
 
