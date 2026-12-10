@@ -228,11 +228,65 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
     const ARTICLES_JSON_URL = './articles.json';
+    const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
+    const BROKEN_IMAGES_KEY = '24newsglobal_blocked_broken_imgs_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
     try { localStorage.removeItem('single_site_articles_v1'); } catch {}
+
+    // Şəkli yüklənməyən və ya bloklanan kartların yaddaşı
+    const brokenImageUrls = new Set();
+    try {
+      const savedBroken = JSON.parse(localStorage.getItem(BROKEN_IMAGES_KEY) || '[]');
+      if (Array.isArray(savedBroken)) {
+        savedBroken.forEach((u) => { if (u) brokenImageUrls.add(String(u)); });
+      }
+    } catch {}
+
+    function rememberBrokenImage(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return;
+      brokenImageUrls.add(clean);
+      try {
+        const list = [...brokenImageUrls].slice(-500);
+        localStorage.setItem(BROKEN_IMAGES_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    // Şəkil görsənmirsə həmin kartı dərhal bloka salıb gizlədən sistem
+    window.handleBrokenCardImage = (imgEl, articleId, imgUrl) => {
+      rememberBrokenImage(imgUrl);
+
+      if (articleId && Array.isArray(state?.articles)) {
+        state.articles = state.articles.filter((a) => a.id !== articleId);
+      }
+
+      const cardEl = imgEl?.closest('[data-news-card]');
+      if (cardEl) {
+        cardEl.remove();
+        return;
+      }
+
+      const heroEl = imgEl?.closest('#heroMainArticle');
+      if (heroEl) {
+        renderPortal();
+        return;
+      }
+
+      const figEl = imgEl?.closest('figure');
+      if (figEl) {
+        figEl.classList.add('hidden');
+      }
+    };
+
+    window.verifyCardImageLoaded = (imgEl, articleId, imgUrl) => {
+      if (!imgEl) return;
+      if (imgEl.naturalWidth === 0 || imgEl.naturalHeight === 0) {
+        window.handleBrokenCardImage(imgEl, articleId, imgUrl);
+      }
+    };
 
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
@@ -274,9 +328,18 @@
     };
 
     function upgradeImageUrl(val) {
-      const s = String(val || '').trim();
+      let s = String(val || '').trim();
       if (!s) return '';
-      return s.replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2');
+
+      // BBC ichef şəkillərini 1024 HD-yə yüksəlt
+      s = s.replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2');
+
+      // WordPress wp-content/uploads linklərində xətalı crop/resize sorğusunu təmizləyib orijinalı aç
+      if (/\/wp-content\/uploads\//i.test(s) && s.includes('?')) {
+        s = s.split('?')[0];
+      }
+
+      return s;
     }
 
     function normalizeCategoryKey(val) {
@@ -588,6 +651,7 @@
     function isLikelyImageUrl(val) {
       const s = String(val || '').trim();
       if (!s || /<[^>]+>/.test(s)) return false;
+      if (brokenImageUrls.has(s)) return false;
       return (
         /^data:image\//i.test(s) ||
         /^https?:\/\//i.test(s) ||
@@ -654,6 +718,11 @@
 
       if (!embedHtml && previewIframe) {
         embedHtml = previewIframe;
+      }
+
+      // Şəkli və ya videosu olmayan kartları başlanğıcdan bloka sal
+      if (!mediaList.length && !embedHtml) {
+        return null;
       }
 
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
@@ -754,6 +823,9 @@
       const q = state.searchQuery.trim().toLowerCase();
       const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
       const filtered = state.articles.filter((a) => {
+        const hasVisibleMedia = (Array.isArray(a.media) && a.media[0]?.url && !brokenImageUrls.has(a.media[0].url)) || isVideoArticle(a);
+        if (!hasVisibleMedia) return false;
+
         const catMatch =
           activeCat === 'all' ||
           isSameCategory(a.category, activeCat);
@@ -772,11 +844,9 @@
 
       const sorted = sortArticlesNewestFirst(list);
       const validMediaArticles = sorted.filter(
-        (a) => (Array.isArray(a.media) && a.media.some((m) => m && m.url)) || isVideoArticle(a)
+        (a) => (Array.isArray(a.media) && a.media.some((m) => m && m.url && !brokenImageUrls.has(m.url))) || isVideoArticle(a)
       );
-      const pool = validMediaArticles.length ? validMediaArticles : sorted;
-
-      return pool.slice(0, HERO_LATEST_LIMIT);
+      return validMediaArticles.slice(0, HERO_LATEST_LIMIT);
     }
 
     function canAutoAdvanceHero() {
@@ -821,11 +891,12 @@
             <div class="absolute inset-0 w-full h-full bg-black z-0">
               ${safeEmbed}
             </div>
-          ` : (heroImg ? `
+          ` : `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
               class="absolute inset-0 w-full h-full object-cover object-top"
-              onerror="this.classList.add('hidden')" />
-          ` : '')}
+              onload="verifyCardImageLoaded(this, '${esc(heroItem.id)}', '${esc(heroImg)}')"
+              onerror="handleBrokenCardImage(this, '${esc(heroItem.id)}', '${esc(heroImg)}')" />
+          `}
 
           ${hasVideo ? `
             <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none z-10"></div>
@@ -877,20 +948,23 @@
 
     function buildSmallCardHtml(item) {
       const img = item.media?.[0]?.url || '';
+      const hasVideo = isVideoArticle(item);
+      if (!img && !hasVideo) return '';
+
       const domain = extractHostname(item.siteUrl);
       return `
-        <article onclick="openArticle('${esc(item.id)}')"
+        <article data-news-card="${esc(item.id)}" onclick="openArticle('${esc(item.id)}')"
           class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer"
                 class="w-full h-full object-cover object-top"
-                onerror="this.classList.add('hidden')" />
+                onload="verifyCardImageLoaded(this, '${esc(item.id)}', '${esc(img)}')"
+                onerror="handleBrokenCardImage(this, '${esc(item.id)}', '${esc(img)}')" />
               <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
             ` : `
-              <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-sky-400/80 px-3 text-center">
-                <i class="fa-solid fa-globe text-lg"></i>
-                ${domain ? `<span class="text-[11px] text-slate-300 truncate max-w-full">${esc(domain)}</span>` : ''}
+              <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-sky-400/90 px-3 text-center">
+                <i class="fa-solid fa-circle-play text-2xl"></i>
               </div>
               <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
             `}
@@ -907,9 +981,12 @@
     }
 
     function buildCardsRowsHtml(cards, includeInFeedAd = false) {
+      const validCards = cards.filter(
+        (c) => (Array.isArray(c.media) && c.media[0]?.url && !brokenImageUrls.has(c.media[0].url)) || isVideoArticle(c)
+      );
       const rows = [];
-      for (let i = 0; i < cards.length; i += CARDS_PER_ROW) {
-        rows.push(cards.slice(i, i + CARDS_PER_ROW));
+      for (let i = 0; i < validCards.length; i += CARDS_PER_ROW) {
+        rows.push(validCards.slice(i, i + CARDS_PER_ROW));
       }
       return rows.map((rowCards, rowIndex) => {
         const rowMarkup = `
@@ -933,12 +1010,23 @@
       const targetCat = activeCat !== 'all' ? state.activeCategory : currentArt.category;
 
       let sameCategoryArticles = sortArticlesNewestFirst(
-        state.articles.filter((a) => a && a.id !== currentArt.id && isSameCategory(a.category, targetCat))
+        state.articles.filter(
+          (a) =>
+            a &&
+            a.id !== currentArt.id &&
+            isSameCategory(a.category, targetCat) &&
+            ((Array.isArray(a.media) && a.media[0]?.url && !brokenImageUrls.has(a.media[0].url)) || isVideoArticle(a))
+        )
       );
 
       if (!sameCategoryArticles.length) {
         sameCategoryArticles = sortArticlesNewestFirst(
-          state.articles.filter((a) => a && a.id !== currentArt.id)
+          state.articles.filter(
+            (a) =>
+              a &&
+              a.id !== currentArt.id &&
+              ((Array.isArray(a.media) && a.media[0]?.url && !brokenImageUrls.has(a.media[0].url)) || isVideoArticle(a))
+          )
         );
       }
 
@@ -995,22 +1083,33 @@
       return null;
     }
 
-    async function loadFromArticlesJson() {
-      const jsonUrl = String(ARTICLES_JSON_URL || '').trim();
-      if (!jsonUrl) return false;
+    async function fetchJsonList(url) {
+      const cleanUrl = String(url || '').trim();
+      if (!cleanUrl) return [];
       try {
-        const sep = jsonUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${jsonUrl}${sep}_t=${Date.now()}`, {
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cleanUrl}${sep}_t=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store'
         });
-        if (!res.ok) return false;
+        if (!res.ok) return [];
         const data = await res.json();
         const list = extractListFromPayload(data);
-        if (Array.isArray(list)) {
-          return setArticlesList(list);
-        }
-      } catch {}
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadFromArticlesJson() {
+      const [autoList, customList] = await Promise.all([
+        fetchJsonList(ARTICLES_JSON_URL),
+        fetchJsonList(CUSTOM_ARTICLES_JSON_URL)
+      ]);
+      const combined = [...customList, ...autoList];
+      if (combined.length > 0) {
+        return setArticlesList(combined);
+      }
       return false;
     }
 
@@ -1136,7 +1235,6 @@
 
       emptyBox.classList.add('hidden');
 
-      // Həm Ana Səhifədə, həm də seçilmiş kateqoriyada yuxarıda böyük Hero slayd, altında isə həmin kateqoriyanın kiçik kartları görünsün
       featuredSection.classList.remove('hidden');
       renderHeroSlide(list, true);
       mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
@@ -1232,11 +1330,12 @@
       const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
       const safeEmbed = sanitizeEmbed(art.embedHtml);
       const primaryMedia = art.media?.[0];
-      const mediaItems = primaryMedia?.url ? `
+      const mediaItems = (primaryMedia?.url && !brokenImageUrls.has(primaryMedia.url)) ? `
         <figure ${heightStyle} class="article-hero-media w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
           <img src="${esc(primaryMedia.url)}" alt="${esc(art.title)}" referrerpolicy="no-referrer"
             class="w-full h-full object-cover object-top"
-            onerror="this.closest('figure').classList.add('hidden')" />
+            onload="verifyCardImageLoaded(this, '${esc(art.id)}', '${esc(primaryMedia.url)}')"
+            onerror="handleBrokenCardImage(this, '${esc(art.id)}', '${esc(primaryMedia.url)}')" />
         </figure>
       ` : '';
 
