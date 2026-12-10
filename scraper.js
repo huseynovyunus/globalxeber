@@ -49,7 +49,13 @@ function decodeEntities(str = '') {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&rsquo;|&lsquo;/gi, "'")
+    .replace(/&rdquo;|&ldquo;/gi, '"')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&ndash;/gi, '–')
+    .replace(/&hellip;/gi, '...')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .trim();
 }
 
@@ -619,10 +625,16 @@ async function run() {
     .map((a) => {
       const upgradedImg = upgradeImageQuality(a.image);
       const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const cleanTitle = decodeEntities(a.title || '');
+      const cleanSummary = decodeEntities(a.summary || '');
+      const cleanBody = decodeEntities(a.body || '');
       return {
         ...a,
         id,
-        slug: a.slug || slugifyTitle(a.title, id),
+        title: cleanTitle,
+        summary: cleanSummary,
+        body: cleanBody,
+        slug: a.slug || slugifyTitle(cleanTitle, id),
         image: upgradedImg,
         images: []
       };
@@ -675,7 +687,7 @@ async function run() {
 
         if (!finalImage) continue;
 
-        let finalBody = apiData?.deep_data?.pageContent || '';
+        let finalBody = decodeEntities(apiData?.deep_data?.pageContent || '');
         if (direct.fullBody && direct.fullBody.length > finalBody.length) {
           finalBody = direct.fullBody;
         }
@@ -683,8 +695,8 @@ async function run() {
           finalBody = item.summary || `${item.title} — ${site.name}`;
         }
 
-        const finalTitle = apiData?.name || item.title;
-        const finalSummary = (apiData?.description || item.summary || finalBody).slice(0, 240);
+        const finalTitle = decodeEntities(apiData?.name || item.title);
+        const finalSummary = decodeEntities(apiData?.description || item.summary || finalBody).slice(0, 240);
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -720,10 +732,14 @@ async function run() {
     .filter((a) => a && a.title)
     .map((a) => {
       const id = a.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const cleanTitle = decodeEntities(a.title || '');
       return {
         ...a,
         id,
-        slug: a.slug || slugifyTitle(a.title, id),
+        title: cleanTitle,
+        summary: decodeEntities(a.summary || ''),
+        body: decodeEntities(a.body || ''),
+        slug: a.slug || slugifyTitle(cleanTitle, id),
         category: a.category || 'Top Stories',
         date: a.date || formatDate(),
         publishedAt: a.publishedAt || new Date().toISOString()
