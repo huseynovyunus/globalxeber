@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>24NEWSGLOBAL — Web Directory</title>
+  <title>24NEWSGLOBAL — Global News & Web Directory</title>
+  <meta name="description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates on 24NEWSGLOBAL." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://huseynovyunus.github.io/qlobalxeber/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="24NEWSGLOBAL" />
+  <meta property="og:title" content="24NEWSGLOBAL — Global News & Web Directory" />
+  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -101,13 +108,12 @@
     </section>
   </main>
 
-  <!-- Full Website Detail & Preview View -->
+  <!-- Full Website Detail & Preview View (Fallback if static file not yet generated) -->
   <article id="articleView" class="hidden flex-1 w-full pt-3 sm:py-[3px] pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div id="artMediaGallery" class="space-y-4 w-full lg:w-9/12 mx-auto"></div>
     </div>
 
-    <!-- AdSense #3: Between Preview and Title/Body (Hidden until filled) -->
     <div id="adSlotArtTop" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
       <div id="adSlotArtTopInner" class="w-full lg:w-9/12 mx-auto"></div>
     </div>
@@ -137,17 +143,14 @@
       </div>
     </div>
 
-    <!-- Website Description / Notes -->
     <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
       <div id="artBody" class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4"></div>
     </div>
 
-    <!-- AdSense #5: Between Body and Directory Cards (Hidden until filled) -->
     <div id="adSlotArtBottom" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6">
       <div id="adSlotArtBottomInner" class="w-full lg:w-9/12 mx-auto"></div>
     </div>
 
-    <!-- Related Category Cards at the Bottom of Detail View -->
     <section id="relatedArticleSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div id="relatedArticleCards" class="space-y-4"></div>
     </section>
@@ -208,7 +211,6 @@
     </div>
   </section>
 
-  <!-- External Config (define window.PORTAL_CONFIG in ./config.js) -->
   <script src="./config.js" onerror="void(0)"></script>
 
   <script>
@@ -361,6 +363,13 @@
       } catch {
         return '';
       }
+    }
+
+    function getArticleSeoHref(item) {
+      if (item && item.slug) {
+        return `./news/${encodeURIComponent(item.slug)}`;
+      }
+      return `#article=${encodeURIComponent(item?.id || '')}`;
     }
 
     function getSavedViewsMap() {
@@ -734,6 +743,7 @@
       return {
         ...raw,
         id,
+        slug: String(raw.slug || '').trim(),
         siteUrl,
         category: cleanCategory,
         title: String(raw.title || raw.name || raw.headline || '').trim(),
@@ -868,42 +878,39 @@
       const hasVideo = Boolean(safeEmbed);
       const hasMultiple = heroSlides.length > 1;
       const heightStyle = (!isMobileViewport() && fixedHeroHeight) ? `style="height:${fixedHeroHeight}px"` : '';
+      const seoHref = getArticleSeoHref(heroItem);
 
       heroBox.innerHTML = `
         <article id="heroMainArticle" ${heightStyle}
           onmouseenter="isHeroHovered = true"
           onmouseleave="isHeroHovered = false"
-          ${hasVideo ? '' : `onclick="openArticle('${esc(heroItem.id)}')"`}
-          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden ${hasVideo ? '' : 'cursor-pointer'} shadow-xl bg-[#081229]">
+          class="relative w-full aspect-video sm:aspect-auto lg:w-9/12 mx-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
           ${hasVideo ? `
             <div class="absolute inset-0 w-full h-full bg-black z-0">
               ${safeEmbed}
             </div>
-          ` : `
-            <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
-              class="absolute inset-0 w-full h-full object-cover object-top"
-              onerror="handleBrokenCardImage(this, '${esc(heroItem.id)}', '${esc(heroImg)}')" />
-          `}
-
-          ${hasVideo ? `
             <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none z-10"></div>
             <div class="relative z-20 px-10 sm:px-14 pt-3 sm:pt-4 flex items-center justify-between gap-3 pointer-events-none">
-              <button type="button" onclick="openArticle('${esc(heroItem.id)}')"
-                class="pointer-events-auto text-left text-xs sm:text-base lg:text-lg font-bold leading-snug text-white hover:text-sky-300 line-clamp-1 drop-shadow cursor-pointer transition">
+              <a href="${esc(seoHref)}"
+                class="pointer-events-auto text-left text-xs sm:text-base lg:text-lg font-bold leading-snug text-white hover:text-sky-300 line-clamp-1 drop-shadow transition">
                 ${esc(heroItem.title)}
-              </button>
+              </a>
               <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 bg-black/60 text-sky-300 border border-white/15">
                 ${safeHeroIdx + 1} / ${heroSlides.length}
               </span>
             </div>
           ` : `
-            <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
-
-            <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
-              <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
-                ${esc(heroItem.title)}
-              </h1>
-            </div>
+            <a href="${esc(seoHref)}" class="block relative w-full h-full">
+              <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
+                class="absolute inset-0 w-full h-full object-cover object-top"
+                onerror="handleBrokenCardImage(this, '${esc(heroItem.id)}', '${esc(heroImg)}')" />
+              <div class="absolute inset-x-0 bottom-0 h-20 sm:h-32 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+              <div class="relative z-10 h-full px-10 sm:px-16 py-3 sm:py-6 flex flex-col justify-end">
+                <h1 class="text-sm sm:text-xl lg:text-2xl font-bold leading-snug text-white line-clamp-2 drop-shadow">
+                  ${esc(heroItem.title)}
+                </h1>
+              </div>
+            </a>
           `}
 
           ${hasMultiple ? `
@@ -939,9 +946,10 @@
       if (!img && !hasVideo) return '';
 
       const domain = extractHostname(item.siteUrl);
+      const seoHref = getArticleSeoHref(item);
       return `
-        <article data-news-card="${esc(item.id)}" onclick="openArticle('${esc(item.id)}')"
-          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+        <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
               <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
@@ -962,7 +970,7 @@
             </h3>
             ${domain ? `<p class="text-[11px] text-sky-500 dark:text-sky-400 truncate">${esc(domain)}</p>` : ''}
           </div>
-        </article>
+        </a>
       `;
     }
 
@@ -1360,6 +1368,11 @@
     window.openArticle = (id, pushHistory = true) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
+
+      if (art.slug) {
+        window.location.href = `./news/${encodeURIComponent(art.slug)}`;
+        return;
+      }
 
       if (pushHistory) {
         try {
