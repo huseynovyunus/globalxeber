@@ -12,6 +12,7 @@
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Web Directory" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates." />
+  <meta property="og:url" content="https://24newsglobal.com/" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -36,7 +37,7 @@
 </head>
 <body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
 
-  <!-- Main Header & Navigation -->
+  <!-- Main Header & Always-Visible Categories -->
   <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
@@ -239,6 +240,7 @@
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const BROKEN_IMAGES_KEY = '24newsglobal_blocked_broken_imgs_v1';
+    const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -1041,6 +1043,7 @@
 
     function applyTheme(isDark) {
       document.documentElement.classList.toggle('dark', isDark);
+      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
       const btn = document.getElementById('themeToggleBtn');
       const icon = document.getElementById('themeIcon');
       if (icon) {
@@ -1393,7 +1396,7 @@
         try {
           const isAll = String(state.activeCategory || 'All').toLowerCase() === 'all';
           const hash = isAll ? '' : `#category=${encodeURIComponent(state.activeCategory)}`;
-          const cleanUrl = `${window.location.pathname}${window.location.search}${hash}`;
+          const cleanUrl = `${window.location.pathname}${hash}`;
           window.history.pushState({ category: state.activeCategory, articleId: null }, '', cleanUrl);
         } catch {}
       }
@@ -1408,6 +1411,13 @@
 
     function syncRouteFromLocation(countView = false) {
       const h = window.location.hash || '';
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get('q');
+      if (qParam !== null) {
+        state.searchQuery = qParam;
+        const inputEl = document.getElementById('searchInput');
+        if (inputEl) inputEl.value = qParam;
+      }
 
       const artMatch = h.match(/^#article=(.+)$/);
       if (artMatch && artMatch[1]) {
@@ -1464,7 +1474,10 @@
       applyIncomingData(data);
     });
 
-    applyTheme(false);
+    let initialDark = false;
+    try { initialDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark'; } catch {}
+    applyTheme(initialDark);
+    renderCategories();
     syncRouteFromLocation(true);
 
     Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
