@@ -320,10 +320,6 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-/**
- * Google botları üçün tam SEO meta teqləri + təmiz semantic məqalə HTML-i saxlayır,
- * brauzerdə isə URL-i dəyişmədən dizaynı ../article-shell.js (index.html şablonu) ilə göstərir.
- */
 function buildSeoDataArticleHtml(article) {
   const pageUrl = `${SITE_BASE_URL}/news/${article.slug}`;
   const description = (article.summary || article.body || article.title)
@@ -392,9 +388,15 @@ function buildSeoDataArticleHtml(article) {
   <meta name="twitter:title" content="${escHtml(article.title)}" />
   <meta name="twitter:description" content="${escHtml(description)}" />
   ${article.image ? `<meta name="twitter:image" content="${escHtml(article.image)}" />` : ''}
+  <style>
+    body { margin: 0; background: #eff2f6; font-family: system-ui, -apple-system, sans-serif; }
+    #seo-article-content { max-width: 920px; margin: 16px auto; padding: 16px; background: #fff; opacity: 0; }
+    #seo-article-content img { width: 100%; max-height: 540px; object-fit: cover; object-position: top; display: block; }
+  </style>
+  <noscript><style>#seo-article-content { opacity: 1 !important; }</style></noscript>
   <script type="application/ld+json">${safeJsonForScript(jsonLd)}</script>
   <script id="article-data" type="application/json">${safeJsonForScript(payload)}</script>
-  <script src="../article-shell.js" defer></script>
+  <script src="../article-shell.js"></script>
 </head>
 <body>
   <main id="seo-article-content">
