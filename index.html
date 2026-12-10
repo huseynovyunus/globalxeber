@@ -226,6 +226,7 @@
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
+    const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
 
     try { localStorage.removeItem('single_site_articles_v1'); } catch {}
 
@@ -352,9 +353,11 @@
 
     function getArticleSeoHref(item) {
       if (item && item.slug) {
-        return `./news/${encodeURIComponent(item.slug)}`;
+        const prefix = IS_STATIC_ARTICLE_PATH ? './' : './news/';
+        return `${prefix}${encodeURIComponent(item.slug)}`;
       }
-      return `#article=${encodeURIComponent(item?.id || '')}`;
+      const homePrefix = IS_STATIC_ARTICLE_PATH ? '../index.html' : '';
+      return `${homePrefix}#article=${encodeURIComponent(item?.id || '')}`;
     }
 
     function getSavedViewsMap() {
@@ -1041,8 +1044,12 @@
 
     function setArticlesList(rawList) {
       if (!Array.isArray(rawList)) return false;
+      const mergedRaw = window.__INITIAL_SEO_ARTICLE__
+        ? [window.__INITIAL_SEO_ARTICLE__, ...rawList.filter((x) => x && x.id !== window.__INITIAL_SEO_ARTICLE__.id)]
+        : rawList;
+
       state.articles = sortArticlesNewestFirst(
-        rawList.map(normalizeArticle).filter((x) => x && x.title)
+        mergedRaw.map(normalizeArticle).filter((x) => x && x.title)
       );
       state.heroIndex = 0;
       renderCategories();
@@ -1141,7 +1148,7 @@
       ];
 
       nav.innerHTML = items.map((item) => {
-        const active = isSameCategory(state.activeCategory, item.name);
+        const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
             class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center cursor-pointer transition ${
@@ -1156,13 +1163,19 @@
     }
 
     window.selectCategory = (cat) => {
+      const isAll = String(cat || 'All').toLowerCase() === 'all';
+      const hash = isAll ? '' : `#category=${encodeURIComponent(cat)}`;
+
+      if (IS_STATIC_ARTICLE_PATH) {
+        window.location.href = `../index.html${hash}`;
+        return;
+      }
+
       state.activeCategory = cat;
       state.heroIndex = 0;
       state.visibleCount = CARDS_BATCH_SIZE;
 
       try {
-        const isAll = String(cat || 'All').toLowerCase() === 'all';
-        const hash = isAll ? '' : `#category=${encodeURIComponent(cat)}`;
         const targetUrl = `${window.location.pathname}${window.location.search}${hash}`;
         window.history.pushState({ category: cat, articleId: null }, '', targetUrl);
       } catch {}
@@ -1297,6 +1310,7 @@
       }
 
       state.currentArticleId = art.id;
+      renderCategories();
 
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('articleView').classList.remove('hidden');
@@ -1356,7 +1370,7 @@
       if (!art) return;
 
       if (art.slug) {
-        window.location.href = `./news/${encodeURIComponent(art.slug)}`;
+        window.location.href = getArticleSeoHref(art);
         return;
       }
 
@@ -1371,6 +1385,11 @@
     };
 
     function showHomeView(syncHistory = false) {
+      if (IS_STATIC_ARTICLE_PATH) {
+        window.location.href = '../index.html';
+        return;
+      }
+
       state.currentArticleId = null;
       document.getElementById('articleView').classList.add('hidden');
       document.getElementById('homeView').classList.remove('hidden');
@@ -1393,6 +1412,17 @@
     });
 
     function syncRouteFromLocation(countView = false) {
+      if (window.__INITIAL_SEO_ARTICLE__) {
+        const norm = normalizeArticle(window.__INITIAL_SEO_ARTICLE__);
+        if (norm) {
+          if (!state.articles.some((x) => x.id === norm.id)) {
+            state.articles.unshift(norm);
+          }
+          renderArticleView(norm, countView);
+          return;
+        }
+      }
+
       const h = window.location.hash || '';
       const params = new URLSearchParams(window.location.search);
       const qParam = params.get('q');
@@ -1425,6 +1455,10 @@
     }
 
     document.getElementById('logoHomeBtn').onclick = () => {
+      if (IS_STATIC_ARTICLE_PATH) {
+        window.location.href = '../index.html';
+        return;
+      }
       state.activeCategory = 'All';
       state.searchQuery = '';
       state.heroIndex = 0;
@@ -1436,6 +1470,11 @@
     };
 
     document.getElementById('searchInput').oninput = (e) => {
+      if (IS_STATIC_ARTICLE_PATH) {
+        const qVal = encodeURIComponent(e.target.value || '');
+        window.location.href = `../index.html?q=${qVal}`;
+        return;
+      }
       state.searchQuery = e.target.value;
       state.heroIndex = 0;
       state.visibleCount = CARDS_BATCH_SIZE;
