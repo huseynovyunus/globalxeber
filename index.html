@@ -29,6 +29,13 @@
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
     }
+    #categoryNav {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    #categoryNav::-webkit-scrollbar {
+      display: none;
+    }
     ins.adsbygoogle[data-ad-status="unfilled"] {
       display: none !important;
     }
@@ -37,6 +44,25 @@
       width: 100% !important;
       height: 100% !important;
       object-fit: cover;
+    }
+    #artMediaGallery .article-hero-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      #artMediaGallery .article-hero-media {
+        height: clamp(360px, calc(100vh - 110px), 540px);
+        aspect-ratio: auto;
+      }
+    }
+    #artMediaGallery .article-hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
     }
   </style>
 </head>
@@ -1353,7 +1379,7 @@
         : '';
 
       document.getElementById('artMediaGallery').innerHTML = `${mediaItems}${embedBlock}`;
-      syncHeroViewportHeight(false);
+      requestAnimationFrame(() => syncHeroViewportHeight(false));
 
       mountAdSlot(document.getElementById('adSlotArtTopInner'), 'artTop', 'auto');
 
