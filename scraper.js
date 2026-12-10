@@ -4,14 +4,20 @@ const path = require('path');
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const ARTICLES_PATH = path.join(ROOT_DIR, 'articles.json');
+const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
+const NEWS_DIR = path.join(ROOT_DIR, 'news');
+const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
+const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
 
+// Öz domenini və ya GitHub Pages ünvanını buraya yaz (sonunda / işarəsi olmadan)
+const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://huseynovyunus.github.io/qlobalxeber').replace(/\/+$/, '');
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-const MAX_AGE_DAYS = 7;
+const MAX_AGE_DAYS = 30;
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
-const MAX_ITEMS_PER_SITE = 20;
-const MAX_TOTAL_ARTICLES = 250;
+const MAX_ITEMS_PER_SITE = 50;
+const MAX_TOTAL_ARTICLES = 1000;
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -41,6 +47,14 @@ function stripHtml(html = '') {
     .trim();
 }
 
+function escHtml(str = '') {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function resolveUrl(rawUrl, baseUrl) {
   const clean = decodeEntities(rawUrl || '').replace(/\\/g, '/').trim();
   if (!clean || clean.startsWith('data:') || clean.startsWith('blob:')) return '';
@@ -56,7 +70,6 @@ function upgradeImageQuality(url = '') {
   if (!url) return '';
   let upgraded = url;
 
-  // BBC ichef.bbci.co.uk şəkillərini 240/480-dən 1024 HD ölçüyə qaldır
   upgraded = upgraded
     .replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2')
     .replace(/\/resize\/\d{2,3}\//i, '/resize/1200/')
@@ -96,6 +109,28 @@ function isBadImage(url = '') {
   ];
 
   return badTokens.some((token) => low.includes(token));
+}
+
+function slugifyTitle(title = '', id = '') {
+  const azMap = {
+    'ə': 'e', 'Ə': 'e', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o',
+    'ü': 'u', 'Ü': 'u', 'ş': 's', 'Ş': 's', 'ç': 'c', 'Ç': 'c',
+    'ğ': 'g', 'Ğ': 'g'
+  };
+  const replaced = String(title || '')
+    .split('')
+    .map((ch) => azMap[ch] || ch)
+    .join('')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 75);
+
+  const shortId = String(id || '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(-8) || Math.random().toString(36).slice(2, 8);
+
+  return `${replaced || 'news'}-${shortId}.html`;
 }
 
 function extractImageFromItem(itemXml = '', baseUrl = '') {
@@ -152,7 +187,7 @@ function parseFeedItems(xmlText = '', feedUrl = '') {
     .filter((x) => x.title && x.link);
 }
 
-function isWithinLastWeek(dateStr, cutoffMs) {
+function isWithinMaxAge(dateStr, cutoffMs) {
   if (!dateStr) return true;
   const parsedMs = Date.parse(dateStr);
   if (Number.isNaN(parsedMs)) return true;
@@ -236,7 +271,7 @@ async function extractDirectFromWebpage(articleUrl) {
 
     for (const pm of pMatches) {
       const text = stripHtml(pm[1]);
-      if (text.length < 45) continue;
+      if (text.length < 40) continue;
       if (/(cookie|abunə ol|bizi izləyin|bütün hüquqlar qorunur|all rights reserved|subscribe)/i.test(text)) continue;
 
       const key = text.toLowerCase();
@@ -276,25 +311,229 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
+function buildStaticArticleHtml(article, relatedArticles) {
+  const pageUrl = `${SITE_BASE_URL}/news/${article.slug}`;
+  const description = (article.summary || article.body || article.title)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+  const isoDate = article.publishedAt || new Date().toISOString();
+
+  const paragraphsHtml = String(article.body || article.summary || '')
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p class="mb-4">${escHtml(p)}</p>`)
+    .join('\n        ');
+
+  const relatedHtml = relatedArticles
+    .slice(0, 8)
+    .map(
+      (rel) => `
+        <a href="./${escHtml(rel.slug)}" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
+          <div class="aspect-video bg-slate-900 overflow-hidden">
+            <img src="${escHtml(rel.image)}" alt="${escHtml(rel.title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+          </div>
+          <div class="p-3">
+            <div class="text-[11px] font-semibold text-sky-600 mb-1">${escHtml(rel.category)}</div>
+            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">${escHtml(rel.title)}</h3>
+          </div>
+        </a>`
+    )
+    .join('\n');
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: article.title,
+    description,
+    image: article.image ? [article.image] : [],
+    datePublished: isoDate,
+    dateModified: isoDate,
+    articleSection: article.category,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: '24NEWSGLOBAL'
+    }
+  };
+
+  return `<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>${escHtml(article.title)} — 24NEWSGLOBAL</title>
+  <meta name="description" content="${escHtml(description)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="${escHtml(pageUrl)}" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="24NEWSGLOBAL" />
+  <meta property="og:title" content="${escHtml(article.title)}" />
+  <meta property="og:description" content="${escHtml(description)}" />
+  <meta property="og:url" content="${escHtml(pageUrl)}" />
+  ${article.image ? `<meta property="og:image" content="${escHtml(article.image)}" />` : ''}
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escHtml(article.title)}" />
+  <meta name="twitter:description" content="${escHtml(description)}" />
+  ${article.image ? `<meta name="twitter:image" content="${escHtml(article.image)}" />` : ''}
+
+  <!-- Schema.org NewsArticle Structured Data -->
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2.5">
+        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
+          24NEWS<span class="text-sky-500">GLOBAL</span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-3 text-xs font-medium">
+        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
+        <a href="../index.html#category=${encodeURIComponent(article.category)}" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">${escHtml(article.category)}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
+      ${article.image ? `
+      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
+        <img src="${escHtml(article.image)}" alt="${escHtml(article.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+      </div>` : ''}
+
+      <div class="p-4 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-2.5">
+            <a href="../index.html#category=${encodeURIComponent(article.category)}" class="text-sky-600 font-semibold hover:underline">${escHtml(article.category)}</a>
+            <span>·</span>
+            <time datetime="${escHtml(isoDate)}">${escHtml(article.date)}</time>
+            ${article.sourceName ? `<span>· ${escHtml(article.sourceName)}</span>` : ''}
+          </div>
+          ${article.url ? `
+          <a href="${escHtml(article.url)}" target="_blank" rel="nofollow noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            <span>Original Source</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>` : ''}
+        </div>
+
+        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">${escHtml(article.title)}</h1>
+
+        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
+          ${paragraphsHtml}
+        </div>
+      </div>
+    </article>
+
+    ${relatedHtml ? `
+    <section class="space-y-3 pt-2">
+      <h2 class="text-base font-bold text-slate-900">More in ${escHtml(article.category)}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        ${relatedHtml}
+      </div>
+    </section>` : ''}
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+      <div>© 2026 24NEWSGLOBAL</div>
+    </div>
+  </footer>
+</body>
+</html>`;
+}
+
+function generateSeoFiles(allArticles) {
+  if (!fs.existsSync(NEWS_DIR)) {
+    fs.mkdirSync(NEWS_DIR, { recursive: true });
+  }
+
+  const activeSlugs = new Set();
+
+  for (const art of allArticles) {
+    if (!art.slug) {
+      art.slug = slugifyTitle(art.title, art.id);
+    }
+    activeSlugs.add(art.slug);
+
+    const related = allArticles.filter(
+      (other) => other.id !== art.id && other.category === art.category
+    );
+    const htmlContent = buildStaticArticleHtml(art, related);
+    fs.writeFileSync(path.join(NEWS_DIR, art.slug), htmlContent, 'utf8');
+  }
+
+  // Köhnəlmiş və siyahıdan çıxmış HTML səhifələri sil
+  const existingFiles = fs.readdirSync(NEWS_DIR);
+  for (const fileName of existingFiles) {
+    if (fileName.endsWith('.html') && !activeSlugs.has(fileName)) {
+      try {
+        fs.unlinkSync(path.join(NEWS_DIR, fileName));
+      } catch {}
+    }
+  }
+
+  // sitemap.xml yarat
+  const todayIso = new Date().toISOString().split('T')[0];
+  const urlsXml = [
+    `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>hourly</changefreq>\n    <priority>1.0</priority>\n  </url>`
+  ];
+
+  for (const art of allArticles) {
+    const lastMod = (art.publishedAt || new Date().toISOString()).split('T')[0];
+    urlsXml.push(
+      `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/news/${escHtml(art.slug)}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+    );
+  }
+
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml.join('\n')}\n</urlset>\n`;
+  fs.writeFileSync(SITEMAP_PATH, sitemapXml, 'utf8');
+
+  // robots.txt yarat
+  const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
+  fs.writeFileSync(ROBOTS_PATH, robotsTxt, 'utf8');
+
+  console.log(`Generated ${allArticles.length} static SEO pages, sitemap.xml and robots.txt`);
+}
+
 async function run() {
   const nowMs = Date.now();
-  const weekCutoffMs = nowMs - MAX_AGE_MS;
+  const cutoffMs = nowMs - MAX_AGE_MS;
 
   const sites = readJsonSafe(SITES_PATH, []);
-  // Köhnə kiçik 240/480 şəkilləri də avtomatik 1024 HD-yə yüksəlt
   const existingArticles = readJsonSafe(ARTICLES_PATH, [])
     .filter(
       (a) =>
-        isWithinLastWeek(a.publishedAt || a.date, weekCutoffMs) &&
+        isWithinMaxAge(a.publishedAt || a.date, cutoffMs) &&
         a.image &&
         !isBadImage(a.image) &&
-        (a.body || '').length > 250
+        (a.body || '').length > 100
     )
-    .map((a) => ({
-      ...a,
-      image: upgradeImageQuality(a.image),
-      images: []
-    }));
+    .map((a) => {
+      const upgradedImg = upgradeImageQuality(a.image);
+      const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      return {
+        ...a,
+        id,
+        slug: a.slug || slugifyTitle(a.title, id),
+        image: upgradedImg,
+        images: []
+      };
+    });
 
   const seenLinks = new Set(
     existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
@@ -311,7 +550,7 @@ async function run() {
     try {
       const xml = await fetchTextWithTimeout(site.rss, 14000);
       const recentItems = parseFeedItems(xml, site.rss)
-        .filter((item) => isWithinLastWeek(item.pubDate, weekCutoffMs))
+        .filter((item) => isWithinMaxAge(item.pubDate, cutoffMs))
         .slice(0, MAX_ITEMS_PER_SITE);
 
       for (let idx = 0; idx < recentItems.length; idx++) {
@@ -324,7 +563,7 @@ async function run() {
 
         const apiData = await enrichWithRenderApi(item.link);
         const rawDate = apiData?.head?.published_time || item.pubDate;
-        if (!isWithinLastWeek(rawDate, weekCutoffMs)) continue;
+        if (!isWithinMaxAge(rawDate, cutoffMs)) continue;
 
         const direct = await extractDirectFromWebpage(item.link);
 
@@ -341,6 +580,8 @@ async function run() {
           finalImage = rssImg;
         }
 
+        if (!finalImage) continue;
+
         let finalBody = apiData?.deep_data?.pageContent || '';
         if (direct.fullBody && direct.fullBody.length > finalBody.length) {
           finalBody = direct.fullBody;
@@ -352,9 +593,11 @@ async function run() {
         const finalTitle = apiData?.name || item.title;
         const finalSummary = (apiData?.description || item.summary || finalBody).slice(0, 240);
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
+        const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
         newlyCollected.push({
-          id: `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`,
+          id,
+          slug: slugifyTitle(finalTitle, id),
           sourceName: site.name,
           title: finalTitle,
           category: site.category || 'Top Stories',
@@ -379,6 +622,23 @@ async function run() {
     .slice(0, MAX_TOTAL_ARTICLES);
 
   fs.writeFileSync(ARTICLES_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+
+  // custom-articles.json məqalələri üçün də statik HTML və sitemap yarat
+  const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
+    .filter((a) => a && a.title)
+    .map((a) => {
+      const id = a.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      return {
+        ...a,
+        id,
+        slug: a.slug || slugifyTitle(a.title, id),
+        category: a.category || 'Top Stories',
+        date: a.date || formatDate(),
+        publishedAt: a.publishedAt || new Date().toISOString()
+      };
+    });
+
+  generateSeoFiles([...customArticles, ...merged]);
   console.log(`Added ${newlyCollected.length} full articles. Total: ${merged.length}`);
 }
 
