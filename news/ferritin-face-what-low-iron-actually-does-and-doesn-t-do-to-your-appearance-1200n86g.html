@@ -28,165 +28,308 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Lifestyle" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lifestyle</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/11/getty_1879530317_thumb_732x549.jpg" alt="‘Ferritin Face’: What Low Iron Actually Does (and Doesn't Do) to Your Appearance" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/11/getty_1879530317_thumb_732x549.jpg" alt="‘Ferritin Face’: What Low Iron Actually Does (and Doesn't Do) to Your Appearance" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Lifestyle" class="text-sky-600 font-semibold hover:underline">Lifestyle</a>
-            <span>·</span>
-            <time datetime="2026-12-10T19:15:51.200Z">December 10, 2026</time>
-            <span>· Healthline</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Lifestyle" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Lifestyle</a>
+            <time datetime="2026-12-10T19:15:51.200Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· Healthline</span>
           </div>
           
           <a href="https://www.healthline.com/health-news/ferritin-face-low-iron-appearance" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">‘Ferritin Face’: What Low Iron Actually Does (and Doesn't Do) to Your Appearance</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">Social media influencers claim that having a “ferritin face” may indicate you’re low in iron.</p>
-        <p class="mb-4">Ferritin is a protein that helps your body store iron . You need iron in order to make healthy red blood cells, which carry oxygen from your lungs to the rest of your body. Iron is also important for bone marrow, organs, healthy muscles, and brain development.</p>
-        <p class="mb-4">As “ferritin face” makes its way across social media platforms, users are describing several tell-tale signs, including:</p>
-        <p class="mb-4">Users have also shared images of their face before and after taking iron supplements or getting an iron infusion. Videos about “ferritin face” have garnered millions of views on various platforms.</p>
-        <p class="mb-4">However, medical professionals state that your appearance alone is not enough to diagnose iron deficiency.</p>
-        <p class="mb-4">“It’s important to understand that ferritin face is not a medical diagnosis, nor is it a confirmed symptom of iron deficiency. While some people with iron deficiency can appear pale due to low hemoglobin levels in their red blood cells, there are many other symptoms to consider,” said Daniel Atkinson , a general practitioner in the United Kingdom and clinical lead at Treated.</p>
-        <p class="mb-4">“Notably, these symptoms are also present in many different conditions, and their presence does not necessarily mean iron deficiency anemia or even low ferritin levels. Similar features are seen in people with iron processing and absorption issues, such as gluten intolerance, or in urgent sudden blood loss scenarios,” added Jonathan Jennings , MD, board certified internist at Medical Offices of Manhattan.</p>
-        <p class="mb-4">Iron deficiency can affect your skin and appearance. These signs are often subtle, but may include :</p>
-        <p class="mb-4">In some ways, the social media videos are correct. Your skin and face can change when your iron levels are low.</p>
-        <p class="mb-4">“The facial signs people point to, like pale skin and a washed-out look, mostly come from anaemia, when your haemoglobin has dropped. But iron deficiency and anaemia aren’t the same thing,” said Thom Phillips , a general practitioner in the United Kingdom and Chief Medical Officer at Forth. “By the time low iron shows on your face, your stores are usually close to empty.”</p>
-        <p class="mb-4">It is important to speak with a healthcare professional, who will run blood tests such as a complete blood count and ferritin levels .</p>
-        <p class="mb-4">It is also important not to take iron supplements without first checking with your healthcare professional, because having too much iron in your body can also cause negative effects.</p>
-        <p class="mb-4">Too little and too much iron could raise your risk of infection, which is why it’s important not to take supplements without medical supervision.</p>
-        <p class="mb-4">The signs and symptoms of iron deficiency can depend on whether you are anemic or not. Some of the early signs may include :</p>
-        <p class="mb-4">“These symptoms typically occur because your body produces fewer red blood cells, which results in less oxygen being delivered throughout your body, making you feel tired and weak,” said Atkinson.</p>
-        <p class="mb-4">While your facial appearance can be a sign that something isn’t right, healthcare professionals consider other symptoms and how you feel overall.</p>
-        <p class="mb-4">They also rely on blood tests to confirm the diagnosis and guide treatment.</p>
-        <p class="mb-4">“The misinformation is the idea that you can spot it yourself. That leads to two problems: people with low iron who look fine assume they’re OK, and people who look tired start taking iron supplements they don’t need,” said Phillips.</p>
-        <p class="mb-4">Atkinson also noted that factors such as different settings and environmental conditions can affect how your face appears.</p>
-        <p class="mb-4">That being said, the “ferritin face” trend may help bring awareness to certain symptoms and when to get them checked.</p>
-        <p class="mb-4">“[This] trend may raise some awareness about iron deficiency anemia and how low iron levels can impact daily life,” said Atkinson.</p>
-        <p class="mb-4">“Fatigue and lightheadedness are common side effects of low iron, but it manifests in other ways too, such as paler skin or increased hair shedding, which can be concerning for many people. If you experience these symptoms, you should let your doctor know so they can help treat the condition appropriately,” he said.</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">‘Ferritin Face’: What Low Iron Actually Does (and Doesn't Do) to Your Appearance</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>Social media influencers claim that having a “ferritin face” may indicate you’re low in iron.</p>
+        <p>Ferritin is a protein that helps your body store iron . You need iron in order to make healthy red blood cells, which carry oxygen from your lungs to the rest of your body. Iron is also important for bone marrow, organs, healthy muscles, and brain development.</p>
+        <p>As “ferritin face” makes its way across social media platforms, users are describing several tell-tale signs, including:</p>
+        <p>Users have also shared images of their face before and after taking iron supplements or getting an iron infusion. Videos about “ferritin face” have garnered millions of views on various platforms.</p>
+        <p>However, medical professionals state that your appearance alone is not enough to diagnose iron deficiency.</p>
+        <p>“It’s important to understand that ferritin face is not a medical diagnosis, nor is it a confirmed symptom of iron deficiency. While some people with iron deficiency can appear pale due to low hemoglobin levels in their red blood cells, there are many other symptoms to consider,” said Daniel Atkinson , a general practitioner in the United Kingdom and clinical lead at Treated.</p>
+        <p>“Notably, these symptoms are also present in many different conditions, and their presence does not necessarily mean iron deficiency anemia or even low ferritin levels. Similar features are seen in people with iron processing and absorption issues, such as gluten intolerance, or in urgent sudden blood loss scenarios,” added Jonathan Jennings , MD, board certified internist at Medical Offices of Manhattan.</p>
+        <p>Iron deficiency can affect your skin and appearance. These signs are often subtle, but may include :</p>
+        <p>In some ways, the social media videos are correct. Your skin and face can change when your iron levels are low.</p>
+        <p>“The facial signs people point to, like pale skin and a washed-out look, mostly come from anaemia, when your haemoglobin has dropped. But iron deficiency and anaemia aren’t the same thing,” said Thom Phillips , a general practitioner in the United Kingdom and Chief Medical Officer at Forth. “By the time low iron shows on your face, your stores are usually close to empty.”</p>
+        <p>It is important to speak with a healthcare professional, who will run blood tests such as a complete blood count and ferritin levels .</p>
+        <p>It is also important not to take iron supplements without first checking with your healthcare professional, because having too much iron in your body can also cause negative effects.</p>
+        <p>Too little and too much iron could raise your risk of infection, which is why it’s important not to take supplements without medical supervision.</p>
+        <p>The signs and symptoms of iron deficiency can depend on whether you are anemic or not. Some of the early signs may include :</p>
+        <p>“These symptoms typically occur because your body produces fewer red blood cells, which results in less oxygen being delivered throughout your body, making you feel tired and weak,” said Atkinson.</p>
+        <p>While your facial appearance can be a sign that something isn’t right, healthcare professionals consider other symptoms and how you feel overall.</p>
+        <p>They also rely on blood tests to confirm the diagnosis and guide treatment.</p>
+        <p>“The misinformation is the idea that you can spot it yourself. That leads to two problems: people with low iron who look fine assume they’re OK, and people who look tired start taking iron supplements they don’t need,” said Phillips.</p>
+        <p>Atkinson also noted that factors such as different settings and environmental conditions can affect how your face appears.</p>
+        <p>That being said, the “ferritin face” trend may help bring awareness to certain symptoms and when to get them checked.</p>
+        <p>“[This] trend may raise some awareness about iron deficiency anemia and how low iron levels can impact daily life,” said Atkinson.</p>
+        <p>“Fatigue and lightheadedness are common side effects of low iron, but it manifests in other ways too, such as paler skin or increased hair shedding, which can be concerning for many people. If you experience these symptoms, you should let your doctor know so they can help treat the condition appropriately,” he said.</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Lifestyle</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./nearly-1-in-10-people-live-with-lower-back-pain-how-to-find-relief-8200mthf.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_1502770255_thumb_732x549.jpg" alt="Nearly 1 in 10 People Live With Lower Back Pain. How to Find Relief" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./nearly-1-in-10-people-live-with-lower-back-pain-how-to-find-relief-8200mthf.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_1502770255_thumb_732x549.jpg" alt="Nearly 1 in 10 People Live With Lower Back Pain. How to Find Relief" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Nearly 1 in 10 People Live With Lower Back Pain. How to Find Relief</h3>
-          </div>
-        </a>
-
-        <a href="./mindy-kaling-gets-real-about-glp-1-weight-loss-and-why-it-s-been-liberating-7200k1g5.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/Mindy_Kaling_glp1-thumbnail-732x549-1.jpg" alt="Mindy Kaling Gets Real About GLP-1 Weight Loss and Why It’s Been ‘Liberating’" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Mindy Kaling Gets Real About GLP-1 Weight Loss and Why It’s Been ‘Liberating’</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Nearly 1 in 10 People Live With Lower Back Pain. How to Find Relief
+            </h3>
           </div>
         </a>
 
-        <a href="./eating-ultra-processed-foods-may-be-aging-your-body-faster-620099oo.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_168432611_thumb_732x549.jpg" alt="Eating Ultra-Processed Foods May Be Aging Your Body Faster" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./mindy-kaling-gets-real-about-glp-1-weight-loss-and-why-it-s-been-liberating-7200k1g5.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/Mindy_Kaling_glp1-thumbnail-732x549-1.jpg" alt="Mindy Kaling Gets Real About GLP-1 Weight Loss and Why It’s Been ‘Liberating’" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Eating Ultra-Processed Foods May Be Aging Your Body Faster</h3>
-          </div>
-        </a>
-
-        <a href="./comics-legend-frank-miller-dies-at-69-from-silent-cardiovascular-disease-52006qc1.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_upload_thumb_732x549-1.jpg" alt="Comics Legend Frank Miller Dies at 69 From ‘Silent’ Cardiovascular Disease" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Comics Legend Frank Miller Dies at 69 From ‘Silent’ Cardiovascular Disease</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Mindy Kaling Gets Real About GLP-1 Weight Loss and Why It’s Been ‘Liberating’
+            </h3>
           </div>
         </a>
 
-        <a href="./american-college-of-physicians-backs-flu-covid-19-and-rsv-vaccine-recommend-4200g97t.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_1302866530_thumb_732x549.jpg" alt="American College of Physicians Backs Flu, COVID-19, and RSV Vaccine Recommendations" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./eating-ultra-processed-foods-may-be-aging-your-body-faster-620099oo.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_168432611_thumb_732x549.jpg" alt="Eating Ultra-Processed Foods May Be Aging Your Body Faster" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">American College of Physicians Backs Flu, COVID-19, and RSV Vaccine Recommendations</h3>
-          </div>
-        </a>
-
-        <a href="./new-higher-dose-ozempic-pill-more-effectively-manages-blood-sugar-weight-lo-3200dpcc.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/FDA_Approves_Higher_Dose_Ozempic_Pill-thumbnail-732x549-1.jpg" alt="New Higher-Dose Ozempic Pill More Effectively Manages Blood Sugar, Weight Loss" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">New Higher-Dose Ozempic Pill More Effectively Manages Blood Sugar, Weight Loss</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Eating Ultra-Processed Foods May Be Aging Your Body Faster
+            </h3>
           </div>
         </a>
 
-        <a href="./3-therapies-that-may-help-reduce-breast-cancer-recurrence-risk-2200t8ea.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_2277148713_thumb_732x549.jpg" alt="3 Therapies That May Help Reduce Breast Cancer Recurrence Risk" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./comics-legend-frank-miller-dies-at-69-from-silent-cardiovascular-disease-52006qc1.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_upload_thumb_732x549-1.jpg" alt="Comics Legend Frank Miller Dies at 69 From ‘Silent’ Cardiovascular Disease" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">3 Therapies That May Help Reduce Breast Cancer Recurrence Risk</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Comics Legend Frank Miller Dies at 69 From ‘Silent’ Cardiovascular Disease
+            </h3>
           </div>
         </a>
 
-        <a href="./dangerous-heightmaxxing-trend-has-teen-boys-turning-to-cancer-drugs-to-grow-12000ljd.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_2206263059_thumb_732x549.jpg" alt="Dangerous ‘Heightmaxxing’ Trend Has Teen Boys Turning to Cancer Drugs to Grow Taller" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./american-college-of-physicians-backs-flu-covid-19-and-rsv-vaccine-recommend-4200g97t.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_1302866530_thumb_732x549.jpg" alt="American College of Physicians Backs Flu, COVID-19, and RSV Vaccine Recommendations" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Lifestyle</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Dangerous ‘Heightmaxxing’ Trend Has Teen Boys Turning to Cancer Drugs to Grow Taller</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              American College of Physicians Backs Flu, COVID-19, and RSV Vaccine Recommendations
+            </h3>
+          </div>
+        </a>
+
+        <a href="./new-higher-dose-ozempic-pill-more-effectively-manages-blood-sugar-weight-lo-3200dpcc.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/FDA_Approves_Higher_Dose_Ozempic_Pill-thumbnail-732x549-1.jpg" alt="New Higher-Dose Ozempic Pill More Effectively Manages Blood Sugar, Weight Loss" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              New Higher-Dose Ozempic Pill More Effectively Manages Blood Sugar, Weight Loss
+            </h3>
+          </div>
+        </a>
+
+        <a href="./3-therapies-that-may-help-reduce-breast-cancer-recurrence-risk-2200t8ea.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_2277148713_thumb_732x549.jpg" alt="3 Therapies That May Help Reduce Breast Cancer Recurrence Risk" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              3 Therapies That May Help Reduce Breast Cancer Recurrence Risk
+            </h3>
+          </div>
+        </a>
+
+        <a href="./dangerous-heightmaxxing-trend-has-teen-boys-turning-to-cancer-drugs-to-grow-12000ljd.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://media.post.rvohealth.io/wp-content/uploads/2026/12/getty_2206263059_thumb_732x549.jpg" alt="Dangerous ‘Heightmaxxing’ Trend Has Teen Boys Turning to Cancer Drugs to Grow Taller" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Dangerous ‘Heightmaxxing’ Trend Has Teen Boys Turning to Cancer Drugs to Grow Taller
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

@@ -28,168 +28,311 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Entertainment" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Entertainment</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/GettyImages-2302142814-e1796915955343.jpg?w=1440&amp;h=810&amp;crop=1" alt="James Gray Made a Classical Film in ‘Paper Tiger.’ In 2026, That Feels Radical" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/GettyImages-2302142814-e1796915955343.jpg?w=1440&amp;h=810&amp;crop=1" alt="James Gray Made a Classical Film in ‘Paper Tiger.’ In 2026, That Feels Radical" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Entertainment" class="text-sky-600 font-semibold hover:underline">Entertainment</a>
-            <span>·</span>
-            <time datetime="2026-12-10T18:30:00.000Z">December 10, 2026</time>
-            <span>· The Hollywood Reporter</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Entertainment" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Entertainment</a>
+            <time datetime="2026-12-10T18:30:00.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· The Hollywood Reporter</span>
           </div>
           
           <a href="https://www.hollywoodreporter.com/movies/movie-features/james-gray-paper-tiger-awards-feature-1236773831/" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">James Gray Made a Classical Film in ‘Paper Tiger.’ In 2026, That Feels Radical</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">Until this month, James Gray had never won a major critics&amp;#x2019; prize in his 32 years of directing feature films. Particularly significant was that the award to break the streak, for best director, came from the New York Film Critics&amp;#x2019; Circle &amp;#x2014; the prestigious organization representing the city in which Gray was born and raised, and where he sets the vast majority of his work.</p>
-        <p class="mb-4">&amp;#x201C;I was busy collating my dirty laundry for the hotel &amp;#x2014; I was collecting my undershirts and underwear &amp;#x2014; and I was quite shocked and very touched,&amp;#x201D; Gray says a few days after the news broke, from a caf&amp;#xE9; patio near his Los Angeles home. &amp;#x201C;But it&amp;#x2019;s not why you do it.&amp;#x201D; Related Stories Movies 'There Will Be Blood,' 'Stand by Me,' 'Rain Man,' 'The Blair Witch Project,' 'The Avengers' Enter National Film Registry Movies Mike Colter and Cara Delevingne Celebrate Recognition for 'Club Kid,' Taylor Swift and 'Digger' at Golden Globes Nominations Announcement</p>
-        <p class="mb-4">The recognition came for Paper Tiger , a vivid family drama set in Queens circa 1986 that was inspired by the director&amp;#x2019;s own upbringing. Classically structured and beautifully shot &amp;#x2014; on 35mm film, by D.P. Joaquin Baca-Asay &amp;#x2014; the movie has found its vocal champions, standing out as a kind of old-school unicorn in an Oscar season dominated by box-office behemoths ( The Odyssey , Project Hail Mary, even You Can See Everything ) and international favorites ( La Bola Negra, Possible Love, All of a Sudden ).</p>
-        <p class="mb-4">Gray&amp;#x2019;s path &amp;#x2014; though he wouldn&amp;#x2019;t put it that way; &amp;#x201C;it&amp;#x2019;s not a careerist path,&amp;#x201D; he reminds me &amp;#x2014; has been consistent over his entire career, helming deeply personal movies on modest budgets in the tradition of what&amp;#x2019;s molded him as an artist.</p>
-        <p class="mb-4">&amp;#x201C;For some time there was resistance to the idea of a classical film because it was seen as conservative, I think &amp;#x2014; which I am not politically at all &amp;#x2014; but I don&amp;#x2019;t think that it&amp;#x2019;s inherently conservative,&amp;#x201D; Gray continues. &amp;#x201C;You&amp;#x2019;re just trying to make the films in the way that you love to watch films and what you love in the films. An honest view of the world is always modern because there&amp;#x2019;s only one of you &amp;#x2014; you&amp;#x2019;re unique.&amp;#x201D;</p>
-        <p class="mb-4">One sentiment you&amp;#x2019;ll hear often regarding Paper Tiger is that it evokes the kinds of movies no one is making &amp;#x2014; or knows how to make &amp;#x2014; anymore. The commitment to directing in that spirit stands out as not just admirable, but in 2026, radical. &amp;#x201C;It&amp;#x2019;s almost as if Gray were born in the wrong era,&amp;#x201D; Time critic Stephanie Zacharek wrote after calling Paper Tiger the best movie of 2026. &amp;#x201C;20, 30 years ago, this would&amp;#x2019;ve been a great film,&amp;#x201D; New York Film Festival artistic director Dennis Lim told me in September, of selecting Paper Tiger for Opening Night . &amp;#x201C;In the current context &amp;#x2014; for an American filmmaker to make a film like this &amp;#x2014; it&amp;#x2019;s a miraculous film.&amp;#x201D;</p>
-        <p class="mb-4">Recently, some Oscar-winning directors have suggested as much. &amp;#x201C;James is a classicist which is not an easy word to say, and I&amp;#x2019;m not entirely sure I even know what it means,&amp;#x201D; says Wes Anderson . &amp;#x201C;But, in his case, at least: a student of the history of his art form and a deep believer in its most refined and traditional practice.&amp;#x201D;</p>
-        <p class="mb-4">Martin Scorsese adds of Paper Tiger , &amp;#x201C;There&amp;#x2019;s a level of intimacy and immediacy in the unfolding of the story, scene by scene, that left me shocked and stunned. I&amp;#x2019;ve always admired James Gray&amp;#x2019;s films, and I feel that with Paper Tiger he&amp;#x2019;s reached a level of true mastery.&amp;#x201D;</p>
-        <p class="mb-4">Gray pushes back on the notion that he&amp;#x2019;s the only person capable of reviving a lost art in cinema. &amp;#x201C;There&amp;#x2019;s a huge pressure on filmmakers to do something that is deemed fresh or original,&amp;#x201D; he says. &amp;#x201C;There are hugely talented, brilliant people out there who can do this. Whether they choose to do it, that&amp;#x2019;s a different story.&amp;#x201D;</p>
-        <p class="mb-4">He knows what&amp;#x2019;s motivating his work, anyway. &amp;#x201C;Beauty is the expression of love, of sympathy &amp;#x2014; extending the hand of sympathy,&amp;#x201D; Gray says. &amp;#x201C;That’s the reason you do it, or at least I hope it is.&amp;#x201D;</p>
-        <p class="mb-4">Sipping on an almond-milk latte, Gray is leaving town tonight for another round of press in Europe. &amp;#x201C;I am exhausted,&amp;#x201D; he says. &amp;#x201C;It’s a high-class problem. My God, I’m so tired.&amp;#x201D;</p>
-        <p class="mb-4">Despite the long line of critical hits, Gray has never traveled the full awards-circuit rounds before. &amp;#x201C;There&amp;#x2019;s a little bit of a misperception, I think &amp;#x2014; I’ve never had the chance to do a campaign, ever,&amp;#x201D; he says. &amp;#x201C;Part of it is that I had Harvey Weinstein twice and he hated the films both times: [ The Yards ] and The Immigrant, which was released in May. Then The Lost City of Z was released in April.&amp;#x201D; His last feature, the brutal dawn-of-the-Reagan-era drama Armageddon Time , released in October, and while Gray stresses that Focus Features was fully supportive, he acknowledges it didn&amp;#x2019;t land as Paper Tiger has. &amp;#x201C;It was politically combustible, I suppose, when it came out,&amp;#x201D; he says.</p>
-        <p class="mb-4">Neon has robustly backed Paper Tiger , and critics remain loudly in its corner &amp;#x2014; see my THR colleagues&amp;#x2019; best-of lists this week for continued evidence &amp;#x2014; but Oscar recognition could be an uphill climb. Outside of sporadic recognition for supporting stars Adam Driver (Gotham nomination) and Scarlett Johansson (National Board of Review win), the movie has been mostly ignored by precursor awards bodies, including the Golden Globes blanking it earlier this week. That said, Gray is as firmly in the conversation as he&amp;#x2019;s ever been &amp;#x2014; and it&amp;#x2019;s not just Scorsese and Anderson banging the drum among industry darlings. ( Rian Johnson has called it a &amp;#x201C;masterpiece.&amp;#x201D;)</p>
-        <p class="mb-4">Paper Tiger is also entering its second month in movie theaters, landing in the thick of a cautiously optimistic time for the future of theatrical. It&amp;#x2019;s made just under $5.3 million domestically. &amp;#x201C;I asked not to look at box office numbers, and I try not to read because I can’t do anything about it,&amp;#x201D; Gray says. &amp;#x201C;It’s now out of my hands. I am now beholden to the marvelous people at Neon. I hope they keep it in the theaters as long as possible.&amp;#x201D; Gray also feels behind on screening the other films in the race this fall, but assures me: &amp;#x201C;I get back more or less for good around December 16, and then I’m going to watch everything. I have a 12-foot screen. I have a popcorn machine. I have a 4K projector. I’m going to do it right.&amp;#x201D;</p>
-        <p class="mb-4">But he can&amp;#x2019;t avoid every headline &amp;#x2014; and he sees what&amp;#x2019;s stoking the most conversation these days.</p>
-        <p class="mb-4">As to the actual state of the American box office: &amp;#x201C;The kind of audience that went to, let’s say, Miramax pictures or Focus pictures back in the &amp;#x2018;90s, they haven’t come back yet &amp;#x2014; they’re still waiting for the streaming thing to come on,&amp;#x201D; Gray says. &amp;#x201C;The [theatrical] window has to be extended, not shortened. You have to say six months and then you can see a movie [digitally]. Then maybe they’ll start to come back.&amp;#x201D;</p>
-        <p class="mb-4">He adds that the actual mix being fed to audiences needs to remain top of mind among studios: &amp;#x201C;You can have an incredibly modern, interesting movie made in a totally bubblegum context and a totally conservative piece of crap made in an art film. There is no rule. This is why you need that broad-based spectrum of cinema. It’s not like all art films are great or bad, all popular movies are bad or good &amp;#x2014; it doesn’t work like that.&amp;#x201D;</p>
-        <p class="mb-4">This conversation gets tricky, especially lately, as it approaches the topic of money. Last year, a film as spectacularly successful as Sinners endured months of skepticism within and beyond the industry before breaking box-office records; this year, the financial bombs of divisive titles ranging from Digger to Klara and the Sun have yielded long backlash cycles. As for the former film, which has found famous defenders in everyone from Ben Affleck to Phoebe Bridgers , Gray says: &amp;#x201C; Digger should have come out in New York and L.A. and played for months there,&amp;#x201D; arguing the Warner Bros. wide release needed to carefully generate word-of-mouth via platforming.</p>
-        <p class="mb-4">More generally, this entire conversation of profitability around movies, among the general public, baffles him.</p>
-        <p class="mb-4">&amp;#x201C;I’ve read people say, &amp;#x2018;Well, the industry has to make money,&amp;#x2019; and it’s like &amp;#x2014; no, no, no, no, no. We’re talking about the industry making money. This is how the industry broadens its business,&amp;#x201D; Gray says. &amp;#x201C;This is how they can do it: to broaden interest, to make it more culturally relevant, all of this stuff is connected even to the most hoary of concepts: making profits. &amp;#x2018;If we don’t make this, we lose money&amp;#x2019; &amp;#x2014; right, in the short term, yes, maybe. I’m talking about making money in the long term, the health of the business.&amp;#x201D;</p>
-        <p class="mb-4">He adds, &amp;#x201C;You can’t tell me what Chinatown grossed&amp;#x2026;. You don’t say, &amp;#x2018;I’m going to go to that art exhibit because it’s the highest-grossing art exhibit.&amp;#x2019; You don’t go to the restaurant that’s the highest-grossing restaurant. &amp;#x2018;I want to go to the burger joint that makes the most money&amp;#x2019; &amp;#x2014; like, what? Why is it specifically movies? This is something I have no answer for.&amp;#x201D;</p>
-        <p class="mb-4">If Gray&amp;#x2019;s new film has been praised for feeling rather literally out of time, others have faced criticism for embracing new technologies &amp;#x2014; specifically, generative AI. Oscar-nominated directors including David Fincher, Alex Gibney and Ava DuVernay have spoken openly about their decisions to explore it in their 2026 releases, all for very different uses, but backlash online has run rampant.</p>
-        <p class="mb-4">Gray has paid some attention to the debate. He calls it &amp;#x201C;a deeply frustrating subject&amp;#x201D; to discuss. &amp;#x201C;I know David Fincher very well and I’m good friends with him &amp;#x2014; and I&amp;#x2019;m not sure I understand the discourse,&amp;#x201D; he says. &amp;#x201C;If you use AI instead of CGI, what the hell is the difference? What&amp;#x2019;s the line? I&amp;#x2019;m not a big visual-effects movie person, although the movies I make have a surprising number of visual effects in them. But I don’t know if a visual-effects company that I’ve worked with has used AI &amp;#x2014; and maybe they have, and then I become a jerk all of a sudden overnight. I actually don&amp;#x2019;t know.&amp;#x201D;</p>
-        <p class="mb-4">Gray views this as part of a crucial broader point about filmmaking moving forward. He does not share in others&amp;#x2019; existential fears about how AI may impact the future of the movies. And it&amp;#x2019;s not hard to understand why: His entire artistic philosophy &amp;#x2014; one that reflects the timeless resonance of Paper Tiger , and really, his whole filmography &amp;#x2014; has so little to do with that sort of technological impact.</p>
-        <p class="mb-4">&amp;#x201C;Let’s say it was achievable &amp;#x2014; let’s say, tomorrow, I could make an AI Leo DiCaprio, and it’s exactly what Leo does in a movie. If you could do that, would that be interesting? No,&amp;#x201D; Gray says. &amp;#x201C;You don’t go to the Olympics to watch robots swim in the 400-meter freestyle. Robots boxing? Not interesting. The whole point is what a human being can do.&amp;#x201D;</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">James Gray Made a Classical Film in ‘Paper Tiger.’ In 2026, That Feels Radical</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>Until this month, James Gray had never won a major critics&amp;#x2019; prize in his 32 years of directing feature films. Particularly significant was that the award to break the streak, for best director, came from the New York Film Critics&amp;#x2019; Circle &amp;#x2014; the prestigious organization representing the city in which Gray was born and raised, and where he sets the vast majority of his work.</p>
+        <p>&amp;#x201C;I was busy collating my dirty laundry for the hotel &amp;#x2014; I was collecting my undershirts and underwear &amp;#x2014; and I was quite shocked and very touched,&amp;#x201D; Gray says a few days after the news broke, from a caf&amp;#xE9; patio near his Los Angeles home. &amp;#x201C;But it&amp;#x2019;s not why you do it.&amp;#x201D; Related Stories Movies 'There Will Be Blood,' 'Stand by Me,' 'Rain Man,' 'The Blair Witch Project,' 'The Avengers' Enter National Film Registry Movies Mike Colter and Cara Delevingne Celebrate Recognition for 'Club Kid,' Taylor Swift and 'Digger' at Golden Globes Nominations Announcement</p>
+        <p>The recognition came for Paper Tiger , a vivid family drama set in Queens circa 1986 that was inspired by the director&amp;#x2019;s own upbringing. Classically structured and beautifully shot &amp;#x2014; on 35mm film, by D.P. Joaquin Baca-Asay &amp;#x2014; the movie has found its vocal champions, standing out as a kind of old-school unicorn in an Oscar season dominated by box-office behemoths ( The Odyssey , Project Hail Mary, even You Can See Everything ) and international favorites ( La Bola Negra, Possible Love, All of a Sudden ).</p>
+        <p>Gray&amp;#x2019;s path &amp;#x2014; though he wouldn&amp;#x2019;t put it that way; &amp;#x201C;it&amp;#x2019;s not a careerist path,&amp;#x201D; he reminds me &amp;#x2014; has been consistent over his entire career, helming deeply personal movies on modest budgets in the tradition of what&amp;#x2019;s molded him as an artist.</p>
+        <p>&amp;#x201C;For some time there was resistance to the idea of a classical film because it was seen as conservative, I think &amp;#x2014; which I am not politically at all &amp;#x2014; but I don&amp;#x2019;t think that it&amp;#x2019;s inherently conservative,&amp;#x201D; Gray continues. &amp;#x201C;You&amp;#x2019;re just trying to make the films in the way that you love to watch films and what you love in the films. An honest view of the world is always modern because there&amp;#x2019;s only one of you &amp;#x2014; you&amp;#x2019;re unique.&amp;#x201D;</p>
+        <p>One sentiment you&amp;#x2019;ll hear often regarding Paper Tiger is that it evokes the kinds of movies no one is making &amp;#x2014; or knows how to make &amp;#x2014; anymore. The commitment to directing in that spirit stands out as not just admirable, but in 2026, radical. &amp;#x201C;It&amp;#x2019;s almost as if Gray were born in the wrong era,&amp;#x201D; Time critic Stephanie Zacharek wrote after calling Paper Tiger the best movie of 2026. &amp;#x201C;20, 30 years ago, this would&amp;#x2019;ve been a great film,&amp;#x201D; New York Film Festival artistic director Dennis Lim told me in September, of selecting Paper Tiger for Opening Night . &amp;#x201C;In the current context &amp;#x2014; for an American filmmaker to make a film like this &amp;#x2014; it&amp;#x2019;s a miraculous film.&amp;#x201D;</p>
+        <p>Recently, some Oscar-winning directors have suggested as much. &amp;#x201C;James is a classicist which is not an easy word to say, and I&amp;#x2019;m not entirely sure I even know what it means,&amp;#x201D; says Wes Anderson . &amp;#x201C;But, in his case, at least: a student of the history of his art form and a deep believer in its most refined and traditional practice.&amp;#x201D;</p>
+        <p>Martin Scorsese adds of Paper Tiger , &amp;#x201C;There&amp;#x2019;s a level of intimacy and immediacy in the unfolding of the story, scene by scene, that left me shocked and stunned. I&amp;#x2019;ve always admired James Gray&amp;#x2019;s films, and I feel that with Paper Tiger he&amp;#x2019;s reached a level of true mastery.&amp;#x201D;</p>
+        <p>Gray pushes back on the notion that he&amp;#x2019;s the only person capable of reviving a lost art in cinema. &amp;#x201C;There&amp;#x2019;s a huge pressure on filmmakers to do something that is deemed fresh or original,&amp;#x201D; he says. &amp;#x201C;There are hugely talented, brilliant people out there who can do this. Whether they choose to do it, that&amp;#x2019;s a different story.&amp;#x201D;</p>
+        <p>He knows what&amp;#x2019;s motivating his work, anyway. &amp;#x201C;Beauty is the expression of love, of sympathy &amp;#x2014; extending the hand of sympathy,&amp;#x201D; Gray says. &amp;#x201C;That’s the reason you do it, or at least I hope it is.&amp;#x201D;</p>
+        <p>Sipping on an almond-milk latte, Gray is leaving town tonight for another round of press in Europe. &amp;#x201C;I am exhausted,&amp;#x201D; he says. &amp;#x201C;It’s a high-class problem. My God, I’m so tired.&amp;#x201D;</p>
+        <p>Despite the long line of critical hits, Gray has never traveled the full awards-circuit rounds before. &amp;#x201C;There&amp;#x2019;s a little bit of a misperception, I think &amp;#x2014; I’ve never had the chance to do a campaign, ever,&amp;#x201D; he says. &amp;#x201C;Part of it is that I had Harvey Weinstein twice and he hated the films both times: [ The Yards ] and The Immigrant, which was released in May. Then The Lost City of Z was released in April.&amp;#x201D; His last feature, the brutal dawn-of-the-Reagan-era drama Armageddon Time , released in October, and while Gray stresses that Focus Features was fully supportive, he acknowledges it didn&amp;#x2019;t land as Paper Tiger has. &amp;#x201C;It was politically combustible, I suppose, when it came out,&amp;#x201D; he says.</p>
+        <p>Neon has robustly backed Paper Tiger , and critics remain loudly in its corner &amp;#x2014; see my THR colleagues&amp;#x2019; best-of lists this week for continued evidence &amp;#x2014; but Oscar recognition could be an uphill climb. Outside of sporadic recognition for supporting stars Adam Driver (Gotham nomination) and Scarlett Johansson (National Board of Review win), the movie has been mostly ignored by precursor awards bodies, including the Golden Globes blanking it earlier this week. That said, Gray is as firmly in the conversation as he&amp;#x2019;s ever been &amp;#x2014; and it&amp;#x2019;s not just Scorsese and Anderson banging the drum among industry darlings. ( Rian Johnson has called it a &amp;#x201C;masterpiece.&amp;#x201D;)</p>
+        <p>Paper Tiger is also entering its second month in movie theaters, landing in the thick of a cautiously optimistic time for the future of theatrical. It&amp;#x2019;s made just under $5.3 million domestically. &amp;#x201C;I asked not to look at box office numbers, and I try not to read because I can’t do anything about it,&amp;#x201D; Gray says. &amp;#x201C;It’s now out of my hands. I am now beholden to the marvelous people at Neon. I hope they keep it in the theaters as long as possible.&amp;#x201D; Gray also feels behind on screening the other films in the race this fall, but assures me: &amp;#x201C;I get back more or less for good around December 16, and then I’m going to watch everything. I have a 12-foot screen. I have a popcorn machine. I have a 4K projector. I’m going to do it right.&amp;#x201D;</p>
+        <p>But he can&amp;#x2019;t avoid every headline &amp;#x2014; and he sees what&amp;#x2019;s stoking the most conversation these days.</p>
+        <p>As to the actual state of the American box office: &amp;#x201C;The kind of audience that went to, let’s say, Miramax pictures or Focus pictures back in the &amp;#x2018;90s, they haven’t come back yet &amp;#x2014; they’re still waiting for the streaming thing to come on,&amp;#x201D; Gray says. &amp;#x201C;The [theatrical] window has to be extended, not shortened. You have to say six months and then you can see a movie [digitally]. Then maybe they’ll start to come back.&amp;#x201D;</p>
+        <p>He adds that the actual mix being fed to audiences needs to remain top of mind among studios: &amp;#x201C;You can have an incredibly modern, interesting movie made in a totally bubblegum context and a totally conservative piece of crap made in an art film. There is no rule. This is why you need that broad-based spectrum of cinema. It’s not like all art films are great or bad, all popular movies are bad or good &amp;#x2014; it doesn’t work like that.&amp;#x201D;</p>
+        <p>This conversation gets tricky, especially lately, as it approaches the topic of money. Last year, a film as spectacularly successful as Sinners endured months of skepticism within and beyond the industry before breaking box-office records; this year, the financial bombs of divisive titles ranging from Digger to Klara and the Sun have yielded long backlash cycles. As for the former film, which has found famous defenders in everyone from Ben Affleck to Phoebe Bridgers , Gray says: &amp;#x201C; Digger should have come out in New York and L.A. and played for months there,&amp;#x201D; arguing the Warner Bros. wide release needed to carefully generate word-of-mouth via platforming.</p>
+        <p>More generally, this entire conversation of profitability around movies, among the general public, baffles him.</p>
+        <p>&amp;#x201C;I’ve read people say, &amp;#x2018;Well, the industry has to make money,&amp;#x2019; and it’s like &amp;#x2014; no, no, no, no, no. We’re talking about the industry making money. This is how the industry broadens its business,&amp;#x201D; Gray says. &amp;#x201C;This is how they can do it: to broaden interest, to make it more culturally relevant, all of this stuff is connected even to the most hoary of concepts: making profits. &amp;#x2018;If we don’t make this, we lose money&amp;#x2019; &amp;#x2014; right, in the short term, yes, maybe. I’m talking about making money in the long term, the health of the business.&amp;#x201D;</p>
+        <p>He adds, &amp;#x201C;You can’t tell me what Chinatown grossed&amp;#x2026;. You don’t say, &amp;#x2018;I’m going to go to that art exhibit because it’s the highest-grossing art exhibit.&amp;#x2019; You don’t go to the restaurant that’s the highest-grossing restaurant. &amp;#x2018;I want to go to the burger joint that makes the most money&amp;#x2019; &amp;#x2014; like, what? Why is it specifically movies? This is something I have no answer for.&amp;#x201D;</p>
+        <p>If Gray&amp;#x2019;s new film has been praised for feeling rather literally out of time, others have faced criticism for embracing new technologies &amp;#x2014; specifically, generative AI. Oscar-nominated directors including David Fincher, Alex Gibney and Ava DuVernay have spoken openly about their decisions to explore it in their 2026 releases, all for very different uses, but backlash online has run rampant.</p>
+        <p>Gray has paid some attention to the debate. He calls it &amp;#x201C;a deeply frustrating subject&amp;#x201D; to discuss. &amp;#x201C;I know David Fincher very well and I’m good friends with him &amp;#x2014; and I&amp;#x2019;m not sure I understand the discourse,&amp;#x201D; he says. &amp;#x201C;If you use AI instead of CGI, what the hell is the difference? What&amp;#x2019;s the line? I&amp;#x2019;m not a big visual-effects movie person, although the movies I make have a surprising number of visual effects in them. But I don’t know if a visual-effects company that I’ve worked with has used AI &amp;#x2014; and maybe they have, and then I become a jerk all of a sudden overnight. I actually don&amp;#x2019;t know.&amp;#x201D;</p>
+        <p>Gray views this as part of a crucial broader point about filmmaking moving forward. He does not share in others&amp;#x2019; existential fears about how AI may impact the future of the movies. And it&amp;#x2019;s not hard to understand why: His entire artistic philosophy &amp;#x2014; one that reflects the timeless resonance of Paper Tiger , and really, his whole filmography &amp;#x2014; has so little to do with that sort of technological impact.</p>
+        <p>&amp;#x201C;Let’s say it was achievable &amp;#x2014; let’s say, tomorrow, I could make an AI Leo DiCaprio, and it’s exactly what Leo does in a movie. If you could do that, would that be interesting? No,&amp;#x201D; Gray says. &amp;#x201C;You don’t go to the Olympics to watch robots swim in the 400-meter freestyle. Robots boxing? Not interesting. The whole point is what a human being can do.&amp;#x201D;</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Entertainment</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./the-way-home-team-set-to-adapt-the-summer-we-met-novel-for-hallmark-exclusi-0000b8ku.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://variety.com/wp-content/uploads/2026/12/The-Summer-we-met.jpg?w=1000&amp;h=563&amp;crop=1" alt="‘The Way Home’ Team Set to Adapt ‘The Summer We Met’ Novel for Hallmark+ (EXCLUSIVE)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./colin-farrell-to-topline-we-begin-at-the-end-series-from-prime-video-a24-an-00004jfa.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/GettyImages-2304639990-H-2026.jpg?w=1296&amp;h=730&amp;crop=1" alt="Colin Farrell to Topline ‘We Begin at the End’ Series From Prime Video, A24 and David E. Kelley" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">‘The Way Home’ Team Set to Adapt ‘The Summer We Met’ Novel for Hallmark+ (EXCLUSIVE)</h3>
-          </div>
-        </a>
-
-        <a href="./tuner-read-the-screenplay-that-strikes-a-chord-between-music-and-crime-0000078p.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://deadline.com/wp-content/uploads/2026/12/Tuner.jpg?w=1024" alt="‘Tuner’: Read The Screenplay That Strikes A Chord Between Music And Crime" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">‘Tuner’: Read The Screenplay That Strikes A Chord Between Music And Crime</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Colin Farrell to Topline ‘We Begin at the End’ Series From Prime Video, A24 and David E. Kelley
+            </h3>
           </div>
         </a>
 
-        <a href="./why-newsletter-subscriptions-could-become-a-legal-headache-for-hollywood-an-5000gvmi.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/GettyImages-2198518930.jpg?w=1440&amp;h=810&amp;crop=1" alt="Why Newsletter Subscriptions Could Become a Legal Headache for Hollywood and Media" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./after-house-hearing-advocates-of-film-tax-credit-still-hold-out-hope-for-pa-0000d18f.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://deadline.com/wp-content/uploads/2026/12/Sean-Astin-Ron-Howard-and-Jeremy-Renner.jpg?w=1024" alt="After House Hearing, Advocates Of Film Tax Credit Still Hold Out Hope For Passage This Year, But Also Look To Next Congress" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Why Newsletter Subscriptions Could Become a Legal Headache for Hollywood and Media</h3>
-          </div>
-        </a>
-
-        <a href="./rotterdam-unveils-opening-closing-films-as-well-as-raft-of-high-profile-ret-10000mge.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://deadline.com/wp-content/uploads/2026/12/Candy-King_169.jpg?w=1020" alt="Rotterdam Unveils Opening &amp; Closing Films As Well As Raft Of High-Profile Returnees" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Rotterdam Unveils Opening &amp; Closing Films As Well As Raft Of High-Profile Returnees</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              After House Hearing, Advocates Of Film Tax Credit Still Hold Out Hope For Passage This Year, But Also Look To Next Congress
+            </h3>
           </div>
         </a>
 
-        <a href="./ben-whishaw-joins-zendaya-in-alex-garland-s-new-sci-fi-movie-for-a24-exclus-7000l08q.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/Zendaya-Ben-Whishaw-and-Alex-Garland-Split-Getty-H-2026.jpg?w=1296&amp;h=730&amp;crop=1" alt="Ben Whishaw Joins Zendaya in Alex Garland’s New Sci-Fi Movie for A24 (Exclusive)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./samuel-braslow-investigative-journalist-who-wrote-for-the-hollywood-reporte-5000u3jf.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.hollywoodreporter.com/wp-content/uploads/2026/12/Samuel-Braslow-Obit-Template-Headshot-Publicity-H-2026.jpg?w=1296&amp;h=730&amp;crop=1" alt="Samuel Braslow, Investigative Journalist Who Wrote for The Hollywood Reporter, Dies at 33" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Ben Whishaw Joins Zendaya in Alex Garland’s New Sci-Fi Movie for A24 (Exclusive)</h3>
-          </div>
-        </a>
-
-        <a href="./taylor-swift-salutes-randy-newman-at-society-of-composers-lyricists-event-e-7000xe8l.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://variety.com/wp-content/uploads/2026/12/TaylorSwiftRandyNewmanSCL-e1796929239110.jpg?w=1000&amp;h=563&amp;crop=1" alt="Taylor Swift Salutes Randy Newman at Society of Composers &amp; Lyricists Event: ‘Every New Generation Born Creates Randy Newman Fans — Like Me’" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Taylor Swift Salutes Randy Newman at Society of Composers &amp; Lyricists Event: ‘Every New Generation Born Creates Randy Newman Fans — Like Me’</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Samuel Braslow, Investigative Journalist Who Wrote for The Hollywood Reporter, Dies at 33
+            </h3>
           </div>
         </a>
 
-        <a href="./lena-dunham-exits-10-things-i-hate-about-you-broadway-musical-creative-team-70005d4j.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.hollywoodreporter.com/wp-content/uploads/2025/07/GettyImages-222018335011.jpg?w=1296&amp;h=730&amp;crop=1" alt="Lena Dunham Exits ‘10 Things I Hate About You’ Broadway Musical Creative Team" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./what-to-expect-on-nbc100-the-live-celebration-a-friends-surprise-emotional--7000e0cx.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://variety.com/wp-content/uploads/2025/09/TCDOFFI_EC059-e1757011016199.jpg?w=1000&amp;h=563&amp;crop=1" alt="What to Expect on ‘NBC100: The Live Celebration’: A ‘Friends’ Surprise, Emotional ‘This Is Us’ Moment and the First ‘Office’ Reunion Since Its Finale" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Lena Dunham Exits ‘10 Things I Hate About You’ Broadway Musical Creative Team</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              What to Expect on ‘NBC100: The Live Celebration’: A ‘Friends’ Surprise, Emotional ‘This Is Us’ Moment and the First ‘Office’ Reunion Since Its Finale
+            </h3>
           </div>
         </a>
 
-        <a href="./colin-farrell-to-star-in-prime-video-s-a24-adaptation-of-hit-novel-we-begin-00004gg2.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://variety.com/wp-content/uploads/2026/12/Collin-Farrell-We-Begin-at-the-End.jpg?w=1000&amp;h=563&amp;crop=1" alt="Colin Farrell to Star in Prime Video’s A24 Adaptation of Hit Novel ‘We Begin at the End’ (EXCLUSIVE)" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./colin-farrell-to-headline-we-begin-at-the-end-drama-series-at-prime-video-600039v8.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://deadline.com/wp-content/uploads/2026/12/Colin-Farrell-We-Begin-At-the-End.jpg?w=1024" alt="Colin Farrell To Headline ‘We Begin At The End’ Drama Series At Prime Video" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Entertainment</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Colin Farrell to Star in Prime Video’s A24 Adaptation of Hit Novel ‘We Begin at the End’ (EXCLUSIVE)</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Colin Farrell To Headline ‘We Begin At The End’ Drama Series At Prime Video
+            </h3>
+          </div>
+        </a>
+
+        <a href="./hou-hsiao-hsien-cinematographer-mark-lee-ping-bing-on-the-director-s-alzhei-4000rz1w.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://variety.com/wp-content/uploads/2026/12/Mark-Lee-Bing-pin.jpg?w=1000&amp;h=563&amp;crop=1" alt="Hou Hsiao-hsien Cinematographer Mark Lee Ping-bing on the Director’s Alzheimer’s, His Own ‘Goodbye South, Goodbye’ Regrade and a Possible 2027 Ang Lee Shoot" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Hou Hsiao-hsien Cinematographer Mark Lee Ping-bing on the Director’s Alzheimer’s, His Own ‘Goodbye South, Goodbye’ Regrade and a Possible 2027 Ang Lee Shoot
+            </h3>
+          </div>
+        </a>
+
+        <a href="./oscar-predictions-makeup-and-hairstyling-tom-cruise-s-digger-alexander-skar-0000shvq.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://variety.com/wp-content/uploads/2026/09/MCDDIGG_WB043.jpg?w=1000&amp;h=563&amp;crop=1" alt="Oscar Predictions: Makeup and Hairstyling — Tom Cruise’s ‘Digger,’ Alexander Skarsgård’s ‘Wicker’ and the Transformations Could Make the Shortlist" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Oscar Predictions: Makeup and Hairstyling — Tom Cruise’s ‘Digger,’ Alexander Skarsgård’s ‘Wicker’ and the Transformations Could Make the Shortlist
+            </h3>
+          </div>
+        </a>
+
+        <a href="./tim-roth-voiced-sundance-bound-animation-unknownia-sets-international-sales-3000scc5.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://deadline.com/wp-content/uploads/2026/12/Unknownia@Electric-Chinoland.png?w=1024" alt="Tim Roth-Voiced Sundance-Bound Animation ‘Unknownia’ Sets International Sales" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Tim Roth-Voiced Sundance-Bound Animation ‘Unknownia’ Sets International Sales
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

@@ -28,168 +28,311 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Science" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Science</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://www.sciencedaily.com/images/1920/glucosamine-chondroitin-joint-pain-supplement.webp" alt="Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://www.sciencedaily.com/images/1920/glucosamine-chondroitin-joint-pain-supplement.webp" alt="Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Science" class="text-sky-600 font-semibold hover:underline">Science</a>
-            <span>·</span>
-            <time datetime="2026-12-04T18:28:02.000Z">December 4, 2026</time>
-            <span>· ScienceDaily</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Science" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Science</a>
+            <time datetime="2026-12-04T18:28:02.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 4, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· ScienceDaily</span>
           </div>
           
           <a href="https://www.sciencedaily.com/releases/2026/12/261203012316.htm" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">A popular supplement that many older adults take to relieve joint pain may have an unexpected downside for brain health. Researchers at the University of Florida have found that glucosamine use is associated with a higher likelihood of progressing from mild cognitive impairment to dementia.</p>
-        <p class="mb-4">The findings come from an extensive analysis of patient health records, combined with laboratory experiments using advanced imaging technology to examine human brain tissue and mouse models of Alzheimer's disease. Together, the results suggest that glucosamine may contribute to an underlying metabolic problem in the Alzheimer's brain.</p>
-        <p class="mb-4">Published in Nature Metabolism , the study offers fresh insight into how disruptions in the body's chemical processes may contribute to neurodegeneration, the gradual deterioration of nerve cells. Although the findings are preliminary and must be confirmed through human clinical trials, they also reveal a potential new avenue for treating Alzheimer's disease.</p>
-        <p class="mb-4">&quot;In the United States, there are about 7 million people living with Alzheimer's and millions more with related dementias such as Lewy body or frontotemporal dementia,&quot; said senior author Ramon Sun, Ph.D., director of the Center for Advanced Spatial Biomolecule Research and associate director for innovation of UF's McKnight Brain Institute. &quot;A lot of these people actively take an over-the-counter supplement that could be making their disease progression worse.&quot;</p>
-        <p class="mb-4">Glucosamine Linked to a 25% Higher Likelihood of Dementia Progression</p>
-        <p class="mb-4">Glucosamine is a naturally occurring compound found in the body that helps form and maintain cartilage, the flexible tissue that cushions joints. It is widely sold as a dietary supplement, particularly for people experiencing joint pain or osteoarthritis. Given its popularity among older adults, the researchers wanted to determine whether glucosamine might influence the course of Alzheimer's disease and related dementias, collectively known as ADRD.</p>
-        <p class="mb-4">Working with collaborators Yi Guo, Ph.D., and Jiang Bian, Ph.D., the team used artificial intelligence to analyze anonymized UF Health patient records spanning 2012 to 2024. Their investigation focused on individuals diagnosed with ADRD or mild cognitive impairment, also known as MCI.</p>
-        <p class="mb-4">Mild cognitive impairment involves noticeable changes in memory, thinking, or other mental abilities that are greater than those typically associated with aging but do not substantially interfere with everyday independence. Although not everyone with MCI develops dementia, the condition is associated with an elevated risk of Alzheimer's disease.</p>
-        <p class="mb-4">Approximately 8% of patients in each diagnostic group reported using glucosamine. This included 1,896 individuals with Alzheimer's disease or related dementias and 2,750 with mild cognitive impairment.</p>
-        <p class="mb-4">After accounting for factors including age, sex, and demographic characteristics, the researchers found that glucosamine users with mild cognitive impairment were 25% more likely to progress to dementia.</p>
-        <p class="mb-4">Higher Mortality Risk Among Dementia Patients</p>
-        <p class="mb-4">The analysis uncovered another concerning association. Among patients already diagnosed with Alzheimer's disease or related dementias, glucosamine use was linked to a 25% higher mortality risk, meaning a greater likelihood of dying within a specified period.</p>
-        <p class="mb-4">The researchers did not observe a corresponding increase in mortality among patients with mild cognitive impairment. This difference suggests that glucosamine may have more pronounced effects when dementia is already established.</p>
-        <p class="mb-4">Importantly, the analysis does not establish that glucosamine directly causes dementia progression or increases the likelihood of death. Observational studies based on medical records can identify associations, but other underlying health conditions and differences between patients may influence the results.</p>
-        <p class="mb-4">However, the team also identified a possible biological explanation for the association. According to Sun, an overactive cellular process that attaches sugar structures to proteins in the Alzheimer's brain could represent a previously underappreciated target for treatment.</p>
-        <p class="mb-4">&quot;Our results suggest that altered metabolism is a significant contributor to Alzheimer's progression and, in addition, addressing the metabolic defect could be an important complement to approaches focused on Alzheimer's plaques and tangles,&quot; Sun said.</p>
-        <p class="mb-4">A Hidden Metabolic Problem in the Alzheimer's Brain</p>
-        <p class="mb-4">Much of Alzheimer's research has historically focused on two characteristic abnormalities: amyloid plaques, which accumulate between brain cells, and tangles of tau protein, which form inside neurons. Both are associated with disruptions in brain function and the progressive loss of nerve cells.</p>
-        <p class="mb-4">The University of Florida findings suggest that abnormal metabolism may also play an important role in driving the disease.</p>
-        <p class="mb-4">The researchers were able to explore these processes using advanced spatial imaging technology developed in Sun's laboratory. Unlike conventional methods that may measure molecules across an entire tissue sample, spatial imaging can reveal where particular molecules accumulate, helping researchers understand how chemical processes differ across regions of the brain.</p>
-        <p class="mb-4">&quot;This technology allows us to examine thousands and thousands of molecules created when the body breaks down food or drugs and to uncover intricate pathways that otherwise would stay hidden,&quot; Sun said.</p>
-        <p class="mb-4">To investigate these metabolic pathways, the team examined glucosamine, a molecule related to sugars that occurs naturally in the body. Commercial glucosamine supplements can be produced from sources such as shellfish shells or corn.</p>
-        <p class="mb-4">Glucosamine can cross the blood-brain barrier, a protective system that regulates which substances circulating in the bloodstream can enter the brain. Once there, it can feed into cellular processes that attach complex sugar structures to proteins.</p>
-        <p class="mb-4">These sugar modifications serve important biological functions. They can influence how proteins behave, where they travel within cells, and how they interact with other molecules. However, problems can arise when these processes become abnormally active.</p>
-        <p class="mb-4">How Glucosamine May Affect Memory and Brain Function</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>A popular supplement that many older adults take to relieve joint pain may have an unexpected downside for brain health. Researchers at the University of Florida have found that glucosamine use is associated with a higher likelihood of progressing from mild cognitive impairment to dementia.</p>
+        <p>The findings come from an extensive analysis of patient health records, combined with laboratory experiments using advanced imaging technology to examine human brain tissue and mouse models of Alzheimer's disease. Together, the results suggest that glucosamine may contribute to an underlying metabolic problem in the Alzheimer's brain.</p>
+        <p>Published in Nature Metabolism , the study offers fresh insight into how disruptions in the body's chemical processes may contribute to neurodegeneration, the gradual deterioration of nerve cells. Although the findings are preliminary and must be confirmed through human clinical trials, they also reveal a potential new avenue for treating Alzheimer's disease.</p>
+        <p>&quot;In the United States, there are about 7 million people living with Alzheimer's and millions more with related dementias such as Lewy body or frontotemporal dementia,&quot; said senior author Ramon Sun, Ph.D., director of the Center for Advanced Spatial Biomolecule Research and associate director for innovation of UF's McKnight Brain Institute. &quot;A lot of these people actively take an over-the-counter supplement that could be making their disease progression worse.&quot;</p>
+        <p>Glucosamine Linked to a 25% Higher Likelihood of Dementia Progression</p>
+        <p>Glucosamine is a naturally occurring compound found in the body that helps form and maintain cartilage, the flexible tissue that cushions joints. It is widely sold as a dietary supplement, particularly for people experiencing joint pain or osteoarthritis. Given its popularity among older adults, the researchers wanted to determine whether glucosamine might influence the course of Alzheimer's disease and related dementias, collectively known as ADRD.</p>
+        <p>Working with collaborators Yi Guo, Ph.D., and Jiang Bian, Ph.D., the team used artificial intelligence to analyze anonymized UF Health patient records spanning 2012 to 2024. Their investigation focused on individuals diagnosed with ADRD or mild cognitive impairment, also known as MCI.</p>
+        <p>Mild cognitive impairment involves noticeable changes in memory, thinking, or other mental abilities that are greater than those typically associated with aging but do not substantially interfere with everyday independence. Although not everyone with MCI develops dementia, the condition is associated with an elevated risk of Alzheimer's disease.</p>
+        <p>Approximately 8% of patients in each diagnostic group reported using glucosamine. This included 1,896 individuals with Alzheimer's disease or related dementias and 2,750 with mild cognitive impairment.</p>
+        <p>After accounting for factors including age, sex, and demographic characteristics, the researchers found that glucosamine users with mild cognitive impairment were 25% more likely to progress to dementia.</p>
+        <p>Higher Mortality Risk Among Dementia Patients</p>
+        <p>The analysis uncovered another concerning association. Among patients already diagnosed with Alzheimer's disease or related dementias, glucosamine use was linked to a 25% higher mortality risk, meaning a greater likelihood of dying within a specified period.</p>
+        <p>The researchers did not observe a corresponding increase in mortality among patients with mild cognitive impairment. This difference suggests that glucosamine may have more pronounced effects when dementia is already established.</p>
+        <p>Importantly, the analysis does not establish that glucosamine directly causes dementia progression or increases the likelihood of death. Observational studies based on medical records can identify associations, but other underlying health conditions and differences between patients may influence the results.</p>
+        <p>However, the team also identified a possible biological explanation for the association. According to Sun, an overactive cellular process that attaches sugar structures to proteins in the Alzheimer's brain could represent a previously underappreciated target for treatment.</p>
+        <p>&quot;Our results suggest that altered metabolism is a significant contributor to Alzheimer's progression and, in addition, addressing the metabolic defect could be an important complement to approaches focused on Alzheimer's plaques and tangles,&quot; Sun said.</p>
+        <p>A Hidden Metabolic Problem in the Alzheimer's Brain</p>
+        <p>Much of Alzheimer's research has historically focused on two characteristic abnormalities: amyloid plaques, which accumulate between brain cells, and tangles of tau protein, which form inside neurons. Both are associated with disruptions in brain function and the progressive loss of nerve cells.</p>
+        <p>The University of Florida findings suggest that abnormal metabolism may also play an important role in driving the disease.</p>
+        <p>The researchers were able to explore these processes using advanced spatial imaging technology developed in Sun's laboratory. Unlike conventional methods that may measure molecules across an entire tissue sample, spatial imaging can reveal where particular molecules accumulate, helping researchers understand how chemical processes differ across regions of the brain.</p>
+        <p>&quot;This technology allows us to examine thousands and thousands of molecules created when the body breaks down food or drugs and to uncover intricate pathways that otherwise would stay hidden,&quot; Sun said.</p>
+        <p>To investigate these metabolic pathways, the team examined glucosamine, a molecule related to sugars that occurs naturally in the body. Commercial glucosamine supplements can be produced from sources such as shellfish shells or corn.</p>
+        <p>Glucosamine can cross the blood-brain barrier, a protective system that regulates which substances circulating in the bloodstream can enter the brain. Once there, it can feed into cellular processes that attach complex sugar structures to proteins.</p>
+        <p>These sugar modifications serve important biological functions. They can influence how proteins behave, where they travel within cells, and how they interact with other molecules. However, problems can arise when these processes become abnormally active.</p>
+        <p>How Glucosamine May Affect Memory and Brain Function</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Science</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./is-canon-s-mirrorless-video-camera-a-stellar-choice-for-astrophotography-0000f7jh.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/rLJmdeF6zuk74gmGWoFDKK-2560-80.jpg" alt="Is Canon’s mirrorless video camera a stellar choice for astrophotography?" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./is-canon-s-mirrorless-video-camera-a-stellar-choice-for-astrophotography-0000f7jh.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/rLJmdeF6zuk74gmGWoFDKK-2560-80.jpg" alt="Is Canon’s mirrorless video camera a stellar choice for astrophotography?" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Is Canon’s mirrorless video camera a stellar choice for astrophotography?</h3>
-          </div>
-        </a>
-
-        <a href="./james-webb-space-telescope-discovers-some-planets-might-flare-like-stars-we-0000t9iz.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/FpXSjrbzxdFoEyRqSPuYhM-2000-80.png" alt="James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Is Canon’s mirrorless video camera a stellar choice for astrophotography?
+            </h3>
           </div>
         </a>
 
-        <a href="./monster-solar-storms-may-be-triggered-by-colliding-sunspots-study-suggests-00004ggd.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/Yx6tfUbpJakEVqnEZEcFFF-2133-80.jpg" alt="Monster solar storms may be triggered by colliding sunspots, study suggests" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./james-webb-space-telescope-discovers-some-planets-might-flare-like-stars-we-0000t9iz.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/FpXSjrbzxdFoEyRqSPuYhM-2000-80.png" alt="James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Monster solar storms may be triggered by colliding sunspots, study suggests</h3>
-          </div>
-        </a>
-
-        <a href="./china-s-tiangong-space-station-photobombs-jupiter-space-photo-of-the-day-fo-0000raic.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/TBFoUfzuiKFivv85GYBpem-1920-80.jpg" alt="China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'
+            </h3>
           </div>
         </a>
 
-        <a href="./the-geminid-meteor-shower-is-a-cosmic-mystery-and-its-days-may-be-numbered-000015km.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/tjUYw2PEjSi6CqzCqjz4fQ-2122-80.jpg" alt="The Geminid meteor shower is a cosmic mystery — and its days may be numbered" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./monster-solar-storms-may-be-triggered-by-colliding-sunspots-study-suggests-00004ggd.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/Yx6tfUbpJakEVqnEZEcFFF-2133-80.jpg" alt="Monster solar storms may be triggered by colliding sunspots, study suggests" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">The Geminid meteor shower is a cosmic mystery — and its days may be numbered</h3>
-          </div>
-        </a>
-
-        <a href="./modern-cars-emit-less-pollution-but-their-exhaust-holds-a-toxic-surprise-1000l9r1.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/red-sports-car-exhaust-pipe.webp" alt="Modern cars emit less pollution, but their exhaust holds a toxic surprise" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Modern cars emit less pollution, but their exhaust holds a toxic surprise</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Monster solar storms may be triggered by colliding sunspots, study suggests
+            </h3>
           </div>
         </a>
 
-        <a href="./scientists-discover-a-way-to-kill-cancer-cells-by-making-them-consume-more--10004z4s.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/bright-glowing-cancer-cell-destruction.webp" alt="Scientists discover a way to kill cancer cells by making them consume more sugar" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./china-s-tiangong-space-station-photobombs-jupiter-space-photo-of-the-day-fo-0000raic.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/TBFoUfzuiKFivv85GYBpem-1920-80.jpg" alt="China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Scientists discover a way to kill cancer cells by making them consume more sugar</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026
+            </h3>
           </div>
         </a>
 
-        <a href="./astronomers-discover-the-first-known-disappearing-planet-4000z6qc.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/hot-jupiter-disappearing-planet.webp" alt="Astronomers discover the first known “disappearing planet”" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./the-geminid-meteor-shower-is-a-cosmic-mystery-and-its-days-may-be-numbered-000015km.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/tjUYw2PEjSi6CqzCqjz4fQ-2122-80.jpg" alt="The Geminid meteor shower is a cosmic mystery — and its days may be numbered" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Astronomers discover the first known “disappearing planet”</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              The Geminid meteor shower is a cosmic mystery — and its days may be numbered
+            </h3>
+          </div>
+        </a>
+
+        <a href="./modern-cars-emit-less-pollution-but-their-exhaust-holds-a-toxic-surprise-1000l9r1.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/red-sports-car-exhaust-pipe.webp" alt="Modern cars emit less pollution, but their exhaust holds a toxic surprise" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Modern cars emit less pollution, but their exhaust holds a toxic surprise
+            </h3>
+          </div>
+        </a>
+
+        <a href="./scientists-discover-a-way-to-kill-cancer-cells-by-making-them-consume-more--10004z4s.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/bright-glowing-cancer-cell-destruction.webp" alt="Scientists discover a way to kill cancer cells by making them consume more sugar" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Scientists discover a way to kill cancer cells by making them consume more sugar
+            </h3>
+          </div>
+        </a>
+
+        <a href="./astronomers-discover-the-first-known-disappearing-planet-4000z6qc.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/hot-jupiter-disappearing-planet.webp" alt="Astronomers discover the first known “disappearing planet”" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Astronomers discover the first known “disappearing planet”
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

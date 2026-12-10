@@ -28,168 +28,311 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Technology" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Technology</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/decoder.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.732984293194%2C100%2C78.534031413613&amp;w=1200" alt="Meet the man who designed Anthropic’s wild corporate structure" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/decoder.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.732984293194%2C100%2C78.534031413613&amp;w=1200" alt="Meet the man who designed Anthropic’s wild corporate structure" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Technology" class="text-sky-600 font-semibold hover:underline">Technology</a>
-            <span>·</span>
-            <time datetime="2026-12-10T15:00:00.000Z">December 10, 2026</time>
-            <span>· The Verge</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Technology" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Technology</a>
+            <time datetime="2026-12-10T15:00:00.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· The Verge</span>
           </div>
           
           <a href="https://www.theverge.com/podcast/1049441/anthropic-ai-structure-noah-feldman-corporate-governance-ipo-control-dario-amodei" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">Meet the man who designed Anthropic’s wild corporate structure</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">This is the ultimate Decoder structure episode.</p>
-        <p class="mb-4">Today, I’m talking with Noah Feldman, the Harvard Law professor who helped design Anthropic’s extremely unusual corporate structure, which features a Long-Term Benefit Trust (LTBT) that can hire and fire the majority of the board, a single share of stock owned by the seven founders in an LLC, and a failsafe mechanism that allows the company’s employees to override this entire system with a majority vote. All of this was designed to keep Anthropic’s safety mission from being swallowed by profit motives. And now that the company has gone public, we’re about to see if any of it can actually withstand the pressure.</p>
-        <p class="mb-4">This might be the most Decoder episode in the history of Decoder .</p>
-        <p class="mb-4">Noah has a fascinating résumé for this kind of work. He started out in constitutional design, advising on the Iraqi and Tunisian constitutions. About a decade ago, he came up with the idea for Facebook’s Oversight Board, basically a Supreme Court for content moderation, while taking a bike ride in Silicon Valley. And if Noah sounds familiar, you might also recognize him from the first Trump impeachment hearings.</p>
-        <p class="mb-4">Noah thinks about companies the way most people think about governments: Who holds the power, and what stops them from abusing it? By his own admission, Anthropic’s setup is an experiment, and I really wanted to know whether it can actually hold up against investors, against the government, and against the founders themselves.</p>
-        <p class="mb-4">We also got into a much bigger question that I think a lot of you are asking right now: Why should anyone trust any of these institutions at all?</p>
-        <p class="mb-4">A quick heads up: CES is around the corner, and I’ll be doing a live Decoder in Las Vegas alongside programming with Billboard’s Kristin Robinson about the future of tech and entertainment. It’s on Thursday, January 7th, at 2PM PT at the Brooklyn Bowl. We’ve got a great lineup of guests, and tickets are completely free. You do have to RSVP, so head to theverge.com/decoderlive to sign up. I really hope to see you there — there will be free drinks and food, too, so you really have no excuse.</p>
-        <p class="mb-4">Okay: Harvard professor Noah Feldman. Here we go.</p>
-        <p class="mb-4">This interview has been lightly edited by length and clarity.</p>
-        <p class="mb-4">Professor Noah Feldman, you’re an Arthur Kingsley Porter University Professor and Chair of the Society of Fellows at Harvard University. Welcome to Decoder .</p>
-        <p class="mb-4">I am very excited to talk to you. You have architected two of the most interesting corporate governance ideas in recent memory. You conceived of the Facebook Oversight Board, and then I know you worked very closely on designing Anthropic’s corporate structure, which is, I think, the most unique corporate structure in business history. Tell me how you got into the business of helping companies design these complicated structures.</p>
-        <p class="mb-4">So I come from the background of constitutional design, which is just corporate design on steroids. And so I actually started my career as a constitutional person, and I helped work on the Iraqi Constitution. I also helped advise on the Tunisian Constitution. The thing about that kind of advising is that it’s incredibly thrilling, but it comes with a lot of catches. There needs to be a revolution, an invasion, or something very significant before you can get involved. And even then, maybe no one will listen to you, and maybe they shouldn’t listen to you. I think in Iraq, sometimes people think they shouldn’t have listened to us.</p>
-        <p class="mb-4">About 10 years ago now, just about, I had finished a book about James Madison, who’s like the king of institutional designers. He certainly thought he was the greatest constitutional designer of all time. I was out at Stanford giving a talk about it, and I was interested in how Facebook, as it was then, was doing content moderation, because I also teach free speech, which is part of my constitutional thing.</p>
-        <p class="mb-4">I went out to chat with people at Facebook about what they were doing, and I went for a long bike ride up Old La Honda, and at the time I wasn’t that good a rider; I was way out of breath. I had one of those moments that you have when you’re short of breath, and you suddenly think of stuff, and it was that Facebook needs something like a Supreme Court. It needs an institution that isn’t Facebook to help make its hardest decisions about content.</p>
-        <p class="mb-4">When I came back, I wrote it up, and I showed it to my friend Sheryl Sandberg, who was COO at the time. And she said, “Don’t publish this. Maybe I’ll show it to Mark and see what he thinks.” I was shocked, but they were interested. So then that started that journey. And it’s really fun to try to bring ideas about public legitimacy, which is what we think about all the time in constitutions, into the corporate world. Obviously you need a company that is interested, because they’re under pressure, they have high ideals, or some combination in trying to do something out of the ordinary. And then if you get a chance to do something like this, it’s totally fun and fascinating.</p>
-        <p class="mb-4">Yeah. Can I ask you… There’s a gap here, and I just want to point it out, and I don’t want to take too much credit for it. You teach constitutional law at Harvard. I drank Miller Lite through the University of Wisconsin Law School. I can’t say I was a good law student or a good lawyer, and I was a baby blogger making, I don’t know, $14 a post at AOL when the App Store came out. Apple would get itself in all kinds of trouble approving apps, denying apps, not explaining its reasoning. And again, I was not a good lawyer, but to me, it just seemed very obvious at that moment: You have built a legal system. Whether or not you want to admit it, people are relying on precedent. It can affect their money. There’s reliance on the system working in a predictable way.</p>
-        <p class="mb-4">It’s the same with content moderation on Facebook. Every Instagrammer and YouTuber is furious at the platforms for whatever content decisions they make. It was obvious to me as, quite candidly, like a drunk idiot. It’s obvious to you at the top of the food chain, and it seems completely opaque to the people running these companies. Why do you think that is?</p>
-        <p class="mb-4">First of all, it seems like you were actually thinking a lot as a law student and maybe the beer was helping. So I wouldn’t put yourself down. I think that’s a really powerful insight. I’m totally with you on it, and I think it is completely the case.</p>
-        <p class="mb-4">I think the reason that it’s been a little harder to get the companies to fully realize this is that they’re out there trying to make money. And when your objective is to make money, you don’t think that you’re responsible to anyone, but at most, your shareholders. If you can, as a powerful enough startup person, you probably don’t answer to the shareholders at all. You just want to answer to yourself. And so in contrast, in the legal system, the customer is everybody. It’s the whole society, at least in the legal system that’s working the way it’s supposed to.</p>
-        <p class="mb-4">So I think the key is just getting people to notice that. From the standpoint of the customer, it’s like, yeah, this is a legal system, but it’s like you said, it’s an opaque one where you don’t know what’s happening and that feels like Kafka, and that feels terrible. The insight is just to try to see if there are ways to get companies to do a little more to make what they’re doing more legitimate in the eyes of the general public.</p>
-        <p class="mb-4">And let’s be blunt about this: most companies are not that interested in that. I mean, I would love to live in a world where every company was like, “Wow, this is an amazing design that gives greater public input, greater legitimacy, and greater protection.” But that’s not the profit-driven motivational world that we know of. There need to be other motivations at play.</p>
-        <p class="mb-4">I think that happens in one of two ways, or maybe they’re pretty similar, actually. A company gets so powerful or imagines that it’s going to get so powerful that its decisions are going to affect much more than just its shareholders and its customers, but the whole world. That was happening to Facebook a decade ago with billions and billions of global users. At the time, and this was pre-TikTok, it almost looked like it was going to be a dominant market player. And that means if you wanted to say something anywhere, you had to say it on Facebook. That made Mark, Sheryl, and others think, “Wait, is this okay? Maybe there should be other voices in terms of what gets said.”</p>
-        <p class="mb-4">For Anthropic, it’s more that they see and have always seen AI as this transformational technology that’s going to potentially do great things in the world, but also potentially do terrible things in the world. They’ve got this bipolar view of the universe: AI will save us; AI will destroy us. Let’s try to figure out what the odds are. And once you see it that way, it matters a lot more than just the profit motive. Then you start thinking, how could we be more publicly accountable?</p>
-        <p class="mb-4">Yeah. The force that the profit motive imposes on these companies, especially at their scale, seems to be the most important thing at this moment in business history to me. You have a tiny handful of companies that are enormous, which are essentially the market in this country, and they have enormous influence. At least one of them thinks they might destroy the entire world if the profit motive is allowed to guide their decision-making to its fullest end. And then in the case of Meta, I would say that the Oversight Board has come to nothing. Their political imperatives-</p>
-        <p class="mb-4">We should argue about that. But there’s something about that where, when the second Trump administration came to power, it just seemed very obvious, at least from my perspective, that Mark could not set aside his reasoning. He could not put the Oversight Board in front of him, and he needed to be the face of the company again for a lot of different reasons. And maybe that divested the Oversight Board of its power. That’s the dynamic that I’m really thinking about with Anthropic.</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">Meet the man who designed Anthropic’s wild corporate structure</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>This is the ultimate Decoder structure episode.</p>
+        <p>Today, I’m talking with Noah Feldman, the Harvard Law professor who helped design Anthropic’s extremely unusual corporate structure, which features a Long-Term Benefit Trust (LTBT) that can hire and fire the majority of the board, a single share of stock owned by the seven founders in an LLC, and a failsafe mechanism that allows the company’s employees to override this entire system with a majority vote. All of this was designed to keep Anthropic’s safety mission from being swallowed by profit motives. And now that the company has gone public, we’re about to see if any of it can actually withstand the pressure.</p>
+        <p>This might be the most Decoder episode in the history of Decoder .</p>
+        <p>Noah has a fascinating résumé for this kind of work. He started out in constitutional design, advising on the Iraqi and Tunisian constitutions. About a decade ago, he came up with the idea for Facebook’s Oversight Board, basically a Supreme Court for content moderation, while taking a bike ride in Silicon Valley. And if Noah sounds familiar, you might also recognize him from the first Trump impeachment hearings.</p>
+        <p>Noah thinks about companies the way most people think about governments: Who holds the power, and what stops them from abusing it? By his own admission, Anthropic’s setup is an experiment, and I really wanted to know whether it can actually hold up against investors, against the government, and against the founders themselves.</p>
+        <p>We also got into a much bigger question that I think a lot of you are asking right now: Why should anyone trust any of these institutions at all?</p>
+        <p>A quick heads up: CES is around the corner, and I’ll be doing a live Decoder in Las Vegas alongside programming with Billboard’s Kristin Robinson about the future of tech and entertainment. It’s on Thursday, January 7th, at 2PM PT at the Brooklyn Bowl. We’ve got a great lineup of guests, and tickets are completely free. You do have to RSVP, so head to theverge.com/decoderlive to sign up. I really hope to see you there — there will be free drinks and food, too, so you really have no excuse.</p>
+        <p>Okay: Harvard professor Noah Feldman. Here we go.</p>
+        <p>This interview has been lightly edited by length and clarity.</p>
+        <p>Professor Noah Feldman, you’re an Arthur Kingsley Porter University Professor and Chair of the Society of Fellows at Harvard University. Welcome to Decoder .</p>
+        <p>I am very excited to talk to you. You have architected two of the most interesting corporate governance ideas in recent memory. You conceived of the Facebook Oversight Board, and then I know you worked very closely on designing Anthropic’s corporate structure, which is, I think, the most unique corporate structure in business history. Tell me how you got into the business of helping companies design these complicated structures.</p>
+        <p>So I come from the background of constitutional design, which is just corporate design on steroids. And so I actually started my career as a constitutional person, and I helped work on the Iraqi Constitution. I also helped advise on the Tunisian Constitution. The thing about that kind of advising is that it’s incredibly thrilling, but it comes with a lot of catches. There needs to be a revolution, an invasion, or something very significant before you can get involved. And even then, maybe no one will listen to you, and maybe they shouldn’t listen to you. I think in Iraq, sometimes people think they shouldn’t have listened to us.</p>
+        <p>About 10 years ago now, just about, I had finished a book about James Madison, who’s like the king of institutional designers. He certainly thought he was the greatest constitutional designer of all time. I was out at Stanford giving a talk about it, and I was interested in how Facebook, as it was then, was doing content moderation, because I also teach free speech, which is part of my constitutional thing.</p>
+        <p>I went out to chat with people at Facebook about what they were doing, and I went for a long bike ride up Old La Honda, and at the time I wasn’t that good a rider; I was way out of breath. I had one of those moments that you have when you’re short of breath, and you suddenly think of stuff, and it was that Facebook needs something like a Supreme Court. It needs an institution that isn’t Facebook to help make its hardest decisions about content.</p>
+        <p>When I came back, I wrote it up, and I showed it to my friend Sheryl Sandberg, who was COO at the time. And she said, “Don’t publish this. Maybe I’ll show it to Mark and see what he thinks.” I was shocked, but they were interested. So then that started that journey. And it’s really fun to try to bring ideas about public legitimacy, which is what we think about all the time in constitutions, into the corporate world. Obviously you need a company that is interested, because they’re under pressure, they have high ideals, or some combination in trying to do something out of the ordinary. And then if you get a chance to do something like this, it’s totally fun and fascinating.</p>
+        <p>Yeah. Can I ask you… There’s a gap here, and I just want to point it out, and I don’t want to take too much credit for it. You teach constitutional law at Harvard. I drank Miller Lite through the University of Wisconsin Law School. I can’t say I was a good law student or a good lawyer, and I was a baby blogger making, I don’t know, $14 a post at AOL when the App Store came out. Apple would get itself in all kinds of trouble approving apps, denying apps, not explaining its reasoning. And again, I was not a good lawyer, but to me, it just seemed very obvious at that moment: You have built a legal system. Whether or not you want to admit it, people are relying on precedent. It can affect their money. There’s reliance on the system working in a predictable way.</p>
+        <p>It’s the same with content moderation on Facebook. Every Instagrammer and YouTuber is furious at the platforms for whatever content decisions they make. It was obvious to me as, quite candidly, like a drunk idiot. It’s obvious to you at the top of the food chain, and it seems completely opaque to the people running these companies. Why do you think that is?</p>
+        <p>First of all, it seems like you were actually thinking a lot as a law student and maybe the beer was helping. So I wouldn’t put yourself down. I think that’s a really powerful insight. I’m totally with you on it, and I think it is completely the case.</p>
+        <p>I think the reason that it’s been a little harder to get the companies to fully realize this is that they’re out there trying to make money. And when your objective is to make money, you don’t think that you’re responsible to anyone, but at most, your shareholders. If you can, as a powerful enough startup person, you probably don’t answer to the shareholders at all. You just want to answer to yourself. And so in contrast, in the legal system, the customer is everybody. It’s the whole society, at least in the legal system that’s working the way it’s supposed to.</p>
+        <p>So I think the key is just getting people to notice that. From the standpoint of the customer, it’s like, yeah, this is a legal system, but it’s like you said, it’s an opaque one where you don’t know what’s happening and that feels like Kafka, and that feels terrible. The insight is just to try to see if there are ways to get companies to do a little more to make what they’re doing more legitimate in the eyes of the general public.</p>
+        <p>And let’s be blunt about this: most companies are not that interested in that. I mean, I would love to live in a world where every company was like, “Wow, this is an amazing design that gives greater public input, greater legitimacy, and greater protection.” But that’s not the profit-driven motivational world that we know of. There need to be other motivations at play.</p>
+        <p>I think that happens in one of two ways, or maybe they’re pretty similar, actually. A company gets so powerful or imagines that it’s going to get so powerful that its decisions are going to affect much more than just its shareholders and its customers, but the whole world. That was happening to Facebook a decade ago with billions and billions of global users. At the time, and this was pre-TikTok, it almost looked like it was going to be a dominant market player. And that means if you wanted to say something anywhere, you had to say it on Facebook. That made Mark, Sheryl, and others think, “Wait, is this okay? Maybe there should be other voices in terms of what gets said.”</p>
+        <p>For Anthropic, it’s more that they see and have always seen AI as this transformational technology that’s going to potentially do great things in the world, but also potentially do terrible things in the world. They’ve got this bipolar view of the universe: AI will save us; AI will destroy us. Let’s try to figure out what the odds are. And once you see it that way, it matters a lot more than just the profit motive. Then you start thinking, how could we be more publicly accountable?</p>
+        <p>Yeah. The force that the profit motive imposes on these companies, especially at their scale, seems to be the most important thing at this moment in business history to me. You have a tiny handful of companies that are enormous, which are essentially the market in this country, and they have enormous influence. At least one of them thinks they might destroy the entire world if the profit motive is allowed to guide their decision-making to its fullest end. And then in the case of Meta, I would say that the Oversight Board has come to nothing. Their political imperatives-</p>
+        <p>We should argue about that. But there’s something about that where, when the second Trump administration came to power, it just seemed very obvious, at least from my perspective, that Mark could not set aside his reasoning. He could not put the Oversight Board in front of him, and he needed to be the face of the company again for a lot of different reasons. And maybe that divested the Oversight Board of its power. That’s the dynamic that I’m really thinking about with Anthropic.</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Technology</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./allstate-s-website-is-down-again-while-agents-complain-of-continued-outages-0000ndra.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://techcrunch.com/wp-content/uploads/2026/12/allstate.jpg?resize=1200,628" alt="Allstate’s website is down again, while agents complain of continued outages" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./amazon-will-release-mobile-ai-gadgets-in-2027-customers-want-it-panay-says-20007gu2.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308582583-1024x648.jpg" alt="Amazon will release mobile AI gadgets in 2027. Customers “want it,” Panay says." loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Allstate’s website is down again, while agents complain of continued outages</h3>
-          </div>
-        </a>
-
-        <a href="./polymarket-sues-utah-says-gambling-ban-violates-first-amendment-speech-righ-80008k9e.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/polymarket-ad-1152x648-1796928514.jpg" alt="Polymarket sues Utah, says gambling ban violates First Amendment speech rights" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Polymarket sues Utah, says gambling ban violates First Amendment speech rights</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Amazon will release mobile AI gadgets in 2027. Customers “want it,” Panay says.
+            </h3>
           </div>
         </a>
 
-        <a href="./dunk-and-egg-are-back-and-a-bit-bored-in-knight-of-the-seven-kingdoms-s2-te-2000880v.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/knight1-1152x648.jpg" alt="Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./google-s-new-gemini-transcription-models-are-built-right-into-the-app-2000v31j.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/STK255_Google_Gemini_D.jpg?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Google’s new Gemini transcription models are built right into the app" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser</h3>
-          </div>
-        </a>
-
-        <a href="./the-verge-s-2026-holiday-gift-guide-for-moms-0000rfz7.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/268757_2026_gift_guides_UNDER_25_CVirginia_MOMS.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.728364100735%2C100%2C78.54327179853&amp;w=1200" alt="The Verge’s 2026 holiday gift guide for moms" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">The Verge’s 2026 holiday gift guide for moms</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Google’s new Gemini transcription models are built right into the app
+            </h3>
           </div>
         </a>
 
-        <a href="./microsoft-s-25th-anniversary-xbox-series-x-is-available-by-invite-again-8000hc8h.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/XBOX-Series-X25-Limited-Edition_2-1bfdd2858ad74a2180ff-1900x1080-1.jpg?quality=90&amp;strip=all&amp;crop=0%2C3.9460926895482%2C100%2C92.107814620904&amp;w=1200" alt="Microsoft’s 25th anniversary Xbox Series X is available by invite again" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./allstate-s-website-is-down-again-while-agents-complain-of-continued-outages-0000ndra.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://techcrunch.com/wp-content/uploads/2026/12/allstate.jpg?resize=1200,628" alt="Allstate’s website is down again, while agents complain of continued outages" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Microsoft’s 25th anniversary Xbox Series X is available by invite again</h3>
-          </div>
-        </a>
-
-        <a href="./cryptography-for-normies-100012ic.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/STKS533_AI_AGENTS_HACKING_C.png?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Cryptography for normies" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Cryptography for normies</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Allstate’s website is down again, while agents complain of continued outages
+            </h3>
           </div>
         </a>
 
-        <a href="./sony-s-xm4c-headphones-are-cheaper-now-than-they-were-on-black-friday-00003118.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/10/268823_Sony_XM4C_JHiggins_0006.jpg?quality=90&amp;strip=all&amp;crop=0%2C13.880689726091%2C100%2C78.534031413613&amp;w=1200" alt="Sony’s XM4C headphones are cheaper now than they were on Black Friday" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./polymarket-sues-utah-says-gambling-ban-violates-first-amendment-speech-righ-80008k9e.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/polymarket-ad-1152x648-1796928514.jpg" alt="Polymarket sues Utah, says gambling ban violates First Amendment speech rights" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Sony’s XM4C headphones are cheaper now than they were on Black Friday</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Polymarket sues Utah, says gambling ban violates First Amendment speech rights
+            </h3>
           </div>
         </a>
 
-        <a href="./gemini-notebook-upgrade-promises-93-fewer-hallucinations-7000hpsk.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/04/gemini-general-3-1152x648.jpg" alt="Gemini Notebook upgrade promises 93% fewer hallucinations" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./dunk-and-egg-are-back-and-a-bit-bored-in-knight-of-the-seven-kingdoms-s2-te-2000880v.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/knight1-1152x648.jpg" alt="Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Gemini Notebook upgrade promises 93% fewer hallucinations</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser
+            </h3>
+          </div>
+        </a>
+
+        <a href="./the-verge-s-2026-holiday-gift-guide-for-moms-0000rfz7.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/268757_2026_gift_guides_UNDER_25_CVirginia_MOMS.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.728364100735%2C100%2C78.54327179853&amp;w=1200" alt="The Verge’s 2026 holiday gift guide for moms" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              The Verge’s 2026 holiday gift guide for moms
+            </h3>
+          </div>
+        </a>
+
+        <a href="./microsoft-s-25th-anniversary-xbox-series-x-is-available-by-invite-again-8000hc8h.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/XBOX-Series-X25-Limited-Edition_2-1bfdd2858ad74a2180ff-1900x1080-1.jpg?quality=90&amp;strip=all&amp;crop=0%2C3.9460926895482%2C100%2C92.107814620904&amp;w=1200" alt="Microsoft’s 25th anniversary Xbox Series X is available by invite again" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Microsoft’s 25th anniversary Xbox Series X is available by invite again
+            </h3>
+          </div>
+        </a>
+
+        <a href="./cryptography-for-normies-100012ic.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/STKS533_AI_AGENTS_HACKING_C.png?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Cryptography for normies" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Cryptography for normies
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

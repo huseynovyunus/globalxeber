@@ -28,168 +28,311 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Technology" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Technology</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/268757_2026_gift_guides_UNDER_25_CVirginia_MOMS.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.728364100735%2C100%2C78.54327179853&amp;w=1200" alt="The Verge’s 2026 holiday gift guide for moms" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/268757_2026_gift_guides_UNDER_25_CVirginia_MOMS.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.728364100735%2C100%2C78.54327179853&amp;w=1200" alt="The Verge’s 2026 holiday gift guide for moms" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Technology" class="text-sky-600 font-semibold hover:underline">Technology</a>
-            <span>·</span>
-            <time datetime="2026-12-10T18:00:00.000Z">December 10, 2026</time>
-            <span>· The Verge</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Technology" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Technology</a>
+            <time datetime="2026-12-10T18:00:00.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· The Verge</span>
           </div>
           
           <a href="https://www.theverge.com/gadgets/1021621/best-gifts-for-mom-2026" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">The Verge’s 2026 holiday gift guide for moms</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">A collection of cool, quirky, and creative gifts to show your appreciation for that special maternal figure in your life.</p>
-        <p class="mb-4">If you buy something from a link, The Verge may earn a commission. See our ethics statement.</p>
-        <p class="mb-4">Given everything moms do for us, it feels good to give back during the holidays. But where to start? How do you come up with a physical representation of how you feel about such a key and influential figure in your life? The possibilities seem as endless as they are daunting, but fear not, we’ve done the hard work for you.</p>
-        <p class="mb-4">To help you make the mother figure in your life feel truly appreciated, we’ve created a sprawling list of intriguing, lovingly curated gift ideas. From a ring watch and luxe portable gaming deck to a better robovac and an AI-powered bird feeder that brings nature to her doorstep, our list has something to fit all of your mom’s many facets, at a wide range of price points. So take one more thing off your checklist and get her something she’ll truly adore this year.</p>
-        <p class="mb-4">CDs are back, and it’s not just about the fantastic sound quality. Like vinyl, part of the appeal is the tactile nature of an album on disc. km5’s Cp1 accentuates the vibe with a minimalist form factor that lets you place the jacket art above the disc, plus modern extras like a rechargeable battery and Bluetooth.</p>
-        <p class="mb-4">Built for jet setters, Anker’s 100W travel adapter features a durable design, a handy LCD display to track charge percentage, and compatibility in over 200 countries. It doesn’t support AC plugs, but it does have four USB inputs for all your portables, including a trio of USB-C ports.</p>
-        <p class="mb-4">If you’re contemplating a pricey pair of sleep buds for your loved one, we urge you to halt and consider a softer (and cheaper) alternative. Piercing pillows, designed with pockets for freshly pierced ears, also work great for regular earbuds. Blissbury’s comfy and adjustable Ear Pillow is our favorite. Problem — and sleep issues — solved.</p>
-        <p class="mb-4">SwitchBot’s futuristic block, which is designed to activate physical switches from afar, is as useful as it is eccentric. Also available in a rechargeable configuration, the app-controllable button pusher clips onto almost anything with a switch and lasts up to 600 days on a single 3V CR2 battery.</p>
-        <p class="mb-4">The BYOK (Bring Your Own Keyboard) is a distraction-free way for creatives to get their thoughts down without the allure of silly YouTube videos or notifications about their dog’s flea meds. No frills, just a low-resolution LCD screen that works with most keyboards and provides plenty of power for the long haul.</p>
-        <p class="mb-4">If you want to gift your mom something completely different, Bandai’s silly Cup Noodle model offers accurate 3D-scanned details, right down to the egg, shrimp, and “mystery meat.” It’s sure to surprise and delight any hobbyist, especially those with a sense of whimsy.</p>
-        <p class="mb-4">For the coffee- or tea-loving mom in your life who’s always headed to the microwave for a heat zap, Ember’s fancy-schmancy smart mug is a luxurious way to keep things toasty. With the ability to set the temperature on the mug or in the app, the Mug 3 makes it simple to keep liquids perfectly hot indefinitely.</p>
-        <p class="mb-4">Govee’s latest lamppost is a nifty gift for any mom looking to light up the yard without invasive procedures. The water-resistant lamp offers 360-degree lighting with adjustable colors at up to 2,000 lumens, built-in motion sensors, a long power cord, and Matter compatibility for versatile smart control.</p>
-        <p class="mb-4">For any mom after a travel-friendly hair dryer, the Laifen Mini is a must. Affordable, attractive, and powerful, it puts out up to 110,000RPM of drying power in a packable design that weighs well under a pound.</p>
-        <p class="mb-4">For the mother, father, or other dedicated organizer in your life, enter the P-Touch Cube. The modern label maker offers simple operation and compatibility with iOS and Android, letting users design and personalize custom labels and ribbons on their phones for a fun way to put a label on it.</p>
-        <p class="mb-4">Soundcore makes some of the best wireless earbuds you’ve never heard of — and the Liberty 5 Pro may be its best pair yet. The sleek buds deliver powerful noise cancellation, good sound, and surprisingly fabulous call quality for way less than Apple’s latest AirPods Pro.</p>
-        <p class="mb-4">Aura’s aptly titled feeder places its camera beside the feeder instead of inside it, giving you a wider view of nature’s modern dinos. With 2.5K resolution, built-in solar panels, and AI bird identification (all without a pricey subscription), it’s the modern way to bird.</p>
-        <p class="mb-4">For on-the-go creators, it’s all about capturing the moment in the highest video quality possible. Insta360’s Luna Pro steadycam offers plenty of features to get the job done right, including 4K vertical video, swift file transfers, four hours of battery life, and a detachable touchscreen that doubles as a remote.</p>
-        <p class="mb-4">If a Kindle won’t quite fit into your favorite traveler’s tight pack job, consider the Xteink X4 Pro. The tiny e-reader is easy to pop into your bag or pocket thanks to its 4.3-inch display, and the latest model offers a backlit touchscreen for a more intuitive way to explore the literary world.</p>
-        <p class="mb-4">Hoto’s soldering iron is super cool — and by that we mean hot, as it’s able to reach nearly 400 degrees Fahrenheit in about three seconds. The cordless, adjustable iron makes the perfect gift for your favorite DIYer, especially since it features customizable presets for virtually any job.</p>
-        <p class="mb-4">The future is now, so of course we’ve got screens in sunglasses. The Viture Pro 2 are a slick pair of augmented-reality shades with speakers, micro-OLED screens, and a bonus feature: diopter-adjusting dials, which can sharpen the focus of whatever they’re mirroring from a phone or other device over a USB-C tether. Fancy!</p>
-        <p class="mb-4">We love JisuLife’s basic but effective cooling fan, which offers simple operation, five speeds, and an LCD battery display. Sure, you could spend a hundred bucks or more on a personal cooler, but the rechargeable 10 S is a stellar — and relatively compact — way to beat the heat on a budget.</p>
-        <p class="mb-4">We’re not used to talking about “budget” Apple products, but the multicolored MacBook Neo isn’t your average Apple device. The stripped-down MacBook packs enough firepower for everyday tasks, along with a pleasing screen and a terrific mechanical trackpad, giving Mom everything she needs at a manageable price.</p>
-        <p class="mb-4">It’s time for a smarter robovac. Thankfully, there’s the Matic, which looks less like the rambling discs that pervade the space and more like an actual robot that, well, vacuums. It doesn’t get under beds, but it also doesn’t get stuck under them, and it does a great job providing truly no-fuss cleaning thanks to its superb mapping.</p>
-        <p class="mb-4">If you haven’t been bombarded by the Hulken yet, it’s a rolling tote that’s blown up online. Designed to hold everything from laundry to an impromptu picnic, the durable bag is beloved for its seemingly bottomless capacity and colorful style, making it a thoughtful gift for fashionable moms on the move.</p>
-        <p class="mb-4">There’s no shortage of mobile gaming controllers, but few are as stealthy or as compact as the MCON. The sliding gamepad quickly attaches to any MagSafe- or Pixelsnap-ready phone, letting you game with a set of satisfying controls that feel more natural than most rivals.</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">The Verge’s 2026 holiday gift guide for moms</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>A collection of cool, quirky, and creative gifts to show your appreciation for that special maternal figure in your life.</p>
+        <p>If you buy something from a link, The Verge may earn a commission. See our ethics statement.</p>
+        <p>Given everything moms do for us, it feels good to give back during the holidays. But where to start? How do you come up with a physical representation of how you feel about such a key and influential figure in your life? The possibilities seem as endless as they are daunting, but fear not, we’ve done the hard work for you.</p>
+        <p>To help you make the mother figure in your life feel truly appreciated, we’ve created a sprawling list of intriguing, lovingly curated gift ideas. From a ring watch and luxe portable gaming deck to a better robovac and an AI-powered bird feeder that brings nature to her doorstep, our list has something to fit all of your mom’s many facets, at a wide range of price points. So take one more thing off your checklist and get her something she’ll truly adore this year.</p>
+        <p>CDs are back, and it’s not just about the fantastic sound quality. Like vinyl, part of the appeal is the tactile nature of an album on disc. km5’s Cp1 accentuates the vibe with a minimalist form factor that lets you place the jacket art above the disc, plus modern extras like a rechargeable battery and Bluetooth.</p>
+        <p>Built for jet setters, Anker’s 100W travel adapter features a durable design, a handy LCD display to track charge percentage, and compatibility in over 200 countries. It doesn’t support AC plugs, but it does have four USB inputs for all your portables, including a trio of USB-C ports.</p>
+        <p>If you’re contemplating a pricey pair of sleep buds for your loved one, we urge you to halt and consider a softer (and cheaper) alternative. Piercing pillows, designed with pockets for freshly pierced ears, also work great for regular earbuds. Blissbury’s comfy and adjustable Ear Pillow is our favorite. Problem — and sleep issues — solved.</p>
+        <p>SwitchBot’s futuristic block, which is designed to activate physical switches from afar, is as useful as it is eccentric. Also available in a rechargeable configuration, the app-controllable button pusher clips onto almost anything with a switch and lasts up to 600 days on a single 3V CR2 battery.</p>
+        <p>The BYOK (Bring Your Own Keyboard) is a distraction-free way for creatives to get their thoughts down without the allure of silly YouTube videos or notifications about their dog’s flea meds. No frills, just a low-resolution LCD screen that works with most keyboards and provides plenty of power for the long haul.</p>
+        <p>If you want to gift your mom something completely different, Bandai’s silly Cup Noodle model offers accurate 3D-scanned details, right down to the egg, shrimp, and “mystery meat.” It’s sure to surprise and delight any hobbyist, especially those with a sense of whimsy.</p>
+        <p>For the coffee- or tea-loving mom in your life who’s always headed to the microwave for a heat zap, Ember’s fancy-schmancy smart mug is a luxurious way to keep things toasty. With the ability to set the temperature on the mug or in the app, the Mug 3 makes it simple to keep liquids perfectly hot indefinitely.</p>
+        <p>Govee’s latest lamppost is a nifty gift for any mom looking to light up the yard without invasive procedures. The water-resistant lamp offers 360-degree lighting with adjustable colors at up to 2,000 lumens, built-in motion sensors, a long power cord, and Matter compatibility for versatile smart control.</p>
+        <p>For any mom after a travel-friendly hair dryer, the Laifen Mini is a must. Affordable, attractive, and powerful, it puts out up to 110,000RPM of drying power in a packable design that weighs well under a pound.</p>
+        <p>For the mother, father, or other dedicated organizer in your life, enter the P-Touch Cube. The modern label maker offers simple operation and compatibility with iOS and Android, letting users design and personalize custom labels and ribbons on their phones for a fun way to put a label on it.</p>
+        <p>Soundcore makes some of the best wireless earbuds you’ve never heard of — and the Liberty 5 Pro may be its best pair yet. The sleek buds deliver powerful noise cancellation, good sound, and surprisingly fabulous call quality for way less than Apple’s latest AirPods Pro.</p>
+        <p>Aura’s aptly titled feeder places its camera beside the feeder instead of inside it, giving you a wider view of nature’s modern dinos. With 2.5K resolution, built-in solar panels, and AI bird identification (all without a pricey subscription), it’s the modern way to bird.</p>
+        <p>For on-the-go creators, it’s all about capturing the moment in the highest video quality possible. Insta360’s Luna Pro steadycam offers plenty of features to get the job done right, including 4K vertical video, swift file transfers, four hours of battery life, and a detachable touchscreen that doubles as a remote.</p>
+        <p>If a Kindle won’t quite fit into your favorite traveler’s tight pack job, consider the Xteink X4 Pro. The tiny e-reader is easy to pop into your bag or pocket thanks to its 4.3-inch display, and the latest model offers a backlit touchscreen for a more intuitive way to explore the literary world.</p>
+        <p>Hoto’s soldering iron is super cool — and by that we mean hot, as it’s able to reach nearly 400 degrees Fahrenheit in about three seconds. The cordless, adjustable iron makes the perfect gift for your favorite DIYer, especially since it features customizable presets for virtually any job.</p>
+        <p>The future is now, so of course we’ve got screens in sunglasses. The Viture Pro 2 are a slick pair of augmented-reality shades with speakers, micro-OLED screens, and a bonus feature: diopter-adjusting dials, which can sharpen the focus of whatever they’re mirroring from a phone or other device over a USB-C tether. Fancy!</p>
+        <p>We love JisuLife’s basic but effective cooling fan, which offers simple operation, five speeds, and an LCD battery display. Sure, you could spend a hundred bucks or more on a personal cooler, but the rechargeable 10 S is a stellar — and relatively compact — way to beat the heat on a budget.</p>
+        <p>We’re not used to talking about “budget” Apple products, but the multicolored MacBook Neo isn’t your average Apple device. The stripped-down MacBook packs enough firepower for everyday tasks, along with a pleasing screen and a terrific mechanical trackpad, giving Mom everything she needs at a manageable price.</p>
+        <p>It’s time for a smarter robovac. Thankfully, there’s the Matic, which looks less like the rambling discs that pervade the space and more like an actual robot that, well, vacuums. It doesn’t get under beds, but it also doesn’t get stuck under them, and it does a great job providing truly no-fuss cleaning thanks to its superb mapping.</p>
+        <p>If you haven’t been bombarded by the Hulken yet, it’s a rolling tote that’s blown up online. Designed to hold everything from laundry to an impromptu picnic, the durable bag is beloved for its seemingly bottomless capacity and colorful style, making it a thoughtful gift for fashionable moms on the move.</p>
+        <p>There’s no shortage of mobile gaming controllers, but few are as stealthy or as compact as the MCON. The sliding gamepad quickly attaches to any MagSafe- or Pixelsnap-ready phone, letting you game with a set of satisfying controls that feel more natural than most rivals.</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Technology</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./allstate-s-website-is-down-again-while-agents-complain-of-continued-outages-0000ndra.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://techcrunch.com/wp-content/uploads/2026/12/allstate.jpg?resize=1200,628" alt="Allstate’s website is down again, while agents complain of continued outages" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./amazon-will-release-mobile-ai-gadgets-in-2027-customers-want-it-panay-says-20007gu2.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308582583-1024x648.jpg" alt="Amazon will release mobile AI gadgets in 2027. Customers “want it,” Panay says." loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Allstate’s website is down again, while agents complain of continued outages</h3>
-          </div>
-        </a>
-
-        <a href="./polymarket-sues-utah-says-gambling-ban-violates-first-amendment-speech-righ-80008k9e.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/polymarket-ad-1152x648-1796928514.jpg" alt="Polymarket sues Utah, says gambling ban violates First Amendment speech rights" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Polymarket sues Utah, says gambling ban violates First Amendment speech rights</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Amazon will release mobile AI gadgets in 2027. Customers “want it,” Panay says.
+            </h3>
           </div>
         </a>
 
-        <a href="./dunk-and-egg-are-back-and-a-bit-bored-in-knight-of-the-seven-kingdoms-s2-te-2000880v.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/knight1-1152x648.jpg" alt="Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./google-s-new-gemini-transcription-models-are-built-right-into-the-app-2000v31j.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/STK255_Google_Gemini_D.jpg?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Google’s new Gemini transcription models are built right into the app" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser</h3>
-          </div>
-        </a>
-
-        <a href="./microsoft-s-25th-anniversary-xbox-series-x-is-available-by-invite-again-8000hc8h.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/XBOX-Series-X25-Limited-Edition_2-1bfdd2858ad74a2180ff-1900x1080-1.jpg?quality=90&amp;strip=all&amp;crop=0%2C3.9460926895482%2C100%2C92.107814620904&amp;w=1200" alt="Microsoft’s 25th anniversary Xbox Series X is available by invite again" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Microsoft’s 25th anniversary Xbox Series X is available by invite again</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Google’s new Gemini transcription models are built right into the app
+            </h3>
           </div>
         </a>
 
-        <a href="./cryptography-for-normies-100012ic.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/STKS533_AI_AGENTS_HACKING_C.png?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Cryptography for normies" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./allstate-s-website-is-down-again-while-agents-complain-of-continued-outages-0000ndra.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://techcrunch.com/wp-content/uploads/2026/12/allstate.jpg?resize=1200,628" alt="Allstate’s website is down again, while agents complain of continued outages" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Cryptography for normies</h3>
-          </div>
-        </a>
-
-        <a href="./sony-s-xm4c-headphones-are-cheaper-now-than-they-were-on-black-friday-00003118.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/10/268823_Sony_XM4C_JHiggins_0006.jpg?quality=90&amp;strip=all&amp;crop=0%2C13.880689726091%2C100%2C78.534031413613&amp;w=1200" alt="Sony’s XM4C headphones are cheaper now than they were on Black Friday" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Sony’s XM4C headphones are cheaper now than they were on Black Friday</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Allstate’s website is down again, while agents complain of continued outages
+            </h3>
           </div>
         </a>
 
-        <a href="./gemini-notebook-upgrade-promises-93-fewer-hallucinations-7000hpsk.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/04/gemini-general-3-1152x648.jpg" alt="Gemini Notebook upgrade promises 93% fewer hallucinations" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./polymarket-sues-utah-says-gambling-ban-violates-first-amendment-speech-righ-80008k9e.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/polymarket-ad-1152x648-1796928514.jpg" alt="Polymarket sues Utah, says gambling ban violates First Amendment speech rights" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Gemini Notebook upgrade promises 93% fewer hallucinations</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Polymarket sues Utah, says gambling ban violates First Amendment speech rights
+            </h3>
           </div>
         </a>
 
-        <a href="./fcc-chair-brendan-carr-indicates-more-china-tech-bans-are-coming-8000ipym.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2268143806.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.737892056687%2C100%2C78.524215886627&amp;w=1200" alt="FCC Chair Brendan Carr indicates more China tech bans are coming" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./dunk-and-egg-are-back-and-a-bit-bored-in-knight-of-the-seven-kingdoms-s2-te-2000880v.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/knight1-1152x648.jpg" alt="Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Technology</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">FCC Chair Brendan Carr indicates more China tech bans are coming</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Dunk and Egg are back and a bit bored in Knight of the Seven Kingdoms S2 teaser
+            </h3>
+          </div>
+        </a>
+
+        <a href="./microsoft-s-25th-anniversary-xbox-series-x-is-available-by-invite-again-8000hc8h.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/XBOX-Series-X25-Limited-Edition_2-1bfdd2858ad74a2180ff-1900x1080-1.jpg?quality=90&amp;strip=all&amp;crop=0%2C3.9460926895482%2C100%2C92.107814620904&amp;w=1200" alt="Microsoft’s 25th anniversary Xbox Series X is available by invite again" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Microsoft’s 25th anniversary Xbox Series X is available by invite again
+            </h3>
+          </div>
+        </a>
+
+        <a href="./cryptography-for-normies-100012ic.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/STKS533_AI_AGENTS_HACKING_C.png?quality=90&amp;strip=all&amp;crop=0%2C9.9676601489831%2C100%2C80.064679702034&amp;w=1200" alt="Cryptography for normies" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Cryptography for normies
+            </h3>
+          </div>
+        </a>
+
+        <a href="./sony-s-xm4c-headphones-are-cheaper-now-than-they-were-on-black-friday-00003118.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/10/268823_Sony_XM4C_JHiggins_0006.jpg?quality=90&amp;strip=all&amp;crop=0%2C13.880689726091%2C100%2C78.534031413613&amp;w=1200" alt="Sony’s XM4C headphones are cheaper now than they were on Black Friday" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Sony’s XM4C headphones are cheaper now than they were on Black Friday
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

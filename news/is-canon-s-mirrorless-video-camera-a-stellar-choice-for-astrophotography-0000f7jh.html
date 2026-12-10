@@ -28,168 +28,311 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=Science" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Science</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://cdn.mos.cms.futurecdn.net/rLJmdeF6zuk74gmGWoFDKK-2560-80.jpg" alt="Is Canon’s mirrorless video camera a stellar choice for astrophotography?" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://cdn.mos.cms.futurecdn.net/rLJmdeF6zuk74gmGWoFDKK-2560-80.jpg" alt="Is Canon’s mirrorless video camera a stellar choice for astrophotography?" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=Science" class="text-sky-600 font-semibold hover:underline">Science</a>
-            <span>·</span>
-            <time datetime="2026-12-10T18:00:00.000Z">December 10, 2026</time>
-            <span>· Space.com</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=Science" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">Science</a>
+            <time datetime="2026-12-10T18:00:00.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· Space.com</span>
           </div>
           
           <a href="https://www.space.com/stargazing/skywatching-kit/is-canons-mirrorless-video-camera-a-stellar-choice-for-astrophotography" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">Is Canon’s mirrorless video camera a stellar choice for astrophotography?</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">The Canon EOS R6 V is a capable astrophotography camera despite its video credentials, though other options are better suited for this type of photography.</p>
-        <p class="mb-4">Why you can trust Space.com Our expert reviewers spend hours testing and comparing products and services so you can choose the best for you. Find out more about how we test and review products.</p>
-        <p class="mb-4">Video capture has been an important part of stills cameras since, wait for it, all the way back to the groundbreaking Canon EOS 5D Mark II. And with mirrorless cameras, video functionality has become an even more important feature, with professional capture capabilities available in many models. The Canon EOS R6 V, like mirrorless video cameras from other manufacturers, turns all of this on its head.</p>
-        <p class="mb-4">The EOS R6 V is primarily designed for capturing video, offering a control layout suitable for shooting video alongside features including 7K RAW video, Open Gate recording and seriously impressive in-body image stabilization.</p>
-        <p class="mb-4">To say the camera is a cinematic powerhouse is something of an understatement. But just as standard mirrorless cameras designed for photography can also shoot video, the R6 V can also be used to shoot photos.</p>
-        <p class="mb-4">This is a full-frame camera sporting a 32.5MP sensor with the ability to capture 12-bit RAW files. It’s essentially the video version of the Canon EOS R6 III. The R6 V can even autofocus down to -6.5 EV, which is essentially complete darkness, so you could, in theory, use autofocus to focus on stars. I have to confess that when testing the R6 V, I manually focused on stars out of habit rather than preference.</p>
-        <p class="mb-4">Video-oriented mirrorless cameras also typically have excellent high ISO handling, so I was looking forward to seeing how well the R6 V performs in this respect. Admittedly, it’s rare to need to exceed ISO 1600 for astrophotography, but dark skies can be grainy at even lower ISO settings because blue is the noisiest of the three RGB color channels.</p>
-        <p class="mb-4">The camera lends itself well to almost any photographic subject despite its strong video credentials. I enjoyed several shoots with the camera using 50mm f/1.2 and 24-105mm f/4 lenses. I typically wouldn’t use an f/4 lens for astrophotography because they naturally force a higher ISO setting, but I was pleasantly surprised by how well the zoom worked for astrophotography when paired with the R6 V.</p>
-        <p class="mb-4">Shooting astrophotography with a camera designed primarily for video was much more intuitive than you might think. Not least because the camera is designed similarly to standard mirrorless cameras: Controls are typically where you expect them to be, so no surprises here, and everything functioned as expected.</p>
-        <p class="mb-4">Where the camera did surprise me was, as previously mentioned, how well it paired with the 24-105mm f/4 lens. During shooting, I was expecting the ISO handling of the camera would be better than cameras designed for photography; Sony’s A7 S series springs to mind here, so I wasn’t too worried about shooting at slightly elevated settings.</p>
-        <p class="mb-4">The reality is that the R6 V doesn’t perform as well as the Sony, although noise levels are handled impressively up to ISO 6400, with usable results up to ISO 12,800. Shooting with faster prime lenses, the preference of many astrophotographers, will naturally mean you can shoot at much lower ISO settings. But even with the 24-105mm f/4, I was still able to shoot as low as ISO 1600 with the f/4, with the 50mm f/1.2 allowing me to go as low as ISO 400.</p>
-        <p class="mb-4">One aspect of the camera that can’t be overlooked is that it produces 12-bit RAW files, as opposed to the 14-bit RAW files produced by the Canon EOS R6 III. What this means for astrophotography is that you will experience more noise when pulling shadow detail during processing. RAW files are limited in this way for the R6 V because the camera only has an electronic shutter, rather than a mechanical shutter.</p>
-        <p class="mb-4">The photos I took were absolutely fine in terms of noise levels, but I didn’t lift the shadows in my example shots. I couldn’t resist trying in Adobe Lightroom during processing, just to see how the RAW files performed, and noise was much more prominent when shadows and exposure were pushed. However, when left at lower levels, noise wasn’t a problem, so this may or may not affect you depending on how heavily you process your shots.</p>
-        <p class="mb-4">When we look at things like this, it’s all too easy to get swept up in what’s on paper — the specs tell a story, but it’s not always a complete story. Sure, certain characteristics such as 12-bit RAW files do have a negative effect, but you have to be honest and ask yourself whether or not you can truly tell the difference between 12- and 14-bit RAW files, for example. For most of us, the answer is probably no.</p>
-        <p class="mb-4">One surprise is that the camera has no intervalometer, so for tracker shots with star trackers that don’t release the camera shutter, and any technique requiring multiple exposures, you'll need a shutter remote or camera control app with a built-in intervalometer. It’s certainly not a dealbreaker, but it's something to bear in mind if you’d prefer the convenience of an in-camera intervalometer.</p>
-        <p class="mb-4">Since the R6 V is a video camera, it does have a timelapse mode when the camera is set to video capture. You can toggle between photo and video capture with a simple flick of a switch. This is an extremely convenient way of capturing star timelapse videos because the video is created in-camera, rather than capturing a series of photos that have to be stitched together in third-party software.</p>
-        <p class="mb-4">The timelapse feature allows you to set the interval, movie specs and the number of shots to be taken. This then tells you how long the timelapse will take to complete shooting, and how long the resulting video will be. I shot a 32-second timelapse to test the feature and was impressed by the overall quality produced and the ease of set-up.</p>
-        <p class="mb-4">A much longer timelapse would have been even better to show more of the rotation of the Earth, but 32 seconds is long enough to assess the quality of the video file produced. This is one of the easiest timelapse features I’ve ever used, with the exception of DJI drones, which are equally intuitive to use. This is impressive for a camera that’s designed for professionals — ease of use certainly hasn’t been neglected.</p>
-        <p class="mb-4">One point to mention here is that while the camera only has an electronic shutter capable of capturing 12-bit RAW files rather than 14-bit, for long timelapses this does mean no shutter wear. Mechanical shutters are obviously comprised of moving parts, and these have a finite lifespan. So, if shooting astro timelapses is your thing, the R6 V will give you more bang for your buck in this department.</p>
-        <p class="mb-4">Since this is a camera designed for handheld use, it has a large grip that makes it comfortable to hold. There is even a 1/2-inch tripod thread on the side of the grip that makes it possible to mount the camera on a tripod in portrait orientation, which is pretty neat. This is obviously designed for video use to allow for shooting in portrait and mounting accessories, but it’s useful for photography nonetheless.</p>
-        <p class="mb-4">Tripod mounting is essential for astrophotography, as you know, despite the R6 V’s impressive in-body image stabilisation that’s rated to 7.5 stops of compensation. This can be further bolstered when paired with lenses offering optical image stabilization. This isn’t of any use for astrophotography, but it is fantastic for video capture and shooting handheld photography in low light.</p>
-        <p class="mb-4">One thing you can’t help but notice is the absence of an electronic viewfinder. For video, this is perfect, since using the LCD screen or an external monitor is preferable in most situations, but for stills it takes a little getting used to — for me, at least. Electronic viewfinders are always much higher resolution than LCD screens, so they’re much clearer for composing and manually focusing on stars.</p>
-        <p class="mb-4">The R6 V features an articulating 3-inch (7.5 cm) TFT colour LCD, 1.62 million dot touchscreen, and this was great for composing and focusing. I would still have liked an electronic viewfinder, but the set-up on offer was more than adequate, and I appreciate that this is a personal preference.</p>
-        <p class="mb-4">One thing I do like about my own cameras that have electronic viewfinders is that when shooting video in bright sunlight but without an external monitor, the electronic viewfinder is incredibly useful for checking focus, exposure and composition. So, while viewfinders aren’t essential for video capture, they can still be useful.</p>
-        <p class="mb-4">Despite the lack of an electronic viewfinder, this is still a chunky-looking and feeling camera. This has no negative effect on shooting, but the R6 V certainly isn’t the most streamlined camera I’ve ever used. To give you some idea of what I mean, the camera measures 5.58x3.28x3.14 inches (141.8x83.3x79.7 mm). This boxy design is common with video-first mirrorless cameras, although the R6 V isn’t particularly heavy at 23.56 ounces (688 g) with a battery and CFexpress card.</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">Is Canon’s mirrorless video camera a stellar choice for astrophotography?</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>The Canon EOS R6 V is a capable astrophotography camera despite its video credentials, though other options are better suited for this type of photography.</p>
+        <p>Why you can trust Space.com Our expert reviewers spend hours testing and comparing products and services so you can choose the best for you. Find out more about how we test and review products.</p>
+        <p>Video capture has been an important part of stills cameras since, wait for it, all the way back to the groundbreaking Canon EOS 5D Mark II. And with mirrorless cameras, video functionality has become an even more important feature, with professional capture capabilities available in many models. The Canon EOS R6 V, like mirrorless video cameras from other manufacturers, turns all of this on its head.</p>
+        <p>The EOS R6 V is primarily designed for capturing video, offering a control layout suitable for shooting video alongside features including 7K RAW video, Open Gate recording and seriously impressive in-body image stabilization.</p>
+        <p>To say the camera is a cinematic powerhouse is something of an understatement. But just as standard mirrorless cameras designed for photography can also shoot video, the R6 V can also be used to shoot photos.</p>
+        <p>This is a full-frame camera sporting a 32.5MP sensor with the ability to capture 12-bit RAW files. It’s essentially the video version of the Canon EOS R6 III. The R6 V can even autofocus down to -6.5 EV, which is essentially complete darkness, so you could, in theory, use autofocus to focus on stars. I have to confess that when testing the R6 V, I manually focused on stars out of habit rather than preference.</p>
+        <p>Video-oriented mirrorless cameras also typically have excellent high ISO handling, so I was looking forward to seeing how well the R6 V performs in this respect. Admittedly, it’s rare to need to exceed ISO 1600 for astrophotography, but dark skies can be grainy at even lower ISO settings because blue is the noisiest of the three RGB color channels.</p>
+        <p>The camera lends itself well to almost any photographic subject despite its strong video credentials. I enjoyed several shoots with the camera using 50mm f/1.2 and 24-105mm f/4 lenses. I typically wouldn’t use an f/4 lens for astrophotography because they naturally force a higher ISO setting, but I was pleasantly surprised by how well the zoom worked for astrophotography when paired with the R6 V.</p>
+        <p>Shooting astrophotography with a camera designed primarily for video was much more intuitive than you might think. Not least because the camera is designed similarly to standard mirrorless cameras: Controls are typically where you expect them to be, so no surprises here, and everything functioned as expected.</p>
+        <p>Where the camera did surprise me was, as previously mentioned, how well it paired with the 24-105mm f/4 lens. During shooting, I was expecting the ISO handling of the camera would be better than cameras designed for photography; Sony’s A7 S series springs to mind here, so I wasn’t too worried about shooting at slightly elevated settings.</p>
+        <p>The reality is that the R6 V doesn’t perform as well as the Sony, although noise levels are handled impressively up to ISO 6400, with usable results up to ISO 12,800. Shooting with faster prime lenses, the preference of many astrophotographers, will naturally mean you can shoot at much lower ISO settings. But even with the 24-105mm f/4, I was still able to shoot as low as ISO 1600 with the f/4, with the 50mm f/1.2 allowing me to go as low as ISO 400.</p>
+        <p>One aspect of the camera that can’t be overlooked is that it produces 12-bit RAW files, as opposed to the 14-bit RAW files produced by the Canon EOS R6 III. What this means for astrophotography is that you will experience more noise when pulling shadow detail during processing. RAW files are limited in this way for the R6 V because the camera only has an electronic shutter, rather than a mechanical shutter.</p>
+        <p>The photos I took were absolutely fine in terms of noise levels, but I didn’t lift the shadows in my example shots. I couldn’t resist trying in Adobe Lightroom during processing, just to see how the RAW files performed, and noise was much more prominent when shadows and exposure were pushed. However, when left at lower levels, noise wasn’t a problem, so this may or may not affect you depending on how heavily you process your shots.</p>
+        <p>When we look at things like this, it’s all too easy to get swept up in what’s on paper — the specs tell a story, but it’s not always a complete story. Sure, certain characteristics such as 12-bit RAW files do have a negative effect, but you have to be honest and ask yourself whether or not you can truly tell the difference between 12- and 14-bit RAW files, for example. For most of us, the answer is probably no.</p>
+        <p>One surprise is that the camera has no intervalometer, so for tracker shots with star trackers that don’t release the camera shutter, and any technique requiring multiple exposures, you'll need a shutter remote or camera control app with a built-in intervalometer. It’s certainly not a dealbreaker, but it's something to bear in mind if you’d prefer the convenience of an in-camera intervalometer.</p>
+        <p>Since the R6 V is a video camera, it does have a timelapse mode when the camera is set to video capture. You can toggle between photo and video capture with a simple flick of a switch. This is an extremely convenient way of capturing star timelapse videos because the video is created in-camera, rather than capturing a series of photos that have to be stitched together in third-party software.</p>
+        <p>The timelapse feature allows you to set the interval, movie specs and the number of shots to be taken. This then tells you how long the timelapse will take to complete shooting, and how long the resulting video will be. I shot a 32-second timelapse to test the feature and was impressed by the overall quality produced and the ease of set-up.</p>
+        <p>A much longer timelapse would have been even better to show more of the rotation of the Earth, but 32 seconds is long enough to assess the quality of the video file produced. This is one of the easiest timelapse features I’ve ever used, with the exception of DJI drones, which are equally intuitive to use. This is impressive for a camera that’s designed for professionals — ease of use certainly hasn’t been neglected.</p>
+        <p>One point to mention here is that while the camera only has an electronic shutter capable of capturing 12-bit RAW files rather than 14-bit, for long timelapses this does mean no shutter wear. Mechanical shutters are obviously comprised of moving parts, and these have a finite lifespan. So, if shooting astro timelapses is your thing, the R6 V will give you more bang for your buck in this department.</p>
+        <p>Since this is a camera designed for handheld use, it has a large grip that makes it comfortable to hold. There is even a 1/2-inch tripod thread on the side of the grip that makes it possible to mount the camera on a tripod in portrait orientation, which is pretty neat. This is obviously designed for video use to allow for shooting in portrait and mounting accessories, but it’s useful for photography nonetheless.</p>
+        <p>Tripod mounting is essential for astrophotography, as you know, despite the R6 V’s impressive in-body image stabilisation that’s rated to 7.5 stops of compensation. This can be further bolstered when paired with lenses offering optical image stabilization. This isn’t of any use for astrophotography, but it is fantastic for video capture and shooting handheld photography in low light.</p>
+        <p>One thing you can’t help but notice is the absence of an electronic viewfinder. For video, this is perfect, since using the LCD screen or an external monitor is preferable in most situations, but for stills it takes a little getting used to — for me, at least. Electronic viewfinders are always much higher resolution than LCD screens, so they’re much clearer for composing and manually focusing on stars.</p>
+        <p>The R6 V features an articulating 3-inch (7.5 cm) TFT colour LCD, 1.62 million dot touchscreen, and this was great for composing and focusing. I would still have liked an electronic viewfinder, but the set-up on offer was more than adequate, and I appreciate that this is a personal preference.</p>
+        <p>One thing I do like about my own cameras that have electronic viewfinders is that when shooting video in bright sunlight but without an external monitor, the electronic viewfinder is incredibly useful for checking focus, exposure and composition. So, while viewfinders aren’t essential for video capture, they can still be useful.</p>
+        <p>Despite the lack of an electronic viewfinder, this is still a chunky-looking and feeling camera. This has no negative effect on shooting, but the R6 V certainly isn’t the most streamlined camera I’ve ever used. To give you some idea of what I mean, the camera measures 5.58x3.28x3.14 inches (141.8x83.3x79.7 mm). This boxy design is common with video-first mirrorless cameras, although the R6 V isn’t particularly heavy at 23.56 ounces (688 g) with a battery and CFexpress card.</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in Science</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./james-webb-space-telescope-discovers-some-planets-might-flare-like-stars-we-0000t9iz.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/FpXSjrbzxdFoEyRqSPuYhM-2000-80.png" alt="James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./james-webb-space-telescope-discovers-some-planets-might-flare-like-stars-we-0000t9iz.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/FpXSjrbzxdFoEyRqSPuYhM-2000-80.png" alt="James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'</h3>
-          </div>
-        </a>
-
-        <a href="./monster-solar-storms-may-be-triggered-by-colliding-sunspots-study-suggests-00004ggd.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/Yx6tfUbpJakEVqnEZEcFFF-2133-80.jpg" alt="Monster solar storms may be triggered by colliding sunspots, study suggests" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Monster solar storms may be triggered by colliding sunspots, study suggests</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              James Webb Space Telescope discovers some planets might flare like stars: 'We're seeing a lot of things that we've never seen before'
+            </h3>
           </div>
         </a>
 
-        <a href="./china-s-tiangong-space-station-photobombs-jupiter-space-photo-of-the-day-fo-0000raic.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/TBFoUfzuiKFivv85GYBpem-1920-80.jpg" alt="China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./monster-solar-storms-may-be-triggered-by-colliding-sunspots-study-suggests-00004ggd.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/Yx6tfUbpJakEVqnEZEcFFF-2133-80.jpg" alt="Monster solar storms may be triggered by colliding sunspots, study suggests" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026</h3>
-          </div>
-        </a>
-
-        <a href="./the-geminid-meteor-shower-is-a-cosmic-mystery-and-its-days-may-be-numbered-000015km.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://cdn.mos.cms.futurecdn.net/tjUYw2PEjSi6CqzCqjz4fQ-2122-80.jpg" alt="The Geminid meteor shower is a cosmic mystery — and its days may be numbered" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">The Geminid meteor shower is a cosmic mystery — and its days may be numbered</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Monster solar storms may be triggered by colliding sunspots, study suggests
+            </h3>
           </div>
         </a>
 
-        <a href="./modern-cars-emit-less-pollution-but-their-exhaust-holds-a-toxic-surprise-1000l9r1.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/red-sports-car-exhaust-pipe.webp" alt="Modern cars emit less pollution, but their exhaust holds a toxic surprise" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./china-s-tiangong-space-station-photobombs-jupiter-space-photo-of-the-day-fo-0000raic.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/TBFoUfzuiKFivv85GYBpem-1920-80.jpg" alt="China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Modern cars emit less pollution, but their exhaust holds a toxic surprise</h3>
-          </div>
-        </a>
-
-        <a href="./scientists-discover-a-way-to-kill-cancer-cells-by-making-them-consume-more--10004z4s.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/bright-glowing-cancer-cell-destruction.webp" alt="Scientists discover a way to kill cancer cells by making them consume more sugar" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Scientists discover a way to kill cancer cells by making them consume more sugar</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              China's Tiangong space station photobombs Jupiter | Space photo of the day for Dec. 10, 2026
+            </h3>
           </div>
         </a>
 
-        <a href="./astronomers-discover-the-first-known-disappearing-planet-4000z6qc.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/hot-jupiter-disappearing-planet.webp" alt="Astronomers discover the first known “disappearing planet”" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./the-geminid-meteor-shower-is-a-cosmic-mystery-and-its-days-may-be-numbered-000015km.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://cdn.mos.cms.futurecdn.net/tjUYw2PEjSi6CqzCqjz4fQ-2122-80.jpg" alt="The Geminid meteor shower is a cosmic mystery — and its days may be numbered" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Astronomers discover the first known “disappearing planet”</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              The Geminid meteor shower is a cosmic mystery — and its days may be numbered
+            </h3>
           </div>
         </a>
 
-        <a href="./scientists-link-popular-childhood-foods-to-anxiety-aggression-and-hyperacti-40004s41.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.sciencedaily.com/images/1920/happy-child-eating-ice-cream.webp" alt="Scientists link popular childhood foods to anxiety, aggression, and hyperactivity" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./modern-cars-emit-less-pollution-but-their-exhaust-holds-a-toxic-surprise-1000l9r1.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/red-sports-car-exhaust-pipe.webp" alt="Modern cars emit less pollution, but their exhaust holds a toxic surprise" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">Science</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Scientists link popular childhood foods to anxiety, aggression, and hyperactivity</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Modern cars emit less pollution, but their exhaust holds a toxic surprise
+            </h3>
+          </div>
+        </a>
+
+        <a href="./scientists-discover-a-way-to-kill-cancer-cells-by-making-them-consume-more--10004z4s.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/bright-glowing-cancer-cell-destruction.webp" alt="Scientists discover a way to kill cancer cells by making them consume more sugar" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Scientists discover a way to kill cancer cells by making them consume more sugar
+            </h3>
+          </div>
+        </a>
+
+        <a href="./astronomers-discover-the-first-known-disappearing-planet-4000z6qc.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/hot-jupiter-disappearing-planet.webp" alt="Astronomers discover the first known “disappearing planet”" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Astronomers discover the first known “disappearing planet”
+            </h3>
+          </div>
+        </a>
+
+        <a href="./scientists-link-popular-childhood-foods-to-anxiety-aggression-and-hyperacti-40004s41.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.sciencedaily.com/images/1920/happy-child-eating-ice-cream.webp" alt="Scientists link popular childhood foods to anxiety, aggression, and hyperactivity" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Scientists link popular childhood foods to anxiety, aggression, and hyperactivity
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>

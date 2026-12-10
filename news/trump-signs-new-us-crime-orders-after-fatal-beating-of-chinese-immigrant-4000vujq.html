@@ -28,158 +28,301 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    try {
+      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+  </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2.5">
-        <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-          24NEWS<span class="text-sky-500">GLOBAL</span>
-        </span>
+<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+
+  <!-- Main Header & Always-Visible Categories -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
+      <a href="../index.html" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left shrink-0 group">
+        <svg viewBox="0 0 120 120" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0" role="img" aria-label="24 news global">
+          <defs>
+            <linearGradient id="logoGrad24" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="48%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="116" rx="28" ry="28" fill="url(#logoGrad24)" />
+          <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
+          <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
+        </svg>
+        <div>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
+            24NEWS<span class="text-sky-400">GLOBAL</span>
+          </div>
+        </div>
       </a>
-      <nav class="flex items-center gap-3 text-xs font-medium">
-        <a href="../index.html" class="px-3 py-1.5 bg-sky-600 text-white hover:bg-sky-500 transition">Home</a>
-        <a href="../index.html#category=World" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">World</a>
+
+      <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
+        <form action="../index.html" method="get" class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
+          <input type="search" name="q" placeholder="Search websites..."
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+        </form>
+
+        <button id="themeToggleBtn" type="button" title="Switch Theme" aria-label="Toggle theme"
+          onclick="const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('24newsglobal_theme_v1', isDark ? 'dark' : 'light'); } catch {}"
+          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          <i class="fa-solid fa-moon text-slate-700 dark:text-amber-400 text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 pt-0.5">
+      <nav aria-label="Categories" class="w-full lg:w-9/12 mx-auto flex items-center justify-start gap-0 overflow-x-auto text-xs divide-x divide-slate-200 dark:divide-blue-500/20">
+        
+      <a href="../index.html"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Home</span>
+      </a>
+      <a href="../index.html#category=Top%20Stories"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Top Stories</span>
+      </a>
+      <a href="../index.html#category=World"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition bg-sky-600 text-white">
+        <span>World</span>
+      </a>
+      <a href="../index.html#category=Politics"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Politics</span>
+      </a>
+      <a href="../index.html#category=Technology"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Technology</span>
+      </a>
+      <a href="../index.html#category=Economy"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Economy</span>
+      </a>
+      <a href="../index.html#category=Sports"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Sports</span>
+      </a>
+      <a href="../index.html#category=Science"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Science</span>
+      </a>
+      <a href="../index.html#category=Lifestyle"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Lifestyle</span>
+      </a>
+      <a href="../index.html#category=Entertainment"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Entertainment</span>
+      </a>
+      <a href="../index.html#category=Crypto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Crypto</span>
+      </a>
+      <a href="../index.html#category=Auto"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Auto</span>
+      </a>
+      <a href="../index.html#category=Travel"
+        class="px-3.5 py-1.5 rounded-none font-medium whitespace-nowrap inline-flex items-center transition text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-blue-950/60">
+        <span>Travel</span>
+      </a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-    <article class="bg-white border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div class="w-full aspect-video bg-slate-900 overflow-hidden">
-        <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae1be31e7-1796923838.jpg?resize=1920%2C1440" alt="Trump signs new US crime orders after fatal beating of Chinese immigrant" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+  <!-- Full Article Content -->
+  <article class="flex-1 w-full pt-3 sm:py-[6px] pb-6 space-y-6">
+    
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto">
+        <figure class="w-full aspect-video sm:h-[460px] rounded-none overflow-hidden shadow-xl bg-[#081229]">
+          <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae1be31e7-1796923838.jpg?resize=1920%2C1440" alt="Trump signs new US crime orders after fatal beating of Chinese immigrant" referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-top" />
+        </figure>
       </div>
+    </div>
 
-      <div class="p-4 sm:p-8 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <a href="../index.html#category=World" class="text-sky-600 font-semibold hover:underline">World</a>
-            <span>·</span>
-            <time datetime="2026-12-10T18:11:34.000Z">December 10, 2026</time>
-            <span>· Al Jazeera</span>
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 space-y-3 pt-1">
+      <div class="w-full lg:w-9/12 mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-300 dark:border-blue-500/25">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../index.html#category=World" class="text-sky-500 dark:text-sky-400 font-semibold hover:underline">World</a>
+            <time datetime="2026-12-10T18:11:34.000Z" class="text-slate-600 dark:text-slate-300 font-medium">December 10, 2026</time>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">· Al Jazeera</span>
           </div>
           
           <a href="https://www.aljazeera.com/news/2026/12/10/trump-signs-new-us-crime-orders-after-fatal-beating-of-chinese-immigrant?traffic_source=rss" target="_blank" rel="nofollow noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
             <span>Original Source</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
           </a>
         </div>
-
-        <h1 class="text-xl sm:text-3xl font-bold leading-snug text-slate-900">Trump signs new US crime orders after fatal beating of Chinese immigrant</h1>
-
-        <div class="text-base sm:text-[17px] leading-8 text-slate-800 pt-2">
-          <p class="mb-4">United States President Donald Trump has announced sweeping, new actions to toughen criminal penalties, including allowing the country’s juveniles to receive life sentences, following the fatal beating of a Chinese immigrant chef on a New York City subway.</p>
-        <p class="mb-4">Trump, during a speech on Thursday at the FBI National Academy in Quantico, Virginia, signed a largely symbolic executive order directing the US Department of Justice (DOJ) to work with governors and state legislatures on a national compact aimed at combating violent crime.</p>
-        <p class="mb-4">The president’s plan orders US Attorney General Todd Blanche to develop model legislation for states that would introduce mandatory sentences of at least 30 years to life for people convicted of offences including drive-by shootings, armed robberies, carjackings, home invasions, attempted murder, and aggravated assault.</p>
-        <p class="mb-4">The proposed measures would also include mandatory pre-trial detention for career criminals and gang members, as well as allowing juveniles who belong to criminal gangs to be charged as adults for violent offences.</p>
-        <p class="mb-4">Trump also called for lifetime prison sentences for juveniles convicted of the most serious crimes and mandatory expulsion and imprisonment for minors who commit violent acts in public schools.</p>
-        <p class="mb-4">The president’s announcement comes after a November attack on Liang Jie Cai, a 42-year-old Chinese immigrant and chef who was beaten by three minors at a subway station in Brooklyn, New York. Liang died from his injuries on December 4.</p>
-        <p class="mb-4">Trump described the killing as evidence of what he described as a growing violent crime problem in US cities – even though the FBI found a sharp decrease in crime across the country, according to its own recent report .</p>
-        <p class="mb-4">The president also criticised the prospect that the youngest suspect could face a maximum of 18 months in juvenile detention if found responsible for Liang’s death.</p>
-        <p class="mb-4">“These are animals. These are animals, and they’ve got to be treated worse than animals, in my opinion,” Trump said.</p>
-        <p class="mb-4">Three teenagers, aged between 13 and 17, have been arrested in connection with the attack. A 17-year-old has been indicted on a murder charge and will face trial as an adult, while a 13-year-old, who was 12 at the time of the assault, faces murder charges in New York Family Court as one of the city’s youngest offenders.</p>
-        <p class="mb-4">The local district attorney has said the eldest teen, if convicted, could face a life sentence in adult prison.</p>
-        <p class="mb-4">Liang’s death has prompted protests and renewed concerns about violence against Asian Americans in the US. On Sunday, demonstrators marched across New York’s Brooklyn Bridge demanding justice for Liang and calling for an investigation into whether the attack was motivated by anti-Asian prejudice.</p>
-        <p class="mb-4">In response to the killing, New York State Governor Kathy Hochul has expanded National Guard patrols across the city’s subway system, while local police have deployed additional officers.</p>
-        <p class="mb-4">The announcement by the US president, who has long sought to cast himself as tough on crime, marks a renewed push for stricter criminal justice policies, with critics of expanded incarceration arguing that punitive measures do little to address the underlying causes of crime.</p>
-        <p class="mb-4">Trump also announced plans to ask the US Congress to fund a federal public safety task force covering 25 major US cities, including New York, Chicago and Los Angeles.</p>
-        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words">Trump signs new US crime orders after fatal beating of Chinese immigrant</h1>
       </div>
-    </article>
+    </div>
+
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6">
+      <div class="w-full lg:w-9/12 mx-auto text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-white break-words space-y-4">
+        <p>United States President Donald Trump has announced sweeping, new actions to toughen criminal penalties, including allowing the country’s juveniles to receive life sentences, following the fatal beating of a Chinese immigrant chef on a New York City subway.</p>
+        <p>Trump, during a speech on Thursday at the FBI National Academy in Quantico, Virginia, signed a largely symbolic executive order directing the US Department of Justice (DOJ) to work with governors and state legislatures on a national compact aimed at combating violent crime.</p>
+        <p>The president’s plan orders US Attorney General Todd Blanche to develop model legislation for states that would introduce mandatory sentences of at least 30 years to life for people convicted of offences including drive-by shootings, armed robberies, carjackings, home invasions, attempted murder, and aggravated assault.</p>
+        <p>The proposed measures would also include mandatory pre-trial detention for career criminals and gang members, as well as allowing juveniles who belong to criminal gangs to be charged as adults for violent offences.</p>
+        <p>Trump also called for lifetime prison sentences for juveniles convicted of the most serious crimes and mandatory expulsion and imprisonment for minors who commit violent acts in public schools.</p>
+        <p>The president’s announcement comes after a November attack on Liang Jie Cai, a 42-year-old Chinese immigrant and chef who was beaten by three minors at a subway station in Brooklyn, New York. Liang died from his injuries on December 4.</p>
+        <p>Trump described the killing as evidence of what he described as a growing violent crime problem in US cities – even though the FBI found a sharp decrease in crime across the country, according to its own recent report .</p>
+        <p>The president also criticised the prospect that the youngest suspect could face a maximum of 18 months in juvenile detention if found responsible for Liang’s death.</p>
+        <p>“These are animals. These are animals, and they’ve got to be treated worse than animals, in my opinion,” Trump said.</p>
+        <p>Three teenagers, aged between 13 and 17, have been arrested in connection with the attack. A 17-year-old has been indicted on a murder charge and will face trial as an adult, while a 13-year-old, who was 12 at the time of the assault, faces murder charges in New York Family Court as one of the city’s youngest offenders.</p>
+        <p>The local district attorney has said the eldest teen, if convicted, could face a life sentence in adult prison.</p>
+        <p>Liang’s death has prompted protests and renewed concerns about violence against Asian Americans in the US. On Sunday, demonstrators marched across New York’s Brooklyn Bridge demanding justice for Liang and calling for an investigation into whether the attack was motivated by anti-Asian prejudice.</p>
+        <p>In response to the killing, New York State Governor Kathy Hochul has expanded National Guard patrols across the city’s subway system, while local police have deployed additional officers.</p>
+        <p>The announcement by the US president, who has long sought to cast himself as tough on crime, marks a renewed push for stricter criminal justice policies, with critics of expanded incarceration arguing that punitive measures do little to address the underlying causes of crime.</p>
+        <p>Trump also announced plans to ask the US Congress to fund a federal public safety task force covering 25 major US cities, including New York, Chicago and Los Angeles.</p>
+      </div>
+    </div>
 
     
-    <section class="space-y-3 pt-2">
-      <h2 class="text-base font-bold text-slate-900">More in World</h2>
+    <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         
-        <a href="./how-an-expired-surveillance-law-became-a-defining-fight-in-us-congress-600034ur.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae870040b-1796925552.jpg?resize=1920%2C1440" alt="How an expired surveillance law became a defining fight in US Congress" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./residents-of-saddam-hussein-s-birthplace-return-home-after-long-iraq-exile-5000riix.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1aeab7248c-1796926135.jpg?resize=1920%2C1440" alt="Residents of Saddam Hussein’s birthplace return home after long Iraq exile" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">How an expired surveillance law became a defining fight in US Congress</h3>
-          </div>
-        </a>
-
-        <a href="./what-s-the-impact-of-renewed-violence-in-somalia-8000o20l.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b16d8ec-1796659436.jpg?resize=1200%2C675" alt="What’s the impact of renewed violence in Somalia?" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">What’s the impact of renewed violence in Somalia?</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Residents of Saddam Hussein’s birthplace return home after long Iraq exile
+            </h3>
           </div>
         </a>
 
-        <a href="./hundreds-of-papuans-protest-in-indonesia-call-for-independence-referendum-0000xvht.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-10T112509Z_1850124193_RC2Z4PA0DIKQ_RTRMADP_3_INDONESIA-CONFLICT-PAPUA-1796919295.jpg?resize=1920%2C1440" alt="Hundreds of Papuans protest in Indonesia, call for independence referendum" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./how-an-expired-surveillance-law-became-a-defining-fight-in-us-congress-600034ur.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae870040b-1796925552.jpg?resize=1920%2C1440" alt="How an expired surveillance law became a defining fight in US Congress" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Hundreds of Papuans protest in Indonesia, call for independence referendum</h3>
-          </div>
-        </a>
-
-        <a href="./gulf-economies-signal-business-as-usual-despite-regional-storm-clouds-400076a0.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-10-at-19.47.08-1-1796921857.jpg?resize=1200%2C630" alt="Gulf economies signal ‘business as usual’ despite regional storm clouds" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Gulf economies signal ‘business as usual’ despite regional storm clouds</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              How an expired surveillance law became a defining fight in US Congress
+            </h3>
           </div>
         </a>
 
-        <a href="./gap-is-being-filled-canada-s-carney-to-launch-foreign-spy-service-3000s5ma.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae33aa5cf-1796924218.jpg?resize=1920%2C1440" alt="‘Gap is being filled’: Canada’s Carney to launch foreign spy service" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./what-s-the-impact-of-renewed-violence-in-somalia-8000de1i.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b16d8ec-1796659436.jpg?resize=1200%2C675" alt="What’s the impact of renewed violence in Somalia?" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">‘Gap is being filled’: Canada’s Carney to launch foreign spy service</h3>
-          </div>
-        </a>
-
-        <a href="./what-happens-if-the-un-is-left-without-a-leader-8000gyh1.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b1aebf8-1796926456.jpg?resize=1200%2C630" alt="What happens if the UN is left without a leader?" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
-          </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">What happens if the UN is left without a leader?</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              What’s the impact of renewed violence in Somalia?
+            </h3>
           </div>
         </a>
 
-        <a href="./eisenkot-addresses-knesset-ahead-of-confidence-vote-to-unseat-netanyahu-70003d8f.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/image-1796922538.jpg?resize=1920%2C1080&amp;quality=80" alt="Eisenkot addresses Knesset ahead of confidence vote to unseat Netanyahu" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./hundreds-of-papuans-protest-in-indonesia-call-for-independence-referendum-0000xvht.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-10T112509Z_1850124193_RC2Z4PA0DIKQ_RTRMADP_3_INDONESIA-CONFLICT-PAPUA-1796919295.jpg?resize=1920%2C1440" alt="Hundreds of Papuans protest in Indonesia, call for independence referendum" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">Eisenkot addresses Knesset ahead of confidence vote to unseat Netanyahu</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Hundreds of Papuans protest in Indonesia, call for independence referendum
+            </h3>
           </div>
         </a>
 
-        <a href="./afd-leader-joins-talks-with-state-premiers-for-first-time-7000gfnd.html" class="block bg-white border border-slate-200 overflow-hidden hover:border-sky-400 transition">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
-            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/image-1796922514.jpg?resize=1620%2C1080&amp;quality=80" alt="AfD leader joins talks with state premiers for first time" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+        <a href="./gulf-economies-signal-business-as-usual-despite-regional-storm-clouds-400076a0.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-10-at-19.47.08-1-1796921857.jpg?resize=1200%2C630" alt="Gulf economies signal ‘business as usual’ despite regional storm clouds" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
           </div>
-          <div class="p-3">
-            <div class="text-[11px] font-semibold text-sky-600 mb-1">World</div>
-            <h3 class="text-sm font-semibold text-slate-900 line-clamp-2">AfD leader joins talks with state premiers for first time</h3>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Gulf economies signal ‘business as usual’ despite regional storm clouds
+            </h3>
+          </div>
+        </a>
+
+        <a href="./gap-is-being-filled-canada-s-carney-to-launch-foreign-spy-service-3000s5ma.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/afp_6b1ae33aa5cf-1796924218.jpg?resize=1920%2C1440" alt="‘Gap is being filled’: Canada’s Carney to launch foreign spy service" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              ‘Gap is being filled’: Canada’s Carney to launch foreign spy service
+            </h3>
+          </div>
+        </a>
+
+        <a href="./what-happens-if-the-un-is-left-without-a-leader-8000gyh1.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b1aebf8-1796926456.jpg?resize=1200%2C630" alt="What happens if the UN is left without a leader?" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              What happens if the UN is left without a leader?
+            </h3>
+          </div>
+        </a>
+
+        <a href="./eisenkot-addresses-knesset-ahead-of-confidence-vote-to-unseat-netanyahu-70003d8f.html"
+          class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
+          <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
+            <img src="https://www.aljazeera.com/wp-content/uploads/2026/12/image-1796922538.jpg?resize=1920%2C1080&amp;quality=80" alt="Eisenkot addresses Knesset ahead of confidence vote to unseat Netanyahu" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              class="w-full h-full object-cover object-top" />
+            <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-start gap-1">
+            <h3 class="text-sm font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">
+              Eisenkot addresses Knesset ahead of confidence vote to unseat Netanyahu
+            </h3>
           </div>
         </a>
       </div>
     </section>
-  </main>
+  </article>
 
-  <footer class="bg-white border-t border-slate-200 py-4 px-3 sm:px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <a href="../index.html" class="font-bold text-slate-900">24NEWS<span class="text-sky-500">GLOBAL</span></a>
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="../index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
+        24NEWS<span class="text-sky-400">GLOBAL</span>
+      </a>
+      <nav class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <a href="../index.html" class="hover:text-sky-500 transition">Home</a>
+        <a href="../index.html#contact-section" class="hover:text-sky-500 transition">Contact</a>
+      </nav>
       <div>© 2026 24NEWSGLOBAL</div>
     </div>
   </footer>
