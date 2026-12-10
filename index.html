@@ -92,6 +92,12 @@
     <!-- Website Cards Grid -->
     <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
       <div id="newsCardsGrid" class="space-y-4"></div>
+      <div id="loadMoreWrapper" class="hidden pt-2 text-center">
+        <button id="loadMoreBtn" type="button" onclick="loadMorePortalCards()"
+          class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-medium cursor-pointer transition">
+          Load More
+        </button>
+      </div>
     </section>
   </main>
 
@@ -236,7 +242,6 @@
 
     try { localStorage.removeItem('single_site_articles_v1'); } catch {}
 
-    // Şəkli yüklənməyən və ya bloklanan kartların yaddaşı
     const brokenImageUrls = new Set();
     try {
       const savedBroken = JSON.parse(localStorage.getItem(BROKEN_IMAGES_KEY) || '[]');
@@ -250,12 +255,10 @@
       if (!clean) return;
       brokenImageUrls.add(clean);
       try {
-        const list = [...brokenImageUrls].slice(-500);
-        localStorage.setItem(BROKEN_IMAGES_KEY, JSON.stringify(list));
+        localStorage.setItem(BROKEN_IMAGES_KEY, JSON.stringify([...brokenImageUrls].slice(-300)));
       } catch {}
     }
 
-    // Şəkil görsənmirsə həmin kartı dərhal bloka salıb gizlədən sistem
     window.handleBrokenCardImage = (imgEl, articleId, imgUrl) => {
       rememberBrokenImage(imgUrl);
 
@@ -271,7 +274,7 @@
 
       const heroEl = imgEl?.closest('#heroMainArticle');
       if (heroEl) {
-        renderPortal();
+        renderHeroSlide(undefined, false);
         return;
       }
 
@@ -281,16 +284,10 @@
       }
     };
 
-    window.verifyCardImageLoaded = (imgEl, articleId, imgUrl) => {
-      if (!imgEl) return;
-      if (imgEl.naturalWidth === 0 || imgEl.naturalHeight === 0) {
-        window.handleBrokenCardImage(imgEl, articleId, imgUrl);
-      }
-    };
-
     const HERO_AUTO_INTERVAL = 5000;
     const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 4;
+    const CARDS_BATCH_SIZE = 24;
     let heroTimer = null;
     let isHeroHovered = false;
     let fixedHeroHeight = null;
@@ -328,18 +325,9 @@
     };
 
     function upgradeImageUrl(val) {
-      let s = String(val || '').trim();
+      const s = String(val || '').trim();
       if (!s) return '';
-
-      // BBC ichef şəkillərini 1024 HD-yə yüksəlt
-      s = s.replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2');
-
-      // WordPress wp-content/uploads linklərində xətalı crop/resize sorğusunu təmizləyib orijinalı aç
-      if (/\/wp-content\/uploads\//i.test(s) && s.includes('?')) {
-        s = s.split('?')[0];
-      }
-
-      return s;
+      return s.replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2');
     }
 
     function normalizeCategoryKey(val) {
@@ -720,7 +708,6 @@
         embedHtml = previewIframe;
       }
 
-      // Şəkli və ya videosu olmayan kartları başlanğıcdan bloka sal
       if (!mediaList.length && !embedHtml) {
         return null;
       }
@@ -767,7 +754,8 @@
       activeCategory: 'All',
       searchQuery: '',
       currentArticleId: null,
-      heroIndex: 0
+      heroIndex: 0,
+      visibleCount: CARDS_BATCH_SIZE
     };
 
     function esc(s) {
@@ -894,7 +882,6 @@
           ` : `
             <img src="${esc(heroImg)}" alt="${esc(heroItem.title)}" referrerpolicy="no-referrer"
               class="absolute inset-0 w-full h-full object-cover object-top"
-              onload="verifyCardImageLoaded(this, '${esc(heroItem.id)}', '${esc(heroImg)}')"
               onerror="handleBrokenCardImage(this, '${esc(heroItem.id)}', '${esc(heroImg)}')" />
           `}
 
@@ -957,9 +944,8 @@
           class="rounded-none overflow-hidden bg-white dark:bg-[#091226] border border-slate-200 dark:border-transparent cursor-pointer group shadow-sm dark:shadow-[0_1px_6px_rgba(255,255,255,0.12)] flex flex-col">
           <div class="relative w-full aspect-video overflow-hidden bg-[#081229] shrink-0">
             ${img ? `
-              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" referrerpolicy="no-referrer"
+              <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
                 class="w-full h-full object-cover object-top"
-                onload="verifyCardImageLoaded(this, '${esc(item.id)}', '${esc(img)}')"
                 onerror="handleBrokenCardImage(this, '${esc(item.id)}', '${esc(img)}')" />
               <div class="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></div>
             ` : `
@@ -1001,6 +987,11 @@
       }).join('');
     }
 
+    window.loadMorePortalCards = () => {
+      state.visibleCount += CARDS_BATCH_SIZE;
+      renderPortal(false);
+    };
+
     function renderRelatedCardsForArticle(currentArt) {
       const relatedSection = document.getElementById('relatedArticleSection');
       const relatedCardsBox = document.getElementById('relatedArticleCards');
@@ -1037,7 +1028,7 @@
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles, false);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles.slice(0, CARDS_BATCH_SIZE), false);
     }
 
     function applyTheme(isDark) {
@@ -1068,7 +1059,7 @@
           renderRelatedCardsForArticle(currentArt);
         }
       } else {
-        renderPortal();
+        renderPortal(true);
       }
       return true;
     }
@@ -1173,6 +1164,7 @@
     window.selectCategory = (cat) => {
       state.activeCategory = cat;
       state.heroIndex = 0;
+      state.visibleCount = CARDS_BATCH_SIZE;
 
       try {
         const isAll = String(cat || 'All').toLowerCase() === 'all';
@@ -1183,7 +1175,7 @@
 
       showHomeView(false);
       renderCategories();
-      renderPortal();
+      renderPortal(true);
     };
 
     window.cycleHero = (dir, ev) => {
@@ -1208,13 +1200,14 @@
       renderHeroSlide(undefined, false);
     };
 
-    function renderPortal() {
+    function renderPortal(resetHero = true) {
       const emptyBox = document.getElementById('emptyStateBox');
       const featuredSection = document.getElementById('featuredSection');
       const heroBox = document.getElementById('heroFeaturedBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
       const adHeroGridEl = document.getElementById('adSlotHeroGrid');
+      const loadMoreWrap = document.getElementById('loadMoreWrapper');
 
       const list = getFilteredArticles();
       const isHomeView = String(state.activeCategory).toLowerCase() === 'all';
@@ -1224,6 +1217,7 @@
         emptyBox.classList.toggle('hidden', !isDefaultEmpty);
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
+        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         if (adHeroGridEl) {
           adHeroGridEl.classList.add('hidden');
           adHeroGridEl.innerHTML = '';
@@ -1235,19 +1229,27 @@
 
       emptyBox.classList.add('hidden');
 
-      featuredSection.classList.remove('hidden');
-      renderHeroSlide(list, true);
-      mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
-
-      mostReadSection.classList.remove('hidden');
-      gridBox.innerHTML = buildCardsRowsHtml(list, true);
-
-      const adInFeedEl = document.getElementById('adSlotInFeed');
-      if (adInFeedEl) {
-        mountAdSlot(adInFeedEl, 'inFeed', 'auto');
+      if (resetHero) {
+        featuredSection.classList.remove('hidden');
+        renderHeroSlide(list, true);
+        mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
       }
 
-      ensureHeroAutoSlide();
+      mostReadSection.classList.remove('hidden');
+      const visibleSlice = list.slice(0, state.visibleCount);
+      gridBox.innerHTML = buildCardsRowsHtml(visibleSlice, true);
+
+      if (loadMoreWrap) {
+        loadMoreWrap.classList.toggle('hidden', state.visibleCount >= list.length);
+      }
+
+      if (resetHero) {
+        const adInFeedEl = document.getElementById('adSlotInFeed');
+        if (adInFeedEl) {
+          mountAdSlot(adInFeedEl, 'inFeed', 'auto');
+        }
+        ensureHeroAutoSlide();
+      }
     }
 
     function renderArticleBodyWithMidAd(bodyText) {
@@ -1334,7 +1336,6 @@
         <figure ${heightStyle} class="article-hero-media w-full aspect-video sm:aspect-auto rounded-none overflow-hidden shadow-xl bg-[#081229]">
           <img src="${esc(primaryMedia.url)}" alt="${esc(art.title)}" referrerpolicy="no-referrer"
             class="w-full h-full object-cover object-top"
-            onload="verifyCardImageLoaded(this, '${esc(art.id)}', '${esc(primaryMedia.url)}')"
             onerror="handleBrokenCardImage(this, '${esc(art.id)}', '${esc(primaryMedia.url)}')" />
         </figure>
       ` : '';
@@ -1414,24 +1415,26 @@
 
       showHomeView(false);
       renderCategories();
-      renderPortal();
+      renderPortal(true);
     }
 
     document.getElementById('logoHomeBtn').onclick = () => {
       state.activeCategory = 'All';
       state.searchQuery = '';
       state.heroIndex = 0;
+      state.visibleCount = CARDS_BATCH_SIZE;
       document.getElementById('searchInput').value = '';
       showHomeView(true);
       renderCategories();
-      renderPortal();
+      renderPortal(true);
     };
 
     document.getElementById('searchInput').oninput = (e) => {
       state.searchQuery = e.target.value;
       state.heroIndex = 0;
+      state.visibleCount = CARDS_BATCH_SIZE;
       if (state.currentArticleId) showHomeView(true);
-      renderPortal();
+      renderPortal(true);
     };
 
     document.getElementById('themeToggleBtn').onclick = () => {
