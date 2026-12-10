@@ -10,7 +10,8 @@ const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
 
 // Öz domenini və ya GitHub Pages ünvanını buraya yaz (sonunda / işarəsi olmadan)
-const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://huseynovyunus.github.io/qlobalxeber').replace(/\/+$/, '');
+const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').replace(/\/+$/, '');
+
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
