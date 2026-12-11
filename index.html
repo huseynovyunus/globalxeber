@@ -13,6 +13,7 @@
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Web Directory" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
+  <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -23,7 +24,7 @@
       }
     } catch {}
   </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4967924735436455"crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4967924735436455" crossorigin="anonymous"></script>
   <style>
     body {
       margin: 0;
@@ -45,6 +46,13 @@
       width: 100% !important;
       height: 100% !important;
       object-fit: cover;
+    }
+    @keyframes pulseBg {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .skeleton-pulse {
+      animation: pulseBg 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
@@ -94,7 +102,18 @@
 
   <!-- Home & Category Portal View -->
   <main id="homeView" class="flex-1 w-full">
-    <section id="emptyStateBox" class="max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <!-- Instant Initial Loading Skeleton (Prevents 1s Blank Screen) -->
+    <section id="initialSkeletonBox" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 pb-6 space-y-4">
+      <div class="w-full lg:w-9/12 mx-auto aspect-video sm:h-[420px] bg-slate-200/80 dark:bg-[#091226] skeleton-pulse"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="h-56 bg-slate-200/80 dark:bg-[#091226] skeleton-pulse"></div>
+        <div class="h-56 bg-slate-200/80 dark:bg-[#091226] skeleton-pulse"></div>
+        <div class="h-56 bg-slate-200/80 dark:bg-[#091226] skeleton-pulse"></div>
+        <div class="h-56 bg-slate-200/80 dark:bg-[#091226] skeleton-pulse"></div>
+      </div>
+    </section>
+
+    <section id="emptyStateBox" class="hidden max-w-7xl mx-auto my-4 rounded-none bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-globe"></i>
       </div>
@@ -230,6 +249,7 @@
     const ARTICLES_JSON_URL = './articles.json';
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
+    const CACHED_ARTICLES_KEY = '24newsglobal_cached_articles_v1';
     const BROKEN_IMAGES_KEY = '24newsglobal_blocked_broken_imgs_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
@@ -1050,8 +1070,14 @@
       }
     }
 
-    function setArticlesList(rawList) {
+    function setArticlesList(rawList, saveCache = true) {
       if (!Array.isArray(rawList)) return false;
+      if (saveCache && rawList.length > 0) {
+        try {
+          localStorage.setItem(CACHED_ARTICLES_KEY, JSON.stringify(rawList.slice(0, 40)));
+        } catch {}
+      }
+
       const mergedRaw = window.__INITIAL_SEO_ARTICLE__
         ? [window.__INITIAL_SEO_ARTICLE__, ...rawList.filter((x) => x && x.id !== window.__INITIAL_SEO_ARTICLE__.id)]
         : rawList;
@@ -1087,11 +1113,7 @@
       const cleanUrl = String(url || '').trim();
       if (!cleanUrl) return [];
       try {
-        const sep = cleanUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${cleanUrl}${sep}_t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
+        const res = await fetch(cleanUrl, { method: 'GET' });
         if (!res.ok) return [];
         const data = await res.json();
         const list = extractListFromPayload(data);
@@ -1108,7 +1130,7 @@
       ]);
       const combined = [...customList, ...autoList];
       if (combined.length > 0) {
-        return setArticlesList(combined);
+        return setArticlesList(combined, true);
       }
       return false;
     }
@@ -1119,12 +1141,12 @@
       const endpoint = API_ENDPOINT.startsWith('/') ? API_ENDPOINT : `/${API_ENDPOINT}`;
       const url = `${base}${endpoint}`;
       try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url);
         if (!res.ok) return false;
         const data = await res.json();
         const list = extractListFromPayload(data);
         if (Array.isArray(list)) {
-          return setArticlesList(list);
+          return setArticlesList(list, true);
         }
       } catch {}
       return false;
@@ -1133,7 +1155,7 @@
     function applyIncomingData(payload) {
       if (!payload) return false;
       const list = extractListFromPayload(payload);
-      if (Array.isArray(list)) return setArticlesList(list);
+      if (Array.isArray(list)) return setArticlesList(list, true);
       return false;
     }
 
@@ -1216,6 +1238,7 @@
     };
 
     function renderPortal(resetHero = true) {
+      const skeletonBox = document.getElementById('initialSkeletonBox');
       const emptyBox = document.getElementById('emptyStateBox');
       const featuredSection = document.getElementById('featuredSection');
       const heroBox = document.getElementById('heroFeaturedBox');
@@ -1229,7 +1252,10 @@
 
       if (!list.length) {
         const isDefaultEmpty = isHomeView && !state.searchQuery.trim();
-        emptyBox.classList.toggle('hidden', !isDefaultEmpty);
+        if (skeletonBox && (!isDefaultEmpty || window.__INITIAL_DATA_FETCH_DONE__)) {
+          skeletonBox.classList.add('hidden');
+        }
+        emptyBox.classList.toggle('hidden', !isDefaultEmpty || !window.__INITIAL_DATA_FETCH_DONE__);
         featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
@@ -1242,6 +1268,7 @@
         return;
       }
 
+      if (skeletonBox) skeletonBox.classList.add('hidden');
       emptyBox.classList.add('hidden');
 
       if (resetHero) {
@@ -1320,6 +1347,8 @@
       state.currentArticleId = art.id;
       renderCategories();
 
+      const skeletonBox = document.getElementById('initialSkeletonBox');
+      if (skeletonBox) skeletonBox.classList.add('hidden');
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('articleView').classList.remove('hidden');
 
@@ -1508,10 +1537,24 @@
     try { initialDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark'; } catch {}
     applyTheme(initialDark);
     renderCategories();
+
+    // Render cached articles immediately on page refresh (0ms wait)
+    try {
+      const cachedArticles = JSON.parse(localStorage.getItem(CACHED_ARTICLES_KEY) || '[]');
+      if (Array.isArray(cachedArticles) && cachedArticles.length > 0) {
+        setArticlesList(cachedArticles, false);
+      }
+    } catch {}
+
     syncRouteFromLocation(true);
 
     Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
-      if (jsonOk || apiOk) syncRouteFromLocation(false);
+      window.__INITIAL_DATA_FETCH_DONE__ = true;
+      if (jsonOk || apiOk) {
+        syncRouteFromLocation(false);
+      } else if (!state.articles.length) {
+        renderPortal(true);
+      }
     });
 
     setInterval(() => {
