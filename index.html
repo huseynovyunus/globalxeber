@@ -109,7 +109,6 @@
   <main id="homeView" class="flex-1 w-full">
     <!-- Instant Initial Loading Skeleton (Text-only) -->
     <section id="initialSkeletonBox" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-6 space-y-4">
-      <div class="w-full h-44 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
         <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
@@ -126,13 +125,8 @@
       <p class="text-xs text-slate-500 dark:text-slate-400">Waiting for data from articles.json or API.</p>
     </section>
 
-    <!-- Text-First Editorial Hero (No Images) -->
-    <section id="featuredSection" class="hidden w-full pt-4">
-      <div id="heroFeaturedBox" class="w-full max-w-7xl mx-auto px-3 sm:px-6"></div>
-    </section>
-
-    <!-- AdSense #1: Between Hero and Cards Grid (Hidden until filled) -->
-    <div id="adSlotHeroGrid" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3"></div>
+    <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
+    <div id="adSlotHeroGrid" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4"></div>
 
     <!-- Horizontal Text News Cards List -->
     <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
@@ -146,7 +140,7 @@
     </section>
   </main>
 
-  <!-- Full Text Article View (No Images, No Redundant Summary Box) -->
+  <!-- Full Text Article View -->
   <article id="articleView" class="hidden flex-1 w-full pt-4 pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div class="w-full lg:w-9/12 mx-auto">
@@ -264,12 +258,8 @@
 
     try { localStorage.removeItem('single_site_articles_v1'); } catch {}
 
-    const HERO_AUTO_INTERVAL = 7000;
-    const HERO_LATEST_LIMIT = 5;
     const CARDS_PER_ROW = 2;
     const CARDS_BATCH_SIZE = 20;
-    let heroTimer = null;
-    let isHeroHovered = false;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -350,15 +340,6 @@
       const body = String(item?.body || '').replace(/\s+/g, ' ').trim();
       if (!body) return '';
       return body.length > 200 ? `${body.slice(0, 197).trim()}...` : body;
-    }
-
-    function extractTakeaways(item) {
-      if (Array.isArray(item?.keyTakeaways) && item.keyTakeaways.length) {
-        return item.keyTakeaways.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 3);
-      }
-      const text = `${item?.summary || ''} ${item?.body || ''}`.replace(/\s+/g, ' ').trim();
-      const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 25);
-      return sentences.slice(0, 3);
     }
 
     function getSavedViewsMap() {
@@ -649,7 +630,6 @@
       activeCategory: 'All',
       searchQuery: '',
       currentArticleId: null,
-      heroIndex: 0,
       visibleCount: CARDS_BATCH_SIZE
     };
 
@@ -700,112 +680,6 @@
         return catMatch && qMatch;
       });
       return sortArticlesNewestFirst(filtered);
-    }
-
-    function getHeroSlides(list = getFilteredArticles()) {
-      if (!Array.isArray(list) || !list.length) return [];
-      return sortArticlesNewestFirst(list).slice(0, HERO_LATEST_LIMIT);
-    }
-
-    function canAutoAdvanceHero() {
-      if (state.currentArticleId) return false;
-      if (isHeroHovered) return false;
-      if (document.hidden) return false;
-      return true;
-    }
-
-    function renderHeroSlide(list = getFilteredArticles()) {
-      const heroBox = document.getElementById('heroFeaturedBox');
-      if (!heroBox) return;
-      const heroSlides = getHeroSlides(list);
-      if (!heroSlides.length) {
-        heroBox.innerHTML = '';
-        return;
-      }
-      const safeHeroIdx = ((state.heroIndex % heroSlides.length) + heroSlides.length) % heroSlides.length;
-      state.heroIndex = safeHeroIdx;
-      const heroItem = heroSlides[safeHeroIdx];
-      const hasMultiple = heroSlides.length > 1;
-      const seoHref = getArticleSeoHref(heroItem);
-      const snippet = getSnippetText(heroItem);
-      const takeaways = extractTakeaways(heroItem);
-      const readTime = estimateReadTime(heroItem);
-
-      heroBox.innerHTML = `
-        <article id="heroMainArticle"
-          onmouseenter="isHeroHovered = true"
-          onmouseleave="isHeroHovered = false"
-          class="w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/25 border-l-4 border-l-sky-500 p-4 sm:p-6 shadow-sm transition">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-blue-500/15 text-xs">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2 py-0.5 bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold uppercase tracking-wider text-[11px]">
-                ${esc(heroItem.category || 'Top Stories')}
-              </span>
-              <span class="text-slate-500 dark:text-slate-400">${esc(heroItem.date)}</span>
-              <span class="text-slate-400 dark:text-slate-500">· ${esc(readTime)}</span>
-            </div>
-
-            ${hasMultiple ? `
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
-                  ${safeHeroIdx + 1} / ${heroSlides.length}
-                </span>
-                <button type="button" onclick="cycleHero(-1, event)" aria-label="Previous story"
-                  class="w-7 h-7 bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white dark:bg-[#0d1832] dark:text-slate-200 dark:hover:bg-sky-600 border border-slate-200 dark:border-blue-500/25 flex items-center justify-center cursor-pointer transition">
-                  <i class="fa-solid fa-chevron-left text-[11px]"></i>
-                </button>
-                <button type="button" onclick="cycleHero(1, event)" aria-label="Next story"
-                  class="w-7 h-7 bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white dark:bg-[#0d1832] dark:text-slate-200 dark:hover:bg-sky-600 border border-slate-200 dark:border-blue-500/25 flex items-center justify-center cursor-pointer transition">
-                  <i class="fa-solid fa-chevron-right text-[11px]"></i>
-                </button>
-              </div>
-            ` : ''}
-          </div>
-
-          <div class="grid grid-cols-1 ${takeaways.length ? 'lg:grid-cols-12' : ''} gap-5 items-start">
-            <div class="${takeaways.length ? 'lg:col-span-8' : ''} space-y-2.5">
-              <a href="${esc(seoHref)}" class="block group">
-                <h1 class="text-lg sm:text-2xl lg:text-[26px] font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">
-                  ${esc(heroItem.title)}
-                </h1>
-              </a>
-              ${snippet ? `
-                <p class="text-xs sm:text-sm leading-6 text-slate-600 dark:text-slate-300 line-clamp-3">
-                  ${esc(snippet)}
-                </p>
-              ` : ''}
-              <div class="pt-1">
-                <a href="${esc(seoHref)}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
-                  <span>Read Full Briefing</span>
-                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                </a>
-              </div>
-            </div>
-
-            ${takeaways.length ? `
-              <aside class="lg:col-span-4 bg-slate-50 dark:bg-[#0c162e] border border-slate-200 dark:border-blue-500/20 p-3.5 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-sky-400">
-                  Key Takeaways
-                </div>
-                <ul class="space-y-1.5 text-xs leading-5 text-slate-700 dark:text-slate-300 list-disc pl-4">
-                  ${takeaways.map((point) => `<li class="line-clamp-2">${esc(point)}</li>`).join('')}
-                </ul>
-              </aside>
-            ` : ''}
-          </div>
-        </article>
-      `;
-    }
-
-    function ensureHeroAutoSlide() {
-      if (heroTimer) return;
-      heroTimer = setInterval(() => {
-        if (!canAutoAdvanceHero()) return;
-        const heroSlides = getHeroSlides();
-        if (heroSlides.length <= 1) return;
-        state.heroIndex = (state.heroIndex + 1) % heroSlides.length;
-        renderHeroSlide();
-      }, HERO_AUTO_INTERVAL);
     }
 
     function buildSmallCardHtml(item) {
@@ -925,7 +799,6 @@
       state.articles = sortArticlesNewestFirst(
         mergedRaw.map(normalizeArticle).filter((x) => x && x.title)
       );
-      state.heroIndex = 0;
       renderCategories();
       if (state.currentArticleId) {
         const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
@@ -1042,7 +915,6 @@
       }
 
       state.activeCategory = cat;
-      state.heroIndex = 0;
       state.visibleCount = CARDS_BATCH_SIZE;
 
       try {
@@ -1055,22 +927,9 @@
       renderPortal(true);
     };
 
-    window.cycleHero = (dir, ev) => {
-      if (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
-      const heroSlides = getHeroSlides();
-      if (!heroSlides.length) return;
-      state.heroIndex = (state.heroIndex + dir + heroSlides.length) % heroSlides.length;
-      renderHeroSlide();
-    };
-
-    function renderPortal(resetHero = true) {
+    function renderPortal(mountAds = true) {
       const skeletonBox = document.getElementById('initialSkeletonBox');
       const emptyBox = document.getElementById('emptyStateBox');
-      const featuredSection = document.getElementById('featuredSection');
-      const heroBox = document.getElementById('heroFeaturedBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
       const adHeroGridEl = document.getElementById('adSlotHeroGrid');
@@ -1085,14 +944,12 @@
           skeletonBox.classList.add('hidden');
         }
         emptyBox.classList.toggle('hidden', !isDefaultEmpty || !window.__INITIAL_DATA_FETCH_DONE__);
-        featuredSection.classList.add('hidden');
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         if (adHeroGridEl) {
           adHeroGridEl.classList.add('hidden');
           adHeroGridEl.innerHTML = '';
         }
-        heroBox.innerHTML = '';
         gridBox.innerHTML = '';
         return;
       }
@@ -1100,27 +957,23 @@
       if (skeletonBox) skeletonBox.classList.add('hidden');
       emptyBox.classList.add('hidden');
 
-      if (resetHero) {
-        featuredSection.classList.remove('hidden');
-        renderHeroSlide(list);
+      if (mountAds) {
         mountAdSlot(adHeroGridEl, 'heroToGrid', 'auto');
       }
 
       mostReadSection.classList.remove('hidden');
-      const feedList = list.length > 1 ? list.slice(1) : list;
-      const visibleSlice = feedList.slice(0, state.visibleCount);
+      const visibleSlice = list.slice(0, state.visibleCount);
       gridBox.innerHTML = buildCardsRowsHtml(visibleSlice, true);
 
       if (loadMoreWrap) {
-        loadMoreWrap.classList.toggle('hidden', state.visibleCount >= feedList.length);
+        loadMoreWrap.classList.toggle('hidden', state.visibleCount >= list.length);
       }
 
-      if (resetHero) {
+      if (mountAds) {
         const adInFeedEl = document.getElementById('adSlotInFeed');
         if (adInFeedEl) {
           mountAdSlot(adInFeedEl, 'inFeed', 'auto');
         }
-        ensureHeroAutoSlide();
       }
     }
 
@@ -1244,8 +1097,6 @@
           window.history.pushState({ category: state.activeCategory, articleId: null }, '', cleanUrl);
         } catch {}
       }
-
-      ensureHeroAutoSlide();
     }
 
     window.addEventListener('popstate', () => {
@@ -1302,7 +1153,6 @@
       }
       state.activeCategory = 'All';
       state.searchQuery = '';
-      state.heroIndex = 0;
       state.visibleCount = CARDS_BATCH_SIZE;
       document.getElementById('searchInput').value = '';
       showHomeView(true);
@@ -1317,7 +1167,6 @@
         return;
       }
       state.searchQuery = e.target.value;
-      state.heroIndex = 0;
       state.visibleCount = CARDS_BATCH_SIZE;
       if (state.currentArticleId) showHomeView(true);
       renderPortal(true);
