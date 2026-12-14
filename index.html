@@ -146,7 +146,7 @@
     </section>
   </main>
 
-  <!-- Full Text Article View (No Images) -->
+  <!-- Full Text Article View (No Images, No Redundant Summary Box) -->
   <article id="articleView" class="hidden flex-1 w-full pt-4 pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div class="w-full lg:w-9/12 mx-auto">
@@ -180,7 +180,6 @@
               </div>
             </div>
             <h1 id="artTitle" class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
-            <p id="artSummary" class="hidden text-xs sm:text-sm leading-6 text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-[#0c162e] border-l-4 border-sky-500 p-3.5 font-medium break-words"></p>
           </div>
 
           <div id="artBody" class="text-[15px] sm:text-base lg:text-[17px] leading-7 sm:leading-8 text-slate-800 dark:text-slate-100 break-words space-y-4"></div>
@@ -1188,17 +1187,6 @@
       document.getElementById('artReadTime').textContent = `· ${estimateReadTime(art)}`;
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
-
-      const summaryEl = document.getElementById('artSummary');
-      if (summaryEl) {
-        if (art.summary && art.body && art.summary !== art.body) {
-          summaryEl.textContent = art.summary;
-          summaryEl.classList.remove('hidden');
-        } else {
-          summaryEl.textContent = '';
-          summaryEl.classList.add('hidden');
-        }
-      }
 
       const visitBtn = document.getElementById('artVisitBtn');
       if (visitBtn) {
