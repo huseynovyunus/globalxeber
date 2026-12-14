@@ -3,11 +3,46 @@ const fs = require('fs');
 const INPUT_FILE = 'articles.json';
 const OUTPUT_FILE = 'articles_clean.json';
 const MODEL = 'gemma2:2b';
+const REDIS_KEY = 'news:articles:clean';
+
+// Upstash və ya öz REST proxy URL-iniz (istəsəniz standart redis klient də qoya bilərik)
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+async function saveToRedis(data) {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
+
+  const res = await fetch(`${UPSTASH_URL}/set/${encodeURIComponent(REDIS_KEY)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${UPSTASH_TOKEN}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(JSON.stringify(data))
+  });
+
+  if (!res.ok) {
+    throw new Error(`Redis xətası: ${res.status}`);
+  }
+}
+
+function safeParseJson(rawText) {
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    const cleaned = rawText
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    return JSON.parse(cleaned);
+  }
+}
 
 async function rewriteArticle(title, body) {
-  const prompt = `You are a senior news editor. Rewrite the following news article in clear, natural, engaging English so that it is 100% original and free of plagiarism while keeping all facts, names, dates, and medical/scientific details accurate.
-Fix any abrupt colons or missing bullet-list gaps so the paragraphs flow smoothly.
-Return ONLY a valid JSON object with two keys: "title" and "body". Use "\\n\\n" between paragraphs in "body". Do not add markdown code blocks or extra commentary.
+  const prompt = `You are a senior news editor. Rewrite the news article in clear, natural, engaging English while keeping all facts, names, dates, and details accurate.
+Fix abrupt colons or missing paragraph breaks.
+Return ONLY valid JSON: {"title":"...","body":"..."} with no markdown.
 
 Original Title: ${title}
 Original Body: ${body}`;
@@ -17,27 +52,27 @@ Original Body: ${body}`;
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
-      prompt: prompt,
+      prompt,
       format: 'json',
       stream: false,
       options: {
-        temperature: 0.7,
+        temperature: 0.6,
         num_ctx: 4096
       }
     })
   });
 
   if (!response.ok) {
-    throw new Error(`Ollama server xətası: ${response.status}`);
+    throw new Error(`Ollama xətası: ${response.status}`);
   }
 
   const data = await response.json();
-  return JSON.parse(data.response);
+  return safeParseJson(data.response);
 }
 
 async function main() {
   if (!fs.existsSync(INPUT_FILE)) {
-    console.error(`Xəta: "${INPUT_FILE}" faylı tapılmadı!`);
+    console.error(`"${INPUT_FILE}" tapılmadı.`);
     return;
   }
 
@@ -47,46 +82,46 @@ async function main() {
     : [];
 
   const doneIds = new Set(results.map(a => a.id));
-  console.log(`Cəmi məqalə: ${articles.length} | Artıq hazır: ${results.length}`);
+  console.log(`Cəmi: ${articles.length} | Hazır: ${results.length}`);
 
   for (let i = 0; i < articles.length; i++) {
     const item = articles[i];
-
-    if (doneIds.has(item.id)) {
-      continue;
-    }
+    if (doneIds.has(item.id)) continue;
 
     if (!item.body || !item.body.trim()) {
       results.push(item);
+      doneIds.add(item.id);
       fs.writeFileSync(OUTPUT_FILE, JSON.stringify(results, null, 2), 'utf8');
       continue;
     }
 
-    const startTime = Date.now();
-    console.log(`[${results.length + 1}/${articles.length}] Yazılır: ${item.title.slice(0, 55)}...`);
+    const start = Date.now();
+    console.log(`[${results.length + 1}/${articles.length}] ${item.title.slice(0, 50)}...`);
 
     try {
       const rewritten = await rewriteArticle(item.title, item.body);
-      const cleanTitle = String(rewritten.title || item.title).trim();
-      const cleanBody = String(rewritten.body || item.body).trim();
-
-      results.push({
+      const updated = {
         ...item,
-        title: cleanTitle,
-        body: cleanBody,
+        title: String(rewritten.title || item.title).trim(),
+        body: String(rewritten.body || item.body).trim(),
         isRewritten: true
-      });
+      };
+
+      results.push(updated);
+      doneIds.add(item.id);
 
       fs.writeFileSync(OUTPUT_FILE, JSON.stringify(results, null, 2), 'utf8');
+      await saveToRedis(results);
 
-      const sec = ((Date.now() - startTime) / 1000).toFixed(1);
-      console.log(`   -> Hazırdır (${sec} san)`);
+      const sec = ((Date.now() - start) / 1000).toFixed(1);
+      console.log(`   -> OK (${sec}s) + Redis yeniləndi`);
     } catch (err) {
-      console.error(`   -> Xəta (${item.id}):`, err.message);
+      console.error(`   -> Xəta (${item.id}): ${err.message}`);
     }
   }
 
-  console.log(`\nTamamlandı! Bütün hazır məqalələr "${OUTPUT_FILE}" faylındadır.`);
+  await saveToRedis(results);
+  console.log('Bitdi!');
 }
 
 main();
