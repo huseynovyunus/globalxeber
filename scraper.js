@@ -75,51 +75,6 @@ function resolveUrl(rawUrl, baseUrl) {
   }
 }
 
-function upgradeImageQuality(url = '') {
-  if (!url) return '';
-  let upgraded = url;
-
-  upgraded = upgraded
-    .replace(/(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)\d{2,4}(\/)/i, '$11024$2')
-    .replace(/\/resize\/\d{2,3}\//i, '/resize/1200/')
-    .replace(/\/w_\d{2,3}(,|\b)/i, '/w_1200$1')
-    .replace(/\/width\/\d{2,3}\//i, '/width/1200/');
-
-  try {
-    const u = new URL(upgraded);
-    for (const key of ['w', 'width', 'size']) {
-      const val = u.searchParams.get(key);
-      if (val && /^\d+$/.test(val) && Number(val) > 0 && Number(val) < 1000) {
-        u.searchParams.set(key, '1200');
-      }
-    }
-    upgraded = u.toString();
-  } catch {}
-
-  return upgraded;
-}
-
-function isBadImage(url = '') {
-  const low = url.toLowerCase();
-
-  const sizeSuffix = low.match(/-(\d{1,3})x(\d{1,3})\.(jpg|jpeg|png|webp)(?:$|\?)/i);
-  if (sizeSuffix) {
-    const w = Number(sizeSuffix[1]);
-    const h = Number(sizeSuffix[2]);
-    if (w < 600 || h < 320) return true;
-  }
-
-  const badTokens = [
-    'logo', 'favicon', 'avatar', 'spinner', 'loader', 'loading',
-    'placeholder', 'nophoto', 'no-photo', 'no_image', 'default-image',
-    '1x1', 'pixel', 'tracking', 'doubleclick', 'googlesyndication',
-    'sprite', '.svg', 'icon', 'badge', 'button', 'author', 'profile',
-    'share', 'social', 'promo', 'banner-ad', 'advert'
-  ];
-
-  return badTokens.some((token) => low.includes(token));
-}
-
 function slugifyTitle(title = '', id = '') {
   const azMap = {
     'ə': 'e', 'Ə': 'e', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o',
@@ -142,24 +97,6 @@ function slugifyTitle(title = '', id = '') {
   return `${replaced || 'news'}-${shortId}.html`;
 }
 
-function extractImageFromItem(itemXml = '', baseUrl = '') {
-  const patterns = [
-    /<media:content[^>]+url=["']([^"']+)["']/i,
-    /<enclosure[^>]+url=["']([^"']+)["'][^>]*type=["']image\//i,
-    /<enclosure[^>]+url=["']([^"']+)["']/i,
-    /<media:thumbnail[^>]+url=["']([^"']+)["']/i,
-    /<img[^>]+src=["']([^"']+)["']/i
-  ];
-  for (const re of patterns) {
-    const m = itemXml.match(re);
-    if (m && m[1]) {
-      const full = upgradeImageQuality(resolveUrl(m[1], baseUrl));
-      if (full && !isBadImage(full)) return full;
-    }
-  }
-  return '';
-}
-
 function parseFeedItems(xmlText = '', feedUrl = '') {
   const rssBlocks = [...xmlText.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
   const atomBlocks = [...xmlText.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)];
@@ -180,7 +117,7 @@ function parseFeedItems(xmlText = '', feedUrl = '') {
         (itemXml.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i) || [])[1] ||
         (itemXml.match(/<content\b[^>]*>([\s\S]*?)<\/content>/i) || [])[1] ||
         '';
-      const summary = stripHtml(rawDesc);
+      const feedText = stripHtml(rawDesc);
 
       const pubDate = decodeEntities(
         (itemXml.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] ||
@@ -190,8 +127,7 @@ function parseFeedItems(xmlText = '', feedUrl = '') {
         ''
       );
 
-      const image = extractImageFromItem(itemXml, link || feedUrl);
-      return { title, link, summary, image, pubDate };
+      return { title, link, feedText, pubDate };
     })
     .filter((x) => x.title && x.link);
 }
@@ -203,7 +139,7 @@ function isWithinMaxAge(dateStr, cutoffMs) {
   return parsedMs >= cutoffMs;
 }
 
-async function fetchTextWithTimeout(url, timeoutMs = 12000) {
+async function fetchTextWithTimeout(url, timeoutMs = 15000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -222,7 +158,7 @@ async function fetchTextWithTimeout(url, timeoutMs = 12000) {
 async function enrichWithRenderApi(articleUrl) {
   if (!SCRAPER_API_URL) return null;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 22000);
+  const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (ADMIN_TEST_SECRET) {
@@ -247,53 +183,36 @@ async function enrichWithRenderApi(articleUrl) {
 
 async function extractDirectFromWebpage(articleUrl) {
   try {
-    const html = await fetchTextWithTimeout(articleUrl, 12000);
-
-    const metaPatterns = [
-      /<meta[^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["'][^>]+content=["']([^"']+)["']/i,
-      /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["']/i
-    ];
-
-    let thumbnail = '';
-    for (const re of metaPatterns) {
-      const m = html.match(re);
-      if (m && m[1]) {
-        const candidate = upgradeImageQuality(resolveUrl(m[1], articleUrl));
-        if (candidate && !isBadImage(candidate)) {
-          thumbnail = candidate;
-          break;
-        }
-      }
-    }
+    const html = await fetchTextWithTimeout(articleUrl, 15000);
 
     const articleMatch =
       html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ||
       html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
-    const contentScope = (articleMatch ? articleMatch[1] : html)
+
+    const contentScope = (articleMatch && articleMatch[1].length > 400 ? articleMatch[1] : html)
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<(header|nav|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
 
     const seenParas = new Set();
     const paragraphs = [];
-    const pMatches = [...contentScope.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
+    const pMatches = [...contentScope.matchAll(/<(?:p|h2|h3|blockquote)\b[^>]*>([\s\S]*?)<\/(?:p|h2|h3|blockquote)>/gi)];
 
     for (const pm of pMatches) {
       const text = stripHtml(pm[1]);
-      if (text.length < 40) continue;
+      if (text.length < 25) continue;
       if (/(cookie|abunə ol|bizi izləyin|bütün hüquqlar qorunur|all rights reserved|subscribe)/i.test(text)) continue;
 
       const key = text.toLowerCase();
       if (seenParas.has(key)) continue;
       seenParas.add(key);
       paragraphs.push(text);
-      if (paragraphs.length >= 25) break;
     }
 
     const fullBody = paragraphs.join('\n\n');
-    return { thumbnail, fullBody };
+    return { fullBody };
   } catch {
-    return { thumbnail: '', fullBody: '' };
+    return { fullBody: '' };
   }
 }
 
@@ -322,13 +241,13 @@ function parseTimestamp(dateStr) {
 
 function buildSeoDataArticleHtml(article) {
   const pageUrl = `${SITE_BASE_URL}/news/${article.slug}`;
-  const description = (article.summary || article.body || article.title)
+  const description = String(article.body || article.title || '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 160);
   const isoDate = article.publishedAt || new Date().toISOString();
 
-  const paragraphsHtml = String(article.body || article.summary || '')
+  const paragraphsHtml = String(article.body || '')
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean)
@@ -340,7 +259,6 @@ function buildSeoDataArticleHtml(article) {
     '@type': 'NewsArticle',
     headline: article.title,
     description,
-    image: article.image ? [article.image] : [],
     datePublished: isoDate,
     dateModified: isoDate,
     articleSection: article.category,
@@ -361,10 +279,8 @@ function buildSeoDataArticleHtml(article) {
     category: article.category,
     sourceName: article.sourceName || '',
     url: article.url || '',
-    image: article.image || '',
     date: article.date || '',
     publishedAt: isoDate,
-    summary: article.summary || '',
     body: article.body || ''
   };
 
@@ -376,22 +292,19 @@ function buildSeoDataArticleHtml(article) {
   <meta name="referrer" content="no-referrer" />
   <title>${escHtml(article.title)} — 24NEWSGLOBAL</title>
   <meta name="description" content="${escHtml(description)}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="${escHtml(pageUrl)}" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="${escHtml(article.title)}" />
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(pageUrl)}" />
-  ${article.image ? `<meta property="og:image" content="${escHtml(article.image)}" />` : ''}
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="${escHtml(article.title)}" />
   <meta name="twitter:description" content="${escHtml(description)}" />
-  ${article.image ? `<meta name="twitter:image" content="${escHtml(article.image)}" />` : ''}
   <style>
     body { margin: 0; background: #eff2f6; font-family: system-ui, -apple-system, sans-serif; }
     #seo-article-content { max-width: 920px; margin: 16px auto; padding: 16px; background: #fff; opacity: 0; }
-    #seo-article-content img { width: 100%; max-height: 540px; object-fit: cover; object-position: top; display: block; }
   </style>
   <noscript><style>#seo-article-content { opacity: 1 !important; }</style></noscript>
   <script type="application/ld+json">${safeJsonForScript(jsonLd)}</script>
@@ -405,7 +318,6 @@ function buildSeoDataArticleHtml(article) {
         <p><a href="../index.html">24NEWSGLOBAL</a> · <span>${escHtml(article.category)}</span> · <time datetime="${escHtml(isoDate)}">${escHtml(article.date)}</time></p>
         <h1>${escHtml(article.title)}</h1>
       </header>
-      ${article.image ? `<img src="${escHtml(article.image)}" alt="${escHtml(article.title)}" />` : ''}
 ${paragraphsHtml}
     </article>
   </main>
@@ -469,25 +381,19 @@ async function run() {
     .filter(
       (a) =>
         isWithinMaxAge(a.publishedAt || a.date, cutoffMs) &&
-        a.image &&
-        !isBadImage(a.image) &&
-        (a.body || '').length > 100
+        (a.body || '').trim().length > 50
     )
     .map((a) => {
-      const upgradedImg = upgradeImageQuality(a.image);
       const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const cleanTitle = decodeEntities(a.title || '');
-      const cleanSummary = decodeEntities(a.summary || '');
       const cleanBody = decodeEntities(a.body || '');
+      const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
       return {
-        ...a,
+        ...rest,
         id,
         title: cleanTitle,
-        summary: cleanSummary,
         body: cleanBody,
-        slug: a.slug || slugifyTitle(cleanTitle, id),
-        image: upgradedImg,
-        images: []
+        slug: a.slug || slugifyTitle(cleanTitle, id)
       };
     });
 
@@ -504,7 +410,7 @@ async function run() {
     if (!site || site.enabled === false || !site.rss) continue;
 
     try {
-      const xml = await fetchTextWithTimeout(site.rss, 14000);
+      const xml = await fetchTextWithTimeout(site.rss, 15000);
       const recentItems = parseFeedItems(xml, site.rss)
         .filter((item) => isWithinMaxAge(item.pubDate, cutoffMs))
         .slice(0, MAX_ITEMS_PER_SITE);
@@ -523,31 +429,20 @@ async function run() {
 
         const direct = await extractDirectFromWebpage(item.link);
 
-        const directThumb = upgradeImageQuality(direct.thumbnail || '');
-        const apiImg = upgradeImageQuality(apiData?.thumbnail_url || '');
-        const rssImg = upgradeImageQuality(item.image || '');
+        const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
+        const directBody = decodeEntities(direct.fullBody || '');
+        const feedFallback = decodeEntities(item.feedText || '');
 
-        let finalImage = '';
-        if (directThumb && !isBadImage(directThumb)) {
-          finalImage = directThumb;
-        } else if (apiImg && !isBadImage(apiImg)) {
-          finalImage = apiImg;
-        } else if (rssImg && !isBadImage(rssImg)) {
-          finalImage = rssImg;
-        }
-
-        if (!finalImage) continue;
-
-        let finalBody = decodeEntities(apiData?.deep_data?.pageContent || '');
-        if (direct.fullBody && direct.fullBody.length > finalBody.length) {
-          finalBody = direct.fullBody;
-        }
-        if (!finalBody) {
-          finalBody = item.summary || `${item.title} — ${site.name}`;
+        let finalBody = '';
+        if (apiBody.length >= directBody.length && apiBody.length > 0) {
+          finalBody = apiBody;
+        } else if (directBody.length > 0) {
+          finalBody = directBody;
+        } else {
+          finalBody = feedFallback || `${item.title} — ${site.name}`;
         }
 
         const finalTitle = decodeEntities(apiData?.name || item.title);
-        const finalSummary = decodeEntities(apiData?.description || item.summary || finalBody).slice(0, 240);
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -558,11 +453,8 @@ async function run() {
           title: finalTitle,
           category: site.category || 'Top Stories',
           url: item.link,
-          image: finalImage,
-          images: [],
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
-          summary: finalSummary,
           body: finalBody
         });
       }
@@ -584,11 +476,11 @@ async function run() {
     .map((a) => {
       const id = a.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const cleanTitle = decodeEntities(a.title || '');
+      const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
       return {
-        ...a,
+        ...rest,
         id,
         title: cleanTitle,
-        summary: decodeEntities(a.summary || ''),
         body: decodeEntities(a.body || ''),
         slug: a.slug || slugifyTitle(cleanTitle, id),
         category: a.category || 'Top Stories',
