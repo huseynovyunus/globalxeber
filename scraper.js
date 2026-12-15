@@ -390,4 +390,22 @@ async function run() {
     .map((a) => {
       const id = a.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const cleanTitle = decodeEntities(a.title || '');
-      const cleanSlug = String(a.slug || slugifyTitle(clean
+      const cleanSlug = String(a.slug || slugifyTitle(cleanTitle, id)).replace(/\.html$/i, '');
+      const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
+      return {
+        ...rest,
+        id,
+        title: cleanTitle,
+        body: decodeEntities(a.body || ''),
+        slug: cleanSlug,
+        category: a.category || 'Top Stories',
+        date: a.date || formatDate(),
+        publishedAt: a.publishedAt || new Date().toISOString()
+      };
+    });
+
+  generateDynamicSitemap([...customArticles, ...merged]);
+  console.log(`Added ${newlyCollected.length} full articles. Total: ${merged.length}`);
+}
+
+run();
