@@ -176,14 +176,6 @@
     "enabled": true
   },
   {
-    "id": "src-23",
-    "name": "Cointelegraph",
-    "url": "https://cointelegraph.com",
-    "rss": "https://cointelegraph.com/rss",
-    "category": "Crypto",
-    "enabled": true
-  },
-  {
     "id": "src-24",
     "name": "Decrypt",
     "url": "https://decrypt.co",
