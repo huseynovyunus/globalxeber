@@ -168,22 +168,6 @@
     "enabled": true
   },
   {
-    "id": "src-22",
-    "name": "CoinDesk",
-    "url": "https://www.coindesk.com",
-    "rss": "https://www.coindesk.com/arc/outboundfeeds/rss/",
-    "category": "Crypto",
-    "enabled": true
-  },
-  {
-    "id": "src-24",
-    "name": "Decrypt",
-    "url": "https://decrypt.co",
-    "rss": "https://decrypt.co/feed",
-    "category": "Crypto",
-    "enabled": true
-  },
-  {
     "id": "src-25",
     "name": "Motor1",
     "url": "https://www.motor1.com",
