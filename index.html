@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://24newsglobal.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
-  <meta property="og:title" content="24NEWSGLOBAL — Global News &amp; Text Briefing" />
+  <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy, auto, travel, science and entertainment updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
   <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
@@ -48,13 +48,6 @@
     }
     ins.adsbygoogle[data-ad-status="unfilled"] {
       display: none !important;
-    }
-    @keyframes pulseBg {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-    .skeleton-pulse {
-      animation: pulseBg 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
@@ -107,16 +100,6 @@
 
   <!-- Home & Category Portal View -->
   <main id="homeView" class="flex-1 w-full">
-    <!-- Instant Initial Loading Skeleton (Text-only) -->
-    <section id="initialSkeletonBox" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-6 space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-        <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
-        <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
-        <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
-        <div class="h-32 bg-white/80 dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 skeleton-pulse"></div>
-      </div>
-    </section>
-
     <section id="emptyStateBox" class="hidden max-w-7xl mx-auto my-4 bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
@@ -953,7 +936,6 @@
     };
 
     function renderPortal(mountAds = true) {
-      const skeletonBox = document.getElementById('initialSkeletonBox');
       const emptyBox = document.getElementById('emptyStateBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
@@ -965,9 +947,6 @@
 
       if (!list.length) {
         const isDefaultEmpty = isHomeView && !state.searchQuery.trim();
-        if (skeletonBox && (!isDefaultEmpty || window.__INITIAL_DATA_FETCH_DONE__)) {
-          skeletonBox.classList.add('hidden');
-        }
         emptyBox.classList.toggle('hidden', !isDefaultEmpty || !window.__INITIAL_DATA_FETCH_DONE__);
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
@@ -979,7 +958,6 @@
         return;
       }
 
-      if (skeletonBox) skeletonBox.classList.add('hidden');
       emptyBox.classList.add('hidden');
 
       if (mountAds) {
@@ -1055,8 +1033,6 @@
       state.currentArticleId = art.id;
       renderCategories();
 
-      const skeletonBox = document.getElementById('initialSkeletonBox');
-      if (skeletonBox) skeletonBox.classList.add('hidden');
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('articleView').classList.remove('hidden');
 
