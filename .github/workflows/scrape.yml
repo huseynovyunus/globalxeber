@@ -36,5 +36,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add articles.json news sitemap.xml robots.txt
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update articles and SEO pages" && git push)
+          git add -A
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "Update articles and dynamic sitemap"
+            git pull --rebase origin HEAD || true
+            git push
+          fi
