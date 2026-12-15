@@ -1,111 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL</title>
-  <meta id="meta-desc" name="description" content="Latest text-first news briefing." />
-  <link id="canonical-link" rel="canonical" href="https://24newsglobal.com/" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Loading Article — 24NEWSGLOBAL</title>
+  <meta name="robots" content="index, follow" />
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 780px;
-      margin: 40px auto;
-      padding: 0 18px;
-      line-height: 1.65;
-      color: #111;
-    }
-    .meta {
-      color: #666;
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-    #article-body p {
-      margin-bottom: 18px;
-    }
+    body { margin: 0; background: #eff2f6; font-family: system-ui, -apple-system, sans-serif; }
+    #fallback-article { display: none; max-width: 920px; margin: 24px auto; padding: 24px; background: #fff; border-radius: 8px; }
   </style>
-</head>
-<body>
-  <a href="/">← Home</a>
-  <div id="article-meta" class="meta"></div>
-  <h1 id="article-title">Loading...</h1>
-  <div id="article-body"></div>
-
   <script>
-    function getSlugFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const querySlug = params.get("slug");
-      if (querySlug) return querySlug.replace(/\.html$/, "");
-
-      // Əgər 404.html kimi /news/meqale-slug.html ünvanından gəlibsə:
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      const last = parts[parts.length - 1] || "";
-      return last.replace(/\.html$/, "");
-    }
-
-    function updateSeoTags(article) {
-      const pageTitle = `${article.title} | 24NEWSGLOBAL`;
-      document.title = pageTitle;
-
-      const cleanText = (article.body || "").replace(/\s+/g, " ").trim();
-      const desc = cleanText.slice(0, 155);
-      const descEl = document.getElementById("meta-desc");
-      if (descEl) descEl.setAttribute("content", desc);
-
-      const canonEl = document.getElementById("canonical-link");
-      if (canonEl) canonEl.setAttribute("href", window.location.href);
-    }
-
-    function renderArticle(article) {
-      updateSeoTags(article);
-
-      document.getElementById("article-title").textContent = article.title || "Untitled";
-      document.getElementById("article-meta").textContent =
-        `${article.category || "News"} • ${article.date || ""} • Source: ${article.sourceName || ""}`;
-
-      const bodyContainer = document.getElementById("article-body");
-      bodyContainer.innerHTML = "";
-
-      const paragraphs = (article.body || "")
-        .split(/\n\s*\n/)
-        .map(p => p.trim())
-        .filter(Boolean);
-
-      paragraphs.forEach(text => {
-        const p = document.createElement("p");
-        p.textContent = text;
-        bodyContainer.appendChild(p);
-      });
-    }
-
-    async function loadArticle() {
-      const slug = getSlugFromUrl();
-      if (!slug) {
-        document.getElementById("article-title").textContent = "Article not specified.";
-        return;
-      }
-
+    (async function mountDynamicArticlePage() {
       try {
-        const res = await fetch(`/articles.json?v=${Date.now()}`);
-        const articles = await res.json();
+        const params = new URLSearchParams(window.location.search);
+        const targetSlug = (params.get('slug') || '').replace(/\.html$/i, '').trim();
 
-        const found = articles.find(item => {
-          const itemSlug = (item.slug || "").replace(/\.html$/, "");
-          return itemSlug === slug || item.id === slug;
-        });
-
-        if (!found) {
-          document.getElementById("article-title").textContent = "Article not found.";
+        if (!targetSlug) {
+          window.location.replace('./index.html');
           return;
         }
 
-        renderArticle(found);
-      } catch (err) {
-        document.getElementById("article-title").textContent = "Failed to load article.";
-      }
-    }
+        const [articlesRes, customRes] = await Promise.all([
+          fetch('./articles.json', { cache: 'no-store' }).catch(() => null),
+          fetch('./custom-articles.json', { cache: 'no-store' }).catch(() => null)
+        ]);
 
-    loadArticle();
+        const articles = articlesRes && articlesRes.ok ? await articlesRes.json() : [];
+        const customArticles = customRes && customRes.ok ? await customRes.json() : [];
+        const allArticles = [...customArticles, ...articles];
+
+        const foundArticle = allArticles.find((a) => {
+          const cleanSlug = String(a.slug || '').replace(/\.html$/i, '').trim();
+          return cleanSlug === targetSlug || String(a.id || '') === targetSlug;
+        });
+
+        if (!foundArticle) {
+          window.location.replace('./index.html');
+          return;
+        }
+
+        const indexRes = await fetch('./index.html', { cache: 'no-store' });
+        if (!indexRes.ok) throw new Error('index.html load failed');
+
+        let shellHtml = await indexRes.text();
+
+        const bootInjection = `<script>window.__INITIAL_SEO_ARTICLE__ = ${JSON.stringify(foundArticle).replace(/<\//g, '<\\/')};<\/script>`;
+        shellHtml = shellHtml.replace('</head>', `${bootInjection}\n</head>`);
+
+        document.open();
+        document.write(shellHtml);
+        document.close();
+      } catch (err) {
+        console.warn('Fallback render:', err);
+        const fb = document.getElementById('fallback-article');
+        if (fb) fb.style.display = 'block';
+      }
+    })();
   </script>
+</head>
+<body>
+  <main id="fallback-article">
+    <p><a href="./index.html">← Home</a></p>
+    <p>Article could not load the full layout. Please return to the homepage.</p>
+  </main>
 </body>
 </html>
