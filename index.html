@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>24NEWSGLOBAL — Global News &amp; Text Briefing</title>
-  <meta name="description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates on 24NEWSGLOBAL." />
+  <meta name="description" content="Latest breaking world news, politics, technology, economy, auto, travel, science and entertainment updates on 24NEWSGLOBAL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://24newsglobal.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="24NEWSGLOBAL — Global News &amp; Text Briefing" />
-  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, crypto, auto, travel, science and entertainment updates." />
+  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, auto, travel, science and entertainment updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
   <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -273,7 +273,6 @@
       { name: 'Science', label: 'Science' },
       { name: 'Lifestyle', label: 'Lifestyle' },
       { name: 'Entertainment', label: 'Entertainment' },
-      { name: 'Crypto', label: 'Crypto' },
       { name: 'Auto', label: 'Auto' },
       { name: 'Travel', label: 'Travel' }
     ];
@@ -288,10 +287,15 @@
       science: ['science', 'elm'],
       sports: ['sports', 'sport', 'idman', 'i̇dman'],
       entertainment: ['entertainment', 'mədəniyyət', 'şou'],
-      crypto: ['crypto', 'kripto', 'blockchain'],
       auto: ['auto', 'avto', 'cars'],
       travel: ['travel', 'səyahət', 'seyahet']
     };
+
+    const EXCLUDED_CATEGORY_KEYS = new Set(['crypto', 'kripto', 'blockchain']);
+
+    function isExcludedCategory(val) {
+      return EXCLUDED_CATEGORY_KEYS.has(String(val || '').trim().toLowerCase());
+    }
 
     function normalizeCategoryKey(val) {
       const low = String(val || '').trim().toLowerCase();
@@ -588,6 +592,9 @@
       const title = String(raw.title || raw.name || raw.headline || '').trim();
       if (!title) return null;
 
+      let cleanCategory = String(raw.category || raw.section || raw.tag || 'Top Stories').trim();
+      if (isExcludedCategory(cleanCategory)) return null;
+
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
       const savedMap = getSavedViewsMap();
@@ -598,7 +605,6 @@
         Number(existingInState?.views || 0)
       );
 
-      let cleanCategory = String(raw.category || raw.section || raw.tag || 'Top Stories').trim();
       const lowCat = cleanCategory.toLowerCase();
       if (['agenda', 'gündəm', 'gundem'].includes(lowCat)) {
         cleanCategory = 'World';
@@ -672,7 +678,7 @@
       const q = state.searchQuery.trim().toLowerCase();
       const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
       const filtered = state.articles.filter((a) => {
-        if (!a || !a.title) return false;
+        if (!a || !a.title || isExcludedCategory(a.category)) return false;
         const catMatch =
           activeCat === 'all' ||
           isSameCategory(a.category, activeCat);
@@ -749,13 +755,13 @@
 
       let sameCategoryArticles = sortArticlesNewestFirst(
         state.articles.filter(
-          (a) => a && a.id !== currentArt.id && a.title && isSameCategory(a.category, targetCat)
+          (a) => a && a.id !== currentArt.id && a.title && !isExcludedCategory(a.category) && isSameCategory(a.category, targetCat)
         )
       );
 
       if (!sameCategoryArticles.length) {
         sameCategoryArticles = sortArticlesNewestFirst(
-          state.articles.filter((a) => a && a.id !== currentArt.id && a.title)
+          state.articles.filter((a) => a && a.id !== currentArt.id && a.title && !isExcludedCategory(a.category))
         );
       }
 
@@ -879,6 +885,7 @@
 
       state.articles.forEach((a) => {
         const rawCat = String(a.category || '').trim();
+        if (isExcludedCategory(rawCat)) return;
         const key = normalizeCategoryKey(rawCat);
         if (!key || seenKeys.has(key)) return;
         seenKeys.add(key);
@@ -906,6 +913,7 @@
     }
 
     window.selectCategory = (cat) => {
+      if (isExcludedCategory(cat)) cat = 'All';
       const isAll = String(cat || 'All').toLowerCase() === 'all';
       const hash = isAll ? '' : `#category=${encodeURIComponent(cat)}`;
 
@@ -1136,7 +1144,8 @@
 
       const catMatch = h.match(/^#category=(.+)$/);
       if (catMatch && catMatch[1]) {
-        state.activeCategory = decodeURIComponent(catMatch[1]);
+        const decodedCat = decodeURIComponent(catMatch[1]);
+        state.activeCategory = isExcludedCategory(decodedCat) ? 'All' : decodedCat;
       } else if (!h) {
         state.activeCategory = 'All';
       }
