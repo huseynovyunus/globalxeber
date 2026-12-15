@@ -5,7 +5,6 @@ const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const ARTICLES_PATH = path.join(ROOT_DIR, 'articles.json');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
-const NEWS_DIR = path.join(ROOT_DIR, 'news');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
 
@@ -24,8 +23,25 @@ const BOT_HEADERS = {
   'Accept-Language': 'en-US,en;q=0.9,az;q=0.8'
 };
 
-function decodeEntities(str = '') {
+function stripEmojis(str = '') {
   return String(str)
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Component}]/gu, (match) =>
+      /^[0-9#*]$/.test(match) ? match : ''
+    )
+    .replace(/[\uFE0E\uFE0F\u200D\u20E3]/g, '');
+}
+
+function normalizeNewlines(str = '') {
+  return String(str)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function decodeEntities(str = '') {
+  const decoded = String(str)
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -41,6 +57,8 @@ function decodeEntities(str = '') {
     .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .trim();
+
+  return normalizeNewlines(stripEmojis(decoded));
 }
 
 function stripHtml(html = '') {
@@ -58,10 +76,6 @@ function escHtml(str = '') {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function safeJsonForScript(obj) {
-  return JSON.stringify(obj).replace(/<\//g, '<\\/');
 }
 
 function resolveUrl(rawUrl, baseUrl) {
@@ -94,7 +108,7 @@ function slugifyTitle(title = '', id = '') {
     .replace(/[^a-zA-Z0-9]/g, '')
     .slice(-8) || Math.random().toString(36).slice(2, 8);
 
-  return `${replaced || 'news'}-${shortId}.html`;
+  return `${replaced || 'news'}-${shortId}`;
 }
 
 function parseFeedItems(xmlText = '', feedUrl = '') {
@@ -209,7 +223,7 @@ async function extractDirectFromWebpage(articleUrl) {
       paragraphs.push(text);
     }
 
-    const fullBody = paragraphs.join('\n\n');
+    const fullBody = paragraphs.join('\n');
     return { fullBody };
   } catch {
     return { fullBody: '' };
@@ -239,127 +253,24 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-function buildSeoDataArticleHtml(article) {
-  const pageUrl = `${SITE_BASE_URL}/news/${article.slug}`;
-  const description = String(article.body || article.title || '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 160);
-  const isoDate = article.publishedAt || new Date().toISOString();
-
-  const paragraphsHtml = String(article.body || '')
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => `    <p>${escHtml(p)}</p>`)
-    .join('\n');
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    description,
-    datePublished: isoDate,
-    dateModified: isoDate,
-    articleSection: article.category,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': pageUrl
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: '24NEWSGLOBAL'
-    }
-  };
-
-  const payload = {
-    id: article.id,
-    slug: article.slug,
-    title: article.title,
-    category: article.category,
-    sourceName: article.sourceName || '',
-    url: article.url || '',
-    date: article.date || '',
-    publishedAt: isoDate,
-    body: article.body || ''
-  };
-
-  return `<!DOCTYPE html>
-<html lang="en-US">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="no-referrer" />
-  <title>${escHtml(article.title)} — 24NEWSGLOBAL</title>
-  <meta name="description" content="${escHtml(description)}" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="${escHtml(pageUrl)}" />
-  <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="24NEWSGLOBAL" />
-  <meta property="og:title" content="${escHtml(article.title)}" />
-  <meta property="og:description" content="${escHtml(description)}" />
-  <meta property="og:url" content="${escHtml(pageUrl)}" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="${escHtml(article.title)}" />
-  <meta name="twitter:description" content="${escHtml(description)}" />
-  <style>
-    body { margin: 0; background: #eff2f6; font-family: system-ui, -apple-system, sans-serif; }
-    #seo-article-content { max-width: 920px; margin: 16px auto; padding: 16px; background: #fff; opacity: 0; }
-  </style>
-  <noscript><style>#seo-article-content { opacity: 1 !important; }</style></noscript>
-  <script type="application/ld+json">${safeJsonForScript(jsonLd)}</script>
-  <script id="article-data" type="application/json">${safeJsonForScript(payload)}</script>
-  <script src="../article-shell.js"></script>
-</head>
-<body>
-  <main id="seo-article-content">
-    <article>
-      <header>
-        <p><a href="../index.html">24NEWSGLOBAL</a> · <span>${escHtml(article.category)}</span> · <time datetime="${escHtml(isoDate)}">${escHtml(article.date)}</time></p>
-        <h1>${escHtml(article.title)}</h1>
-      </header>
-${paragraphsHtml}
-    </article>
-  </main>
-</body>
-</html>`;
-}
-
-function generateSeoFiles(allArticles) {
-  if (!fs.existsSync(NEWS_DIR)) {
-    fs.mkdirSync(NEWS_DIR, { recursive: true });
-  }
-
-  const activeSlugs = new Set();
-
-  for (const art of allArticles) {
-    if (!art.slug) {
-      art.slug = slugifyTitle(art.title, art.id);
-    }
-    activeSlugs.add(art.slug);
-
-    const htmlContent = buildSeoDataArticleHtml(art);
-    fs.writeFileSync(path.join(NEWS_DIR, art.slug), htmlContent, 'utf8');
-  }
-
-  const existingFiles = fs.readdirSync(NEWS_DIR);
-  for (const fileName of existingFiles) {
-    if (fileName.endsWith('.html') && !activeSlugs.has(fileName)) {
-      try {
-        fs.unlinkSync(path.join(NEWS_DIR, fileName));
-      } catch {}
-    }
-  }
-
+function generateDynamicSitemap(allArticles) {
   const todayIso = new Date().toISOString().split('T')[0];
   const urlsXml = [
     `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>hourly</changefreq>\n    <priority>1.0</priority>\n  </url>`
   ];
 
+  const seenSlugs = new Set();
+
   for (const art of allArticles) {
+    const cleanSlug = String(art.slug || slugifyTitle(art.title, art.id)).replace(/\.html$/i, '');
+    if (!cleanSlug || seenSlugs.has(cleanSlug)) continue;
+    seenSlugs.add(cleanSlug);
+
     const lastMod = (art.publishedAt || new Date().toISOString()).split('T')[0];
+    const dynamicLoc = `${SITE_BASE_URL}/article.html?slug=${encodeURIComponent(cleanSlug)}`;
+
     urlsXml.push(
-      `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/news/${escHtml(art.slug)}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+      `  <url>\n    <loc>${escHtml(dynamicLoc)}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
     );
   }
 
@@ -369,7 +280,7 @@ function generateSeoFiles(allArticles) {
   const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
   fs.writeFileSync(ROBOTS_PATH, robotsTxt, 'utf8');
 
-  console.log(`Generated ${allArticles.length} SEO data pages, sitemap.xml and robots.txt`);
+  console.log(`Generated dynamic sitemap.xml (${seenSlugs.size} links) and robots.txt`);
 }
 
 async function run() {
@@ -387,13 +298,14 @@ async function run() {
       const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const cleanTitle = decodeEntities(a.title || '');
       const cleanBody = decodeEntities(a.body || '');
+      const cleanSlug = String(a.slug || slugifyTitle(cleanTitle, id)).replace(/\.html$/i, '');
       const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
       return {
         ...rest,
         id,
         title: cleanTitle,
         body: cleanBody,
-        slug: a.slug || slugifyTitle(cleanTitle, id)
+        slug: cleanSlug
       };
     });
 
@@ -442,6 +354,8 @@ async function run() {
           finalBody = feedFallback || `${item.title} — ${site.name}`;
         }
 
+        finalBody = normalizeNewlines(stripEmojis(finalBody));
+
         const finalTitle = decodeEntities(apiData?.name || item.title);
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
@@ -476,21 +390,4 @@ async function run() {
     .map((a) => {
       const id = a.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const cleanTitle = decodeEntities(a.title || '');
-      const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
-      return {
-        ...rest,
-        id,
-        title: cleanTitle,
-        body: decodeEntities(a.body || ''),
-        slug: a.slug || slugifyTitle(cleanTitle, id),
-        category: a.category || 'Top Stories',
-        date: a.date || formatDate(),
-        publishedAt: a.publishedAt || new Date().toISOString()
-      };
-    });
-
-  generateSeoFiles([...customArticles, ...merged]);
-  console.log(`Added ${newlyCollected.length} full articles. Total: ${merged.length}`);
-}
-
-run();
+      const cleanSlug = String(a.slug || slugifyTitle(clean
