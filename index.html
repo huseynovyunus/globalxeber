@@ -322,13 +322,28 @@
       return '';
     }
 
+    function createCleanSlug(text) {
+      return String(text || '')
+        .toLowerCase()
+        .trim()
+        .replace(/['’"]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 90);
+    }
+
     function getArticleSeoHref(item) {
-      if (item && item.slug) {
-        const prefix = IS_STATIC_ARTICLE_PATH ? './' : './news/';
-        return `${prefix}${encodeURIComponent(item.slug)}`;
-      }
-      const homePrefix = IS_STATIC_ARTICLE_PATH ? '../index.html' : '';
-      return `${homePrefix}#article=${encodeURIComponent(item?.id || '')}`;
+      if (!item) return './index.html';
+
+      const rawSlug = item.slug
+        ? String(item.slug).replace(/\.html$/i, '')
+        : (createCleanSlug(item.title) || String(item.id || 'article'));
+
+      const encodedSlug = encodeURIComponent(rawSlug);
+      const basePrefix = IS_STATIC_ARTICLE_PATH ? '../article.html' : './article.html';
+      return `${basePrefix}?slug=${encodedSlug}`;
     }
 
     function estimateReadTime(item) {
@@ -614,10 +629,12 @@
         cleanCategory = 'Lifestyle';
       }
 
+      const cleanSlug = String(raw.slug || '').trim().replace(/\.html$/i, '') || createCleanSlug(title) || id;
+
       return {
         ...raw,
         id,
-        slug: String(raw.slug || '').trim(),
+        slug: cleanSlug,
         siteUrl,
         category: cleanCategory,
         title,
@@ -1072,19 +1089,7 @@
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
 
-      if (art.slug) {
-        window.location.href = getArticleSeoHref(art);
-        return;
-      }
-
-      if (pushHistory) {
-        try {
-          const targetUrl = `${window.location.pathname}${window.location.search}#article=${encodeURIComponent(id)}`;
-          window.history.pushState({ articleId: id }, '', targetUrl);
-        } catch {}
-      }
-
-      renderArticleView(art, true);
+      window.location.href = getArticleSeoHref(art);
     };
 
     function showHomeView(syncHistory = false) {
@@ -1137,7 +1142,7 @@
         const id = decodeURIComponent(artMatch[1]);
         const art = state.articles.find((x) => x.id === id);
         if (art) {
-          renderArticleView(art, countView);
+          window.location.href = getArticleSeoHref(art);
           return;
         }
       }
