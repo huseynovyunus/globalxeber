@@ -100,7 +100,7 @@
 
   <!-- Home & Category Portal View -->
   <main id="homeView" class="flex-1 w-full">
-    <section id="emptyStateBox" class="hidden max-w-7xl mx-auto my-4 bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
+    <section id="emptyStateBox" class="hidden max-w-5xl mx-auto my-4 bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
@@ -109,11 +109,11 @@
     </section>
 
     <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
-    <div id="adSlotHeroGrid" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4"></div>
+    <div id="adSlotHeroGrid" class="hidden max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4"></div>
 
     <!-- Horizontal Text News Cards List -->
-    <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
-      <div id="newsCardsGrid" class="space-y-3.5"></div>
+    <section id="mostReadSection" class="hidden max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 space-y-3">
+      <div id="newsCardsGrid" class="space-y-3"></div>
       <div id="loadMoreWrapper" class="hidden pt-2 text-center">
         <button id="loadMoreBtn" type="button" onclick="loadMorePortalCards()"
           class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-medium cursor-pointer transition">
@@ -168,9 +168,9 @@
       </div>
     </div>
 
-    <section id="relatedArticleSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
+    <section id="relatedArticleSection" class="hidden max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-3">
       <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">More Stories</h2>
-      <div id="relatedArticleCards" class="space-y-3.5"></div>
+      <div id="relatedArticleCards" class="space-y-3"></div>
     </section>
   </article>
 
@@ -341,7 +341,7 @@
       if (sum) return sum;
       const body = String(item?.body || '').replace(/\s+/g, ' ').trim();
       if (!body) return '';
-      return body.length > 200 ? `${body.slice(0, 197).trim()}...` : body;
+      return body.length > 170 ? `${body.slice(0, 167).trim()}...` : body;
     }
 
     function getSavedViewsMap() {
@@ -696,9 +696,9 @@
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
-          class="w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-4 group shadow-xs flex flex-col justify-between gap-2.5 transition">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
+          class="w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-3 sm:p-3.5 group shadow-xs flex flex-col justify-between gap-1.5 transition">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
               <span class="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                 ${esc(item.category || 'News')}
               </span>
@@ -707,12 +707,12 @@
               </span>
             </div>
 
-            <h3 class="text-sm sm:text-base font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 line-clamp-2 transition">
+            <h3 class="text-xs sm:text-sm font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 line-clamp-2 transition">
               ${esc(item.title)}
             </h3>
 
             ${snippet ? `
-              <p class="text-xs leading-5 text-slate-600 dark:text-slate-300 line-clamp-2">
+              <p class="text-[11px] leading-4 text-slate-600 dark:text-slate-300 line-clamp-2">
                 ${esc(snippet)}
               </p>
             ` : ''}
@@ -729,7 +729,7 @@
       }
       return rows.map((rowCards, rowIndex) => {
         const rowMarkup = `
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
           </div>
         `;
