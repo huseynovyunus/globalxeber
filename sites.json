@@ -9,14 +9,6 @@
   },
   {
     "id": "src-2",
-    "name": "NPR News",
-    "url": "https://www.npr.org/sections/news/",
-    "rss": "https://feeds.npr.org/1001/rss.xml",
-    "category": "Top Stories",
-    "enabled": true
-  },
-  {
-    "id": "src-3",
     "name": "Al Jazeera",
     "url": "https://www.aljazeera.com",
     "rss": "https://www.aljazeera.com/xml/rss/all.xml",
@@ -24,39 +16,15 @@
     "enabled": true
   },
   {
-    "id": "src-4",
-    "name": "The Guardian World",
-    "url": "https://www.theguardian.com/world",
-    "rss": "https://www.theguardian.com/world/rss",
-    "category": "World",
-    "enabled": true
-  },
-  {
-    "id": "src-5",
-    "name": "Politico",
-    "url": "https://www.politico.com",
-    "rss": "https://rss.politico.com/politics-news.xml",
-    "category": "World",
-    "enabled": true
-  },
-  {
-    "id": "src-6",
-    "name": "The Hill",
-    "url": "https://thehill.com",
-    "rss": "https://thehill.com/feed/",
-    "category": "World",
-    "enabled": true
-  },
-  {
-    "id": "src-7",
+    "id": "src-3",
     "name": "BBC Politics",
     "url": "https://www.bbc.com/news/politics",
     "rss": "https://feeds.bbci.co.uk/news/politics/rss.xml",
-    "category": "World",
+    "category": "Politics",
     "enabled": true
   },
   {
-    "id": "src-8",
+    "id": "src-4",
     "name": "The Verge",
     "url": "https://www.theverge.com",
     "rss": "https://www.theverge.com/rss/index.xml",
@@ -64,31 +32,7 @@
     "enabled": true
   },
   {
-    "id": "src-9",
-    "name": "TechCrunch",
-    "url": "https://techcrunch.com",
-    "rss": "https://techcrunch.com/feed/",
-    "category": "Technology",
-    "enabled": true
-  },
-  {
-    "id": "src-10",
-    "name": "Ars Technica",
-    "url": "https://arstechnica.com",
-    "rss": "https://feeds.arstechnica.com/arstechnica/index",
-    "category": "Technology",
-    "enabled": true
-  },
-  {
-    "id": "src-11",
-    "name": "CNBC Economy",
-    "url": "https://www.cnbc.com/economy",
-    "rss": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
-    "category": "Economy",
-    "enabled": true
-  },
-  {
-    "id": "src-12",
+    "id": "src-5",
     "name": "BBC Business",
     "url": "https://www.bbc.com/news/business",
     "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
@@ -96,23 +40,7 @@
     "enabled": true
   },
   {
-    "id": "src-13",
-    "name": "ESPN",
-    "url": "https://www.espn.com",
-    "rss": "https://www.espn.com/espn/rss/news",
-    "category": "Top Stories",
-    "enabled": false
-  },
-  {
-    "id": "src-14",
-    "name": "BBC Sport",
-    "url": "https://www.bbc.com/sport",
-    "rss": "https://feeds.bbci.co.uk/sport/rss.xml",
-    "category": "Top Stories",
-    "enabled": false
-  },
-  {
-    "id": "src-15",
+    "id": "src-6",
     "name": "ScienceDaily",
     "url": "https://www.sciencedaily.com",
     "rss": "https://www.sciencedaily.com/rss/all.xml",
@@ -120,99 +48,11 @@
     "enabled": true
   },
   {
-    "id": "src-16",
-    "name": "Space.com",
-    "url": "https://www.space.com",
-    "rss": "https://www.space.com/feeds/all",
-    "category": "Science",
-    "enabled": true
-  },
-  {
-    "id": "src-17",
+    "id": "src-7",
     "name": "The Guardian Life & Style",
     "url": "https://www.theguardian.com/lifeandstyle",
     "rss": "https://www.theguardian.com/lifeandstyle/rss",
     "category": "Lifestyle",
     "enabled": true
-  },
-  {
-    "id": "src-18",
-    "name": "Healthline",
-    "url": "https://www.healthline.com",
-    "rss": "https://www.healthline.com/rss/health-news",
-    "category": "Lifestyle",
-    "enabled": true
-  },
-  {
-    "id": "src-19",
-    "name": "Variety",
-    "url": "https://variety.com",
-    "rss": "https://variety.com/feed/",
-    "category": "Top Stories",
-    "enabled": false
-  },
-  {
-    "id": "src-20",
-    "name": "The Hollywood Reporter",
-    "url": "https://www.hollywoodreporter.com",
-    "rss": "https://www.hollywoodreporter.com/feed/",
-    "category": "Top Stories",
-    "enabled": false
-  },
-  {
-    "id": "src-21",
-    "name": "Deadline",
-    "url": "https://deadline.com",
-    "rss": "https://deadline.com/feed/",
-    "category": "Top Stories",
-    "enabled": false
-  },
-  {
-    "id": "src-25",
-    "name": "Motor1",
-    "url": "https://www.motor1.com",
-    "rss": "https://www.motor1.com/rss/news/all/",
-    "category": "Technology",
-    "enabled": false
-  },
-  {
-    "id": "src-26",
-    "name": "Carscoops",
-    "url": "https://www.carscoops.com",
-    "rss": "https://www.carscoops.com/feed/",
-    "category": "Technology",
-    "enabled": false
-  },
-  {
-    "id": "src-27",
-    "name": "InsideEVs",
-    "url": "https://insideevs.com",
-    "rss": "https://insideevs.com/rss/news/all/",
-    "category": "Technology",
-    "enabled": false
-  },
-  {
-    "id": "src-28",
-    "name": "Skift Travel",
-    "url": "https://skift.com",
-    "rss": "https://skift.com/feed/",
-    "category": "World",
-    "enabled": false
-  },
-  {
-    "id": "src-29",
-    "name": "Travel + Leisure",
-    "url": "https://www.travelandleisure.com",
-    "rss": "https://www.travelandleisure.com/feeds/all",
-    "category": "World",
-    "enabled": false
-  },
-  {
-    "id": "src-30",
-    "name": "The Points Guy",
-    "url": "https://thepointsguy.com",
-    "rss": "https://thepointsguy.com/feed/",
-    "category": "Economy",
-    "enabled": false
   }
 ]
