@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>24NEWSGLOBAL — Global News &amp; Text Briefing</title>
-  <meta name="description" content="Latest breaking world news, politics, technology, economy, auto, travel, science and entertainment updates on 24NEWSGLOBAL." />
+  <meta name="description" content="Latest breaking world news, politics, technology, economy, science and lifestyle updates on 24NEWSGLOBAL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://24newsglobal.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
-  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, auto, travel, science and entertainment updates." />
+  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, science and lifestyle updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
   <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -252,12 +252,8 @@
       { name: 'Politics', label: 'Politics' },
       { name: 'Technology', label: 'Technology' },
       { name: 'Economy', label: 'Economy' },
-      { name: 'Sports', label: 'Sports' },
       { name: 'Science', label: 'Science' },
-      { name: 'Lifestyle', label: 'Lifestyle' },
-      { name: 'Entertainment', label: 'Entertainment' },
-      { name: 'Auto', label: 'Auto' },
-      { name: 'Travel', label: 'Travel' }
+      { name: 'Lifestyle', label: 'Lifestyle' }
     ];
 
     const CATEGORY_ALIASES = {
@@ -267,14 +263,27 @@
       politics: ['politics', 'siyasət', 'siyaset'],
       economy: ['economy', 'iqtisadiyyat', 'iqtisadiyat', 'business', 'biznes'],
       technology: ['technology', 'tech', 'texnologiya'],
-      science: ['science', 'elm'],
-      sports: ['sports', 'sport', 'idman', 'i̇dman'],
-      entertainment: ['entertainment', 'mədəniyyət', 'şou'],
-      auto: ['auto', 'avto', 'cars'],
-      travel: ['travel', 'səyahət', 'seyahet']
+      science: ['science', 'elm']
     };
 
-    const EXCLUDED_CATEGORY_KEYS = new Set(['crypto', 'kripto', 'blockchain']);
+    const EXCLUDED_CATEGORY_KEYS = new Set([
+      'crypto',
+      'kripto',
+      'blockchain',
+      'sports',
+      'sport',
+      'idman',
+      'i̇dman',
+      'entertainment',
+      'mədəniyyət',
+      'şou',
+      'auto',
+      'avto',
+      'cars',
+      'travel',
+      'səyahət',
+      'seyahet'
+    ]);
 
     function isExcludedCategory(val) {
       return EXCLUDED_CATEGORY_KEYS.has(String(val || '').trim().toLowerCase());
