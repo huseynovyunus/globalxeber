@@ -36,7 +36,7 @@
     "name": "Politico",
     "url": "https://www.politico.com",
     "rss": "https://rss.politico.com/politics-news.xml",
-    "category": "Politics",
+    "category": "World",
     "enabled": true
   },
   {
@@ -44,7 +44,7 @@
     "name": "The Hill",
     "url": "https://thehill.com",
     "rss": "https://thehill.com/feed/",
-    "category": "Politics",
+    "category": "World",
     "enabled": true
   },
   {
@@ -52,7 +52,7 @@
     "name": "BBC Politics",
     "url": "https://www.bbc.com/news/politics",
     "rss": "https://feeds.bbci.co.uk/news/politics/rss.xml",
-    "category": "Politics",
+    "category": "World",
     "enabled": true
   },
   {
@@ -84,7 +84,7 @@
     "name": "CNBC Economy",
     "url": "https://www.cnbc.com/economy",
     "rss": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
-    "category": "Economy",
+    "category": "Business",
     "enabled": true
   },
   {
@@ -92,7 +92,7 @@
     "name": "BBC Business",
     "url": "https://www.bbc.com/news/business",
     "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "category": "Economy",
+    "category": "Business",
     "enabled": true
   },
   {
@@ -100,16 +100,16 @@
     "name": "ESPN",
     "url": "https://www.espn.com",
     "rss": "https://www.espn.com/espn/rss/news",
-    "category": "Sports",
-    "enabled": true
+    "category": "Top Stories",
+    "enabled": false
   },
   {
     "id": "src-14",
     "name": "BBC Sport",
     "url": "https://www.bbc.com/sport",
     "rss": "https://feeds.bbci.co.uk/sport/rss.xml",
-    "category": "Sports",
-    "enabled": true
+    "category": "Top Stories",
+    "enabled": false
   },
   {
     "id": "src-15",
@@ -148,71 +148,71 @@
     "name": "Variety",
     "url": "https://variety.com",
     "rss": "https://variety.com/feed/",
-    "category": "Entertainment",
-    "enabled": true
+    "category": "Top Stories",
+    "enabled": false
   },
   {
     "id": "src-20",
     "name": "The Hollywood Reporter",
     "url": "https://www.hollywoodreporter.com",
     "rss": "https://www.hollywoodreporter.com/feed/",
-    "category": "Entertainment",
-    "enabled": true
+    "category": "Top Stories",
+    "enabled": false
   },
   {
     "id": "src-21",
     "name": "Deadline",
     "url": "https://deadline.com",
     "rss": "https://deadline.com/feed/",
-    "category": "Entertainment",
-    "enabled": true
+    "category": "Top Stories",
+    "enabled": false
   },
   {
     "id": "src-25",
     "name": "Motor1",
     "url": "https://www.motor1.com",
     "rss": "https://www.motor1.com/rss/news/all/",
-    "category": "Auto",
-    "enabled": true
+    "category": "Technology",
+    "enabled": false
   },
   {
     "id": "src-26",
     "name": "Carscoops",
     "url": "https://www.carscoops.com",
     "rss": "https://www.carscoops.com/feed/",
-    "category": "Auto",
-    "enabled": true
+    "category": "Technology",
+    "enabled": false
   },
   {
     "id": "src-27",
     "name": "InsideEVs",
     "url": "https://insideevs.com",
     "rss": "https://insideevs.com/rss/news/all/",
-    "category": "Auto",
-    "enabled": true
+    "category": "Technology",
+    "enabled": false
   },
   {
     "id": "src-28",
     "name": "Skift Travel",
     "url": "https://skift.com",
     "rss": "https://skift.com/feed/",
-    "category": "Travel",
-    "enabled": true
+    "category": "World",
+    "enabled": false
   },
   {
     "id": "src-29",
     "name": "Travel + Leisure",
     "url": "https://www.travelandleisure.com",
     "rss": "https://www.travelandleisure.com/feeds/all",
-    "category": "Travel",
-    "enabled": true
+    "category": "World",
+    "enabled": false
   },
   {
     "id": "src-30",
     "name": "The Points Guy",
     "url": "https://thepointsguy.com",
     "rss": "https://thepointsguy.com/feed/",
-    "category": "Travel",
-    "enabled": true
+    "category": "Business",
+    "enabled": false
   }
 ]
