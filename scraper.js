@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
@@ -11,6 +12,13 @@ const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
 const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').replace(/\/+$/, '');
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
+
+// Ollama konfiqurasiyası
+const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://localhost:11434/api/generate').trim();
+const OLLAMA_MODEL = (process.env.OLLAMA_MODEL || 'llama3.1').trim();
+const REQUIRE_AI_REWRITE = process.env.REQUIRE_AI_REWRITE !== 'false'; // Varsayılan: yalnız AI yenilədiyi xəbərləri dərc et
+const MAX_AI_REWRITES_PER_RUN = Number(process.env.MAX_AI_REWRITES_PER_RUN || 15);
+const AUTO_GIT_PUSH = process.env.AUTO_GIT_PUSH === 'true';
 
 const MAX_AGE_DAYS = 30;
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
@@ -230,6 +238,76 @@ async function extractDirectFromWebpage(articleUrl) {
   }
 }
 
+async function checkOllamaHealth() {
+  try {
+    const tagsUrl = OLLAMA_URL.replace(/\/api\/generate\/?$/, '/api/tags');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(tagsUrl, { signal: controller.signal });
+    clearTimeout(timer);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function rewriteWithOllama(originalTitle, originalContent) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000); // Lokal model üçün 90 san. limit
+
+  const prompt = `You are a senior news editor for 24NEWSGLOBAL. Rewrite the following news article so that it is 100% original, factual, engaging, and passes Google AdSense high-value content standards.
+
+Strict Rules:
+1. Write a fresh, compelling headline in English (do NOT copy the original headline word-for-word).
+2. Rewrite the entire article in clear, professional journalistic English (3 to 4 distinct paragraphs separated by a newline, around 220-350 words).
+3. Add a brief "Why It Matters:" paragraph at the end explaining the broader significance.
+4. Keep every fact, name, date, and number accurate. Never invent facts.
+5. Do NOT use emojis, markdown formatting, or bullet lists.
+6. Return ONLY valid JSON with exact keys "title" and "content":
+{
+  "title": "Rewritten unique headline",
+  "content": "First paragraph.\\nSecond paragraph.\\nThird paragraph.\\nWhy It Matters: Context paragraph."
+}
+
+Original Title: ${originalTitle}
+Original Text: ${originalContent.slice(0, 4500)}`;
+
+  try {
+    const res = await fetch(OLLAMA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
+        prompt,
+        format: 'json',
+        stream: false,
+        options: {
+          temperature: 0.35
+        }
+      })
+    });
+
+    if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
+    const data = await res.json();
+    const parsed = JSON.parse(data.response || '{}');
+
+    const newTitle = normalizeNewlines(stripEmojis(parsed.title || ''));
+    const newBody = normalizeNewlines(stripEmojis(parsed.content || ''));
+
+    if (newTitle.length < 10 || newBody.length < 120) {
+      return null;
+    }
+
+    return { title: newTitle, body: newBody };
+  } catch (err) {
+    console.warn(`[OLLAMA WARN] ${err.message}`);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function readJsonSafe(filePath, fallback) {
   try {
     const raw = fs.readFileSync(filePath, 'utf8').trim();
@@ -283,9 +361,29 @@ function generateDynamicSitemap(allArticles) {
   console.log(`Generated dynamic sitemap.xml (${seenSlugs.size} links) and robots.txt`);
 }
 
+function autoPushToGitHub(addedCount) {
+  if (!AUTO_GIT_PUSH || addedCount === 0) return;
+  try {
+    execSync('git add articles.json sitemap.xml robots.txt', { stdio: 'inherit' });
+    execSync(`git commit -m "Auto AI news update (+${addedCount} articles)"`, { stdio: 'inherit' });
+    execSync('git push', { stdio: 'inherit' });
+    console.log('[GIT] Changes pushed to GitHub successfully.');
+  } catch (err) {
+    console.warn(`[GIT WARN] Push skipped or failed: ${err.message}`);
+  }
+}
+
 async function run() {
   const nowMs = Date.now();
   const cutoffMs = nowMs - MAX_AGE_MS;
+
+  const ollamaOnline = await checkOllamaHealth();
+  console.log(`[OLLAMA] Status: ${ollamaOnline ? `ONLINE (${OLLAMA_MODEL})` : 'OFFLINE'}`);
+
+  if (!ollamaOnline && REQUIRE_AI_REWRITE) {
+    console.warn('[STOP] Ollama işləmir və REQUIRE_AI_REWRITE=true aktivdir. Kopya mətn yüklənməməsi üçün proses dayandırıldı.');
+    return;
+  }
 
   const sites = readJsonSafe(SITES_PATH, []);
   const existingArticles = readJsonSafe(ARTICLES_PATH, [])
@@ -317,9 +415,11 @@ async function run() {
   );
 
   const newlyCollected = [];
+  let aiRewriteCount = 0;
 
   for (const site of sites) {
     if (!site || site.enabled === false || !site.rss) continue;
+    if (ollamaOnline && aiRewriteCount >= MAX_AI_REWRITES_PER_RUN) break;
 
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
@@ -328,12 +428,11 @@ async function run() {
         .slice(0, MAX_ITEMS_PER_SITE);
 
       for (let idx = 0; idx < recentItems.length; idx++) {
+        if (ollamaOnline && aiRewriteCount >= MAX_AI_REWRITES_PER_RUN) break;
+
         const item = recentItems[idx];
         const normTitle = item.title.toLowerCase();
         if (seenLinks.has(item.link) || seenTitles.has(normTitle)) continue;
-
-        seenLinks.add(item.link);
-        seenTitles.add(normTitle);
 
         const apiData = await enrichWithRenderApi(item.link);
         const rawDate = apiData?.head?.published_time || item.pubDate;
@@ -345,18 +444,42 @@ async function run() {
         const directBody = decodeEntities(direct.fullBody || '');
         const feedFallback = decodeEntities(item.feedText || '');
 
-        let finalBody = '';
+        let rawBody = '';
         if (apiBody.length >= directBody.length && apiBody.length > 0) {
-          finalBody = apiBody;
+          rawBody = apiBody;
         } else if (directBody.length > 0) {
-          finalBody = directBody;
+          rawBody = directBody;
         } else {
-          finalBody = feedFallback || `${item.title} — ${site.name}`;
+          rawBody = feedFallback || `${item.title} — ${site.name}`;
         }
 
-        finalBody = normalizeNewlines(stripEmojis(finalBody));
+        rawBody = normalizeNewlines(stripEmojis(rawBody));
+        const rawTitle = decodeEntities(apiData?.name || item.title);
 
-        const finalTitle = decodeEntities(apiData?.name || item.title);
+        let finalTitle = rawTitle;
+        let finalBody = rawBody;
+        let isAiRewritten = false;
+
+        if (ollamaOnline) {
+          console.log(`[AI] Rewriting: ${rawTitle.slice(0, 60)}...`);
+          const rewritten = await rewriteWithOllama(rawTitle, rawBody);
+          if (rewritten) {
+            finalTitle = rewritten.title;
+            finalBody = rewritten.body;
+            isAiRewritten = true;
+            aiRewriteCount++;
+          } else if (REQUIRE_AI_REWRITE) {
+            console.warn(`[SKIP] AI cavab vermədi, xəbər ötürüldü: ${rawTitle.slice(0, 50)}`);
+            continue;
+          }
+        } else if (REQUIRE_AI_REWRITE) {
+          continue;
+        }
+
+        seenLinks.add(item.link);
+        seenTitles.add(normTitle);
+        seenTitles.add(finalTitle.toLowerCase());
+
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -369,7 +492,8 @@ async function run() {
           url: item.link,
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
-          body: finalBody
+          body: finalBody,
+          aiRewritten: isAiRewritten
         });
       }
 
@@ -405,7 +529,9 @@ async function run() {
     });
 
   generateDynamicSitemap([...customArticles, ...merged]);
-  console.log(`Added ${newlyCollected.length} full articles. Total: ${merged.length}`);
+  console.log(`Added ${newlyCollected.length} AI-rewritten articles. Total: ${merged.length}`);
+
+  autoPushToGitHub(newlyCollected.length);
 }
 
 run();
