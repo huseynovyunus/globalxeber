@@ -13,7 +13,8 @@
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy and science updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
-  <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="./categories/top-stories.json" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="./categories/world.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -105,7 +106,7 @@
         <i class="fa-regular fa-newspaper"></i>
       </div>
       <h2 class="text-base font-semibold text-slate-900 dark:text-white">No news articles listed yet</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Waiting for data from articles.json or API.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Waiting for data from category feeds or API.</p>
     </section>
 
     <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
@@ -230,16 +231,29 @@
     const API_BASE_URL = String(EXTERNAL_CONFIG.apiBaseUrl || '').trim();
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
-    const ARTICLES_JSON_URL = './articles.json';
+
+    // Kateqoriya JSON faylları (yalnız categories/*.json oxunur)
+    const CATEGORY_JSON_URLS = [
+      './categories/top-stories.json',
+      './categories/world.json',
+      './categories/politics.json',
+      './categories/technology.json',
+      './categories/economy.json',
+      './categories/science.json'
+    ];
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
-    const CACHED_ARTICLES_KEY = '24newsglobal_cached_articles_v1';
+    const CACHED_ARTICLES_KEY = '24newsglobal_cached_articles_v2';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
 
-    try { localStorage.removeItem('single_site_articles_v1'); } catch {}
+    // Köhnə keşləri avtomatik sil
+    try {
+      localStorage.removeItem('single_site_articles_v1');
+      localStorage.removeItem('24newsglobal_cached_articles_v1');
+    } catch {}
 
     const CARDS_PER_ROW = 2;
     const CARDS_BATCH_SIZE = 20;
@@ -598,6 +612,13 @@
       } catch {}
     }
 
+    function cleanVideoPlaceholder(text) {
+      return String(text || '')
+        .replace(/To play this video you need to enable JavaScript in your browser\.?\s*/gi, '')
+        .replace(/This video can not be played\.?\s*/gi, '')
+        .trim();
+    }
+
     function normalizeArticle(raw) {
       if (!raw || typeof raw !== 'object') return null;
 
@@ -606,6 +627,10 @@
 
       let cleanCategory = String(raw.category || raw.section || raw.tag || 'Top Stories').trim();
       if (isExcludedCategory(cleanCategory)) return null;
+
+      const cleanBody = cleanVideoPlaceholder(raw.body || raw.content || raw.text || '');
+      const cleanSummary = cleanVideoPlaceholder(raw.summary || raw.subtitle || raw.description || '');
+      if (!cleanBody && !cleanSummary) return null;
 
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
@@ -635,8 +660,8 @@
         siteUrl,
         category: cleanCategory,
         title,
-        summary: String(raw.summary || raw.subtitle || raw.description || '').trim(),
-        body: String(raw.body || raw.content || raw.text || '').trim(),
+        summary: cleanSummary,
+        body: cleanBody,
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
         views: mergedViews,
         isHeadline: Boolean(raw.isHeadline),
@@ -662,6 +687,10 @@
     }
 
     function getArticleTimestamp(item) {
+      if (item?.publishedAt) {
+        const pubMs = Date.parse(item.publishedAt);
+        if (!Number.isNaN(pubMs)) return pubMs;
+      }
       const idMatch = String(item?.id || '').match(/(\d{10,13})/);
       if (idMatch) {
         const n = Number(idMatch[1]);
@@ -675,13 +704,13 @@
       if (!Array.isArray(list)) return [];
       const indexed = list.map((item, idx) => ({ item, idx }));
       indexed.sort((a, b) => {
-        const dateA = Date.parse(a.item?.date || '') || 0;
-        const dateB = Date.parse(b.item?.date || '') || 0;
-        if (dateB !== dateA) return dateB - dateA;
-
         const tsA = getArticleTimestamp(a.item);
         const tsB = getArticleTimestamp(b.item);
         if (tsB !== tsA) return tsB - tsA;
+
+        const dateA = Date.parse(a.item?.date || '') || 0;
+        const dateB = Date.parse(b.item?.date || '') || 0;
+        if (dateB !== dateA) return dateB - dateA;
 
         return b.idx - a.idx;
       });
@@ -804,21 +833,38 @@
       }
     }
 
+    function deduplicateArticles(list) {
+      const seen = new Set();
+      const result = [];
+      for (const item of list) {
+        if (!item) continue;
+        const key = String(item.url || item.slug || item.id || item.title).toLowerCase().trim();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        result.push(item);
+      }
+      return result;
+    }
+
     function setArticlesList(rawList, saveCache = true) {
       if (!Array.isArray(rawList)) return false;
-      if (saveCache && rawList.length > 0) {
-        try {
-          localStorage.setItem(CACHED_ARTICLES_KEY, JSON.stringify(rawList.slice(0, 40)));
-        } catch {}
-      }
 
       const mergedRaw = window.__INITIAL_SEO_ARTICLE__
         ? [window.__INITIAL_SEO_ARTICLE__, ...rawList.filter((x) => x && x.id !== window.__INITIAL_SEO_ARTICLE__.id)]
         : rawList;
 
-      state.articles = sortArticlesNewestFirst(
-        mergedRaw.map(normalizeArticle).filter((x) => x && x.title)
+      const normalized = sortArticlesNewestFirst(
+        deduplicateArticles(mergedRaw.map(normalizeArticle).filter((x) => x && x.title))
       );
+
+      state.articles = normalized;
+
+      if (saveCache && normalized.length > 0) {
+        try {
+          localStorage.setItem(CACHED_ARTICLES_KEY, JSON.stringify(normalized.slice(0, 40)));
+        } catch {}
+      }
+
       renderCategories();
       if (state.currentArticleId) {
         const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
@@ -846,7 +892,8 @@
       const cleanUrl = String(url || '').trim();
       if (!cleanUrl) return [];
       try {
-        const res = await fetch(cleanUrl, { method: 'GET' });
+        const cacheBuster = `${cleanUrl}${cleanUrl.includes('?') ? '&' : '?'}v=${Math.floor(Date.now() / 60000)}`;
+        const res = await fetch(cacheBuster, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return [];
         const data = await res.json();
         const list = extractListFromPayload(data);
@@ -856,12 +903,12 @@
       }
     }
 
-    async function loadFromArticlesJson() {
-      const [autoList, customList] = await Promise.all([
-        fetchJsonList(ARTICLES_JSON_URL),
-        fetchJsonList(CUSTOM_ARTICLES_JSON_URL)
+    async function loadFromCategoryJsons() {
+      const [customList, ...categoryLists] = await Promise.all([
+        fetchJsonList(CUSTOM_ARTICLES_JSON_URL),
+        ...CATEGORY_JSON_URLS.map((u) => fetchJsonList(u))
       ]);
-      const combined = [...customList, ...autoList];
+      const combined = [...customList, ...categoryLists.flat()];
       if (combined.length > 0) {
         return setArticlesList(combined, true);
       }
@@ -1204,7 +1251,7 @@
 
     syncRouteFromLocation(true);
 
-    Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
+    Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
       window.__INITIAL_DATA_FETCH_DONE__ = true;
       if (jsonOk || apiOk) {
         syncRouteFromLocation(false);
@@ -1215,7 +1262,7 @@
 
     setInterval(() => {
       if (document.hidden || state.currentArticleId) return;
-      Promise.all([loadFromArticlesJson(), loadFromApi()]).then(([jsonOk, apiOk]) => {
+      Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
         if (jsonOk || apiOk) syncRouteFromLocation(false);
       });
     }, API_POLL_INTERVAL);
