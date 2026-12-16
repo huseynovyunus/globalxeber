@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>24NEWSGLOBAL — Global News &amp; Text Briefing</title>
-  <meta name="description" content="Latest breaking world news, politics, technology, economy, science and lifestyle updates on 24NEWSGLOBAL." />
+  <meta name="description" content="Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://24newsglobal.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
-  <meta property="og:description" content="Latest breaking world news, politics, technology, economy, science and lifestyle updates." />
+  <meta property="og:description" content="Latest breaking world news, politics, technology, economy and science updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
   <link rel="preload" href="./articles.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -252,12 +252,10 @@
       { name: 'Politics', label: 'Politics' },
       { name: 'Technology', label: 'Technology' },
       { name: 'Economy', label: 'Economy' },
-      { name: 'Science', label: 'Science' },
-      { name: 'Lifestyle', label: 'Lifestyle' }
+      { name: 'Science', label: 'Science' }
     ];
 
     const CATEGORY_ALIASES = {
-      lifestyle: ['lifestyle', 'health', 'wellness', 'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'],
       world: ['world', 'dünya', 'dunya', 'agenda', 'gündəm', 'gundem'],
       'top stories': ['top stories', 'top', 'əsas xəbərlər', 'esas xeberler', 'manşet', 'manset'],
       politics: ['politics', 'siyasət', 'siyaset'],
@@ -282,7 +280,14 @@
       'cars',
       'travel',
       'səyahət',
-      'seyahet'
+      'seyahet',
+      'lifestyle',
+      'health',
+      'wellness',
+      'həyat tərzi',
+      'heyat terzi',
+      'sağlamlıq',
+      'saglamliq'
     ]);
 
     function isExcludedCategory(val) {
@@ -380,7 +385,7 @@
       if (type === 'about') {
         titleEl.textContent = 'About Us';
         contentEl.innerHTML = `
-          <p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free, text-first news briefings across world affairs, technology, economy, science, and culture.</p>
+          <p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free, text-first news briefings across world affairs, technology, economy, and science.</p>
           <p>Our goal is clarity, speed, and concise summaries without heavy media clutter.</p>
         `;
       } else if (type === 'privacy') {
@@ -617,8 +622,8 @@
         cleanCategory = 'World';
       } else if (['elm'].includes(lowCat)) {
         cleanCategory = 'Science';
-      } else if (['health', 'wellness', 'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'].includes(lowCat)) {
-        cleanCategory = 'Lifestyle';
+      } else if (['business', 'biznes', 'iqtisadiyyat', 'iqtisadiyat'].includes(lowCat)) {
+        cleanCategory = 'Economy';
       }
 
       const cleanSlug = String(raw.slug || '').trim().replace(/\.html$/i, '') || createCleanSlug(title) || id;
