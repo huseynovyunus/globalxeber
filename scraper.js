@@ -5,6 +5,7 @@ const { execSync } = require('child_process');
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const ARTICLES_PATH = path.join(ROOT_DIR, 'articles.json');
+const CATEGORY_DIR = path.join(ROOT_DIR, 'categories');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
@@ -13,17 +14,14 @@ const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-// Ollama konfiqurasiyası (8 GB RAM + gemma2:2b üçün)
-const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://localhost:11434/api/generate').trim();
-const OLLAMA_MODEL = (process.env.OLLAMA_MODEL || 'gemma2:2b').trim();
-const REQUIRE_AI_REWRITE = process.env.REQUIRE_AI_REWRITE !== 'false';
-const MAX_AI_REWRITES_PER_RUN = Number(process.env.MAX_AI_REWRITES_PER_RUN || 8);
-const AUTO_GIT_PUSH = process.env.AUTO_GIT_PUSH === 'true';
-
-const MAX_AGE_DAYS = 30;
+// Yalnız GitHub mühitində işləmə parametrləri (1 həftəlik dövr)
+const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 7);
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
-const MAX_ITEMS_PER_SITE = 50;
-const MAX_TOTAL_ARTICLES = 1000;
+const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
+const MAX_PER_CATEGORY = Number(process.env.MAX_PER_CATEGORY || 300);
+const MAX_TOTAL_ARTICLES = Number(process.env.MAX_TOTAL_ARTICLES || 1000);
+const AUTO_GIT_PUSH =
+  process.env.AUTO_GIT_PUSH === 'true' || process.env.GITHUB_ACTIONS === 'true';
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -117,6 +115,15 @@ function slugifyTitle(title = '', id = '') {
     .slice(-8) || Math.random().toString(36).slice(2, 8);
 
   return `${replaced || 'news'}-${shortId}`;
+}
+
+function categoryToSlug(category = 'Top Stories') {
+  const clean = String(category || 'Top Stories').trim().toLowerCase();
+  return clean.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'top-stories';
+}
+
+function getCategoryFilePath(category = 'Top Stories') {
+  return path.join(CATEGORY_DIR, `${categoryToSlug(category)}.json`);
 }
 
 function parseFeedItems(xmlText = '', feedUrl = '') {
@@ -238,76 +245,6 @@ async function extractDirectFromWebpage(articleUrl) {
   }
 }
 
-async function checkOllamaHealth() {
-  try {
-    const tagsUrl = OLLAMA_URL.replace(/\/api\/generate\/?$/, '/api/tags');
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(tagsUrl, { signal: controller.signal });
-    clearTimeout(timer);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function rewriteWithOllama(originalTitle, originalContent) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000);
-
-  const prompt = `You are a senior news editor for 24NEWSGLOBAL. Rewrite the following news article so that it is 100% original, factual, engaging, and passes Google AdSense high-value content standards.
-
-Strict Rules:
-1. Write a fresh, compelling headline in English (do NOT copy the original headline word-for-word).
-2. Rewrite the entire article in clear, professional journalistic English (3 to 4 distinct paragraphs separated by a newline, around 220-350 words).
-3. Add a brief "Why It Matters:" paragraph at the end explaining the broader significance.
-4. Keep every fact, name, date, and number accurate. Never invent facts.
-5. Do NOT use emojis, markdown formatting, or bullet lists.
-6. Return ONLY valid JSON with exact keys "title" and "content":
-{
-  "title": "Rewritten unique headline",
-  "content": "First paragraph.\\nSecond paragraph.\\nThird paragraph.\\nWhy It Matters: Context paragraph."
-}
-
-Original Title: ${originalTitle}
-Original Text: ${originalContent.slice(0, 4000)}`;
-
-  try {
-    const res = await fetch(OLLAMA_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: OLLAMA_MODEL,
-        prompt,
-        format: 'json',
-        stream: false,
-        options: {
-          temperature: 0.35
-        }
-      })
-    });
-
-    if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
-    const data = await res.json();
-    const parsed = JSON.parse(data.response || '{}');
-
-    const newTitle = normalizeNewlines(stripEmojis(parsed.title || ''));
-    const newBody = normalizeNewlines(stripEmojis(parsed.content || ''));
-
-    if (newTitle.length < 10 || newBody.length < 120) {
-      return null;
-    }
-
-    return { title: newTitle, body: newBody };
-  } catch (err) {
-    console.warn(`[OLLAMA WARN] ${err.message}`);
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 function readJsonSafe(filePath, fallback) {
   try {
     const raw = fs.readFileSync(filePath, 'utf8').trim();
@@ -331,10 +268,31 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
+function normalizeArticle(a, cutoffMs, fallbackCategory = 'Top Stories') {
+  if (!a || !isWithinMaxAge(a.publishedAt || a.date, cutoffMs)) return null;
+  const cleanTitle = decodeEntities(a.title || '');
+  const cleanBody = decodeEntities(a.body || '');
+  if (!cleanTitle || cleanBody.trim().length <= 50) return null;
+
+  const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const cleanSlug = String(a.slug || slugifyTitle(cleanTitle, id)).replace(/\.html$/i, '');
+  const category = decodeEntities(a.category || fallbackCategory || 'Top Stories');
+  const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
+
+  return {
+    ...rest,
+    id,
+    title: cleanTitle,
+    body: cleanBody,
+    slug: cleanSlug,
+    category
+  };
+}
+
 function generateDynamicSitemap(allArticles) {
   const todayIso = new Date().toISOString().split('T')[0];
   const urlsXml = [
-    `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>hourly</changefreq>\n    <priority>1.0</priority>\n  </url>`
+    `  <url>\n    <loc>${escHtml(SITE_BASE_URL)}/</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>`
   ];
 
   const seenSlugs = new Set();
@@ -364,8 +322,10 @@ function generateDynamicSitemap(allArticles) {
 function autoPushToGitHub(addedCount) {
   if (!AUTO_GIT_PUSH || addedCount === 0) return;
   try {
-    execSync('git add articles.json sitemap.xml robots.txt', { stdio: 'inherit' });
-    execSync(`git commit -m "Auto AI news update (+${addedCount} articles)"`, { stdio: 'inherit' });
+    execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
+    execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
+    execSync('git add articles.json categories sitemap.xml robots.txt', { stdio: 'inherit' });
+    execSync(`git commit -m "GitHub weekly news update (+${addedCount} articles)"`, { stdio: 'inherit' });
     execSync('git push', { stdio: 'inherit' });
     console.log('[GIT] Changes pushed to GitHub successfully.');
   } catch (err) {
@@ -377,49 +337,70 @@ async function run() {
   const nowMs = Date.now();
   const cutoffMs = nowMs - MAX_AGE_MS;
 
-  const ollamaOnline = await checkOllamaHealth();
-  console.log(`[OLLAMA] Status: ${ollamaOnline ? `ONLINE (${OLLAMA_MODEL})` : 'OFFLINE'}`);
-
-  if (!ollamaOnline && REQUIRE_AI_REWRITE) {
-    console.warn('[STOP] Ollama işləmir və REQUIRE_AI_REWRITE=true aktivdir. Kopya mətn yüklənməməsi üçün proses dayandırıldı.');
-    return;
-  }
+  fs.mkdirSync(CATEGORY_DIR, { recursive: true });
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingArticles = readJsonSafe(ARTICLES_PATH, [])
-    .filter(
-      (a) =>
-        isWithinMaxAge(a.publishedAt || a.date, cutoffMs) &&
-        (a.body || '').trim().length > 50
-    )
-    .map((a) => {
-      const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const cleanTitle = decodeEntities(a.title || '');
-      const cleanBody = decodeEntities(a.body || '');
-      const cleanSlug = String(a.slug || slugifyTitle(cleanTitle, id)).replace(/\.html$/i, '');
-      const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
-      return {
-        ...rest,
-        id,
-        title: cleanTitle,
-        body: cleanBody,
-        slug: cleanSlug
-      };
-    });
+  const rootArticles = readJsonSafe(ARTICLES_PATH, [])
+    .map((a) => normalizeArticle(a, cutoffMs, a?.category || 'Top Stories'))
+    .filter(Boolean);
 
+  // Mövcud kateqoriya JSON fayllarını topla
+  const categoryMap = new Map();
+  const existingCatFiles = fs.existsSync(CATEGORY_DIR)
+    ? fs.readdirSync(CATEGORY_DIR).filter((f) => f.endsWith('.json'))
+    : [];
+
+  for (const fileName of existingCatFiles) {
+    const filePath = path.join(CATEGORY_DIR, fileName);
+    const items = readJsonSafe(filePath, [])
+      .map((a) => normalizeArticle(a, cutoffMs, a?.category || fileName.replace(/\.json$/i, '')))
+      .filter(Boolean);
+
+    for (const art of items) {
+      const slug = categoryToSlug(art.category);
+      if (!categoryMap.has(slug)) {
+        categoryMap.set(slug, { label: art.category, items: [] });
+      }
+      categoryMap.get(slug).items.push(art);
+    }
+  }
+
+  for (const art of rootArticles) {
+    const slug = categoryToSlug(art.category);
+    if (!categoryMap.has(slug)) {
+      categoryMap.set(slug, { label: art.category, items: [] });
+    }
+    categoryMap.get(slug).items.push(art);
+  }
+
+  // sites.json-dakı bütün kateqoriyaların da JSON faylı yaradılsın
+  for (const site of sites) {
+    if (!site || site.enabled === false) continue;
+    const label = decodeEntities(site.category || 'Top Stories');
+    const slug = categoryToSlug(label);
+    if (!categoryMap.has(slug)) {
+      categoryMap.set(slug, { label, items: [] });
+    }
+  }
+
+  const allExistingNormalized = [...categoryMap.values()].flatMap((entry) => entry.items);
   const seenLinks = new Set(
-    existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
+    allExistingNormalized.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
   );
   const seenTitles = new Set(
-    existingArticles.map((a) => String(a.title || '').trim().toLowerCase()).filter(Boolean)
+    allExistingNormalized.map((a) => String(a.title || '').trim().toLowerCase()).filter(Boolean)
   );
 
-  const newlyCollected = [];
-  let aiRewriteCount = 0;
+  let addedCount = 0;
 
   for (const site of sites) {
     if (!site || site.enabled === false || !site.rss) continue;
-    if (ollamaOnline && aiRewriteCount >= MAX_AI_REWRITES_PER_RUN) break;
+
+    const categoryLabel = decodeEntities(site.category || 'Top Stories');
+    const categorySlug = categoryToSlug(categoryLabel);
+    if (!categoryMap.has(categorySlug)) {
+      categoryMap.set(categorySlug, { label: categoryLabel, items: [] });
+    }
 
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
@@ -428,8 +409,6 @@ async function run() {
         .slice(0, MAX_ITEMS_PER_SITE);
 
       for (let idx = 0; idx < recentItems.length; idx++) {
-        if (ollamaOnline && aiRewriteCount >= MAX_AI_REWRITES_PER_RUN) break;
-
         const item = recentItems[idx];
         const normTitle = item.title.toLowerCase();
         if (seenLinks.has(item.link) || seenTitles.has(normTitle)) continue;
@@ -439,7 +418,6 @@ async function run() {
         if (!isWithinMaxAge(rawDate, cutoffMs)) continue;
 
         const direct = await extractDirectFromWebpage(item.link);
-
         const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
         const directBody = decodeEntities(direct.fullBody || '');
         const feedFallback = decodeEntities(item.feedText || '');
@@ -454,27 +432,8 @@ async function run() {
         }
 
         rawBody = normalizeNewlines(stripEmojis(rawBody));
-        const rawTitle = decodeEntities(apiData?.name || item.title);
-
-        let finalTitle = rawTitle;
-        let finalBody = rawBody;
-        let isAiRewritten = false;
-
-        if (ollamaOnline) {
-          console.log(`[AI] Rewriting: ${rawTitle.slice(0, 60)}...`);
-          const rewritten = await rewriteWithOllama(rawTitle, rawBody);
-          if (rewritten) {
-            finalTitle = rewritten.title;
-            finalBody = rewritten.body;
-            isAiRewritten = true;
-            aiRewriteCount++;
-          } else if (REQUIRE_AI_REWRITE) {
-            console.warn(`[SKIP] AI cavab vermədi, xəbər ötürüldü: ${rawTitle.slice(0, 50)}`);
-            continue;
-          }
-        } else if (REQUIRE_AI_REWRITE) {
-          continue;
-        }
+        const finalTitle = decodeEntities(apiData?.name || item.title);
+        if (finalTitle.length < 5 || rawBody.trim().length <= 50) continue;
 
         seenLinks.add(item.link);
         seenTitles.add(normTitle);
@@ -483,27 +442,58 @@ async function run() {
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
-        newlyCollected.push({
+        const articleObj = {
           id,
           slug: slugifyTitle(finalTitle, id),
           sourceName: site.name,
           title: finalTitle,
-          category: site.category || 'Top Stories',
+          category: categoryLabel,
           url: item.link,
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
-          body: finalBody,
-          aiRewritten: isAiRewritten
-        });
+          body: rawBody
+        };
+
+        categoryMap.get(categorySlug).items.push(articleObj);
+        addedCount++;
       }
 
-      console.log(`[OK] ${site.name}`);
+      console.log(`[OK] ${site.name} (${categoryLabel})`);
     } catch (err) {
       console.warn(`[WARN] ${site.name}: ${err.message}`);
     }
   }
 
-  const merged = [...newlyCollected, ...existingArticles]
+  // Hər kateqoriyanı ayrı JSON faylında (categories/<kateqoriya>.json) saxla
+  const combinedArticles = [];
+  const seenIds = new Set();
+
+  for (const [slug, group] of categoryMap.entries()) {
+    const uniqueByKey = new Map();
+    for (const art of group.items) {
+      if (!isWithinMaxAge(art.publishedAt || art.date, cutoffMs)) continue;
+      const dedupKey = String(art.url || art.title || art.id).toLowerCase();
+      if (!uniqueByKey.has(dedupKey)) {
+        uniqueByKey.set(dedupKey, art);
+      }
+    }
+
+    const sortedCategoryItems = [...uniqueByKey.values()]
+      .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
+      .slice(0, MAX_PER_CATEGORY);
+
+    const catFilePath = path.join(CATEGORY_DIR, `${slug}.json`);
+    fs.writeFileSync(catFilePath, `${JSON.stringify(sortedCategoryItems, null, 2)}\n`, 'utf8');
+
+    for (const art of sortedCategoryItems) {
+      if (!seenIds.has(art.id)) {
+        seenIds.add(art.id);
+        combinedArticles.push(art);
+      }
+    }
+  }
+
+  const merged = combinedArticles
     .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
     .slice(0, MAX_TOTAL_ARTICLES);
 
@@ -529,9 +519,9 @@ async function run() {
     });
 
   generateDynamicSitemap([...customArticles, ...merged]);
-  console.log(`Added ${newlyCollected.length} AI-rewritten articles. Total: ${merged.length}`);
+  console.log(`Added ${addedCount} weekly articles across ${categoryMap.size} categories. Total: ${merged.length}`);
 
-  autoPushToGitHub(newlyCollected.length);
+  autoPushToGitHub(addedCount);
 }
 
 run();
