@@ -46,13 +46,5 @@
     "rss": "https://www.sciencedaily.com/rss/all.xml",
     "category": "Science",
     "enabled": true
-  },
-  {
-    "id": "src-7",
-    "name": "The Guardian Life & Style",
-    "url": "https://www.theguardian.com/lifeandstyle",
-    "rss": "https://www.theguardian.com/lifeandstyle/rss",
-    "category": "Lifestyle",
-    "enabled": true
   }
 ]
