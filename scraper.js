@@ -13,11 +13,11 @@ const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-// Ollama konfiqurasiyası
+// Ollama konfiqurasiyası (8 GB RAM + gemma2:2b üçün)
 const OLLAMA_URL = (process.env.OLLAMA_URL || 'http://localhost:11434/api/generate').trim();
-const OLLAMA_MODEL = (process.env.OLLAMA_MODEL || 'llama3.1').trim();
-const REQUIRE_AI_REWRITE = process.env.REQUIRE_AI_REWRITE !== 'false'; // Varsayılan: yalnız AI yenilədiyi xəbərləri dərc et
-const MAX_AI_REWRITES_PER_RUN = Number(process.env.MAX_AI_REWRITES_PER_RUN || 15);
+const OLLAMA_MODEL = (process.env.OLLAMA_MODEL || 'gemma2:2b').trim();
+const REQUIRE_AI_REWRITE = process.env.REQUIRE_AI_REWRITE !== 'false';
+const MAX_AI_REWRITES_PER_RUN = Number(process.env.MAX_AI_REWRITES_PER_RUN || 8);
 const AUTO_GIT_PUSH = process.env.AUTO_GIT_PUSH === 'true';
 
 const MAX_AGE_DAYS = 30;
@@ -253,7 +253,7 @@ async function checkOllamaHealth() {
 
 async function rewriteWithOllama(originalTitle, originalContent) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000); // Lokal model üçün 90 san. limit
+  const timer = setTimeout(() => controller.abort(), 90000);
 
   const prompt = `You are a senior news editor for 24NEWSGLOBAL. Rewrite the following news article so that it is 100% original, factual, engaging, and passes Google AdSense high-value content standards.
 
@@ -270,7 +270,7 @@ Strict Rules:
 }
 
 Original Title: ${originalTitle}
-Original Text: ${originalContent.slice(0, 4500)}`;
+Original Text: ${originalContent.slice(0, 4000)}`;
 
   try {
     const res = await fetch(OLLAMA_URL, {
