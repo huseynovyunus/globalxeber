@@ -84,7 +84,7 @@
     "name": "CNBC Economy",
     "url": "https://www.cnbc.com/economy",
     "rss": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
-    "category": "Business",
+    "category": "Economy",
     "enabled": true
   },
   {
@@ -92,7 +92,7 @@
     "name": "BBC Business",
     "url": "https://www.bbc.com/news/business",
     "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "category": "Business",
+    "category": "Economy",
     "enabled": true
   },
   {
@@ -212,7 +212,7 @@
     "name": "The Points Guy",
     "url": "https://thepointsguy.com",
     "rss": "https://thepointsguy.com/feed/",
-    "category": "Business",
+    "category": "Economy",
     "enabled": false
   }
 ]
