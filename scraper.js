@@ -13,8 +13,8 @@ const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-// Yalnız GitHub mühitində işləmə parametrləri (3 günlük dövr)
-const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 3);
+// Yalnız GitHub mühitində işləmə parametrləri (2 günlük dövr)
+const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 2);
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
 const MAX_PER_CATEGORY = Number(process.env.MAX_PER_CATEGORY || 300);
@@ -319,7 +319,7 @@ function autoPushToGitHub(addedCount) {
     execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
     execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
     execSync('git add categories sitemap.xml robots.txt', { stdio: 'inherit' });
-    execSync(`git commit -m "GitHub 3-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
+    execSync(`git commit -m "GitHub 2-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
     execSync('git push', { stdio: 'inherit' });
     console.log('[GIT] Changes pushed to GitHub successfully.');
   } catch (err) {
