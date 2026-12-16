@@ -4,7 +4,6 @@ const { execSync } = require('child_process');
 
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
-const ARTICLES_PATH = path.join(ROOT_DIR, 'articles.json');
 const CATEGORY_DIR = path.join(ROOT_DIR, 'categories');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
@@ -19,7 +18,6 @@ const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 3);
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
 const MAX_PER_CATEGORY = Number(process.env.MAX_PER_CATEGORY || 300);
-const MAX_TOTAL_ARTICLES = Number(process.env.MAX_TOTAL_ARTICLES || 1000);
 const AUTO_GIT_PUSH =
   process.env.AUTO_GIT_PUSH === 'true' || process.env.GITHUB_ACTIONS === 'true';
 
@@ -120,10 +118,6 @@ function slugifyTitle(title = '', id = '') {
 function categoryToSlug(category = 'Top Stories') {
   const clean = String(category || 'Top Stories').trim().toLowerCase();
   return clean.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'top-stories';
-}
-
-function getCategoryFilePath(category = 'Top Stories') {
-  return path.join(CATEGORY_DIR, `${categoryToSlug(category)}.json`);
 }
 
 function parseFeedItems(xmlText = '', feedUrl = '') {
@@ -324,7 +318,7 @@ function autoPushToGitHub(addedCount) {
   try {
     execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
     execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
-    execSync('git add articles.json categories sitemap.xml robots.txt', { stdio: 'inherit' });
+    execSync('git add categories sitemap.xml robots.txt', { stdio: 'inherit' });
     execSync(`git commit -m "GitHub 3-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
     execSync('git push', { stdio: 'inherit' });
     console.log('[GIT] Changes pushed to GitHub successfully.');
@@ -340,9 +334,6 @@ async function run() {
   fs.mkdirSync(CATEGORY_DIR, { recursive: true });
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const rootArticles = readJsonSafe(ARTICLES_PATH, [])
-    .map((a) => normalizeArticle(a, cutoffMs, a?.category || 'Top Stories'))
-    .filter(Boolean);
 
   // Mövcud kateqoriya JSON fayllarını topla
   const categoryMap = new Map();
@@ -365,15 +356,7 @@ async function run() {
     }
   }
 
-  for (const art of rootArticles) {
-    const slug = categoryToSlug(art.category);
-    if (!categoryMap.has(slug)) {
-      categoryMap.set(slug, { label: art.category, items: [] });
-    }
-    categoryMap.get(slug).items.push(art);
-  }
-
-  // sites.json-dakı bütün kateqoriyaların da JSON faylı yaradılsın
+  // sites.json-dakı bütün aktiv kateqoriyaların da JSON faylı yaradılsın
   for (const site of sites) {
     if (!site || site.enabled === false) continue;
     const label = decodeEntities(site.category || 'Top Stories');
@@ -465,7 +448,7 @@ async function run() {
   }
 
   // Hər kateqoriyanı ayrı JSON faylında (categories/<kateqoriya>.json) saxla
-  const combinedArticles = [];
+  const allCategoryArticles = [];
   const seenIds = new Set();
 
   for (const [slug, group] of categoryMap.entries()) {
@@ -488,16 +471,10 @@ async function run() {
     for (const art of sortedCategoryItems) {
       if (!seenIds.has(art.id)) {
         seenIds.add(art.id);
-        combinedArticles.push(art);
+        allCategoryArticles.push(art);
       }
     }
   }
-
-  const merged = combinedArticles
-    .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
-    .slice(0, MAX_TOTAL_ARTICLES);
-
-  fs.writeFileSync(ARTICLES_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -518,8 +495,8 @@ async function run() {
       };
     });
 
-  generateDynamicSitemap([...customArticles, ...merged]);
-  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window) across ${categoryMap.size} categories. Total: ${merged.length}`);
+  generateDynamicSitemap([...customArticles, ...allCategoryArticles]);
+  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window) across ${categoryMap.size} categories. Total: ${allCategoryArticles.length}`);
 
   autoPushToGitHub(addedCount);
 }
