@@ -230,7 +230,7 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
 
-    // Yeni qovluq strukturu: sənədlər/<gün><ay>/<kateqoriya>.json
+    // Ehtiyat qovluq strukturu: sənədlər/<gün><ay>/<kateqoriya>.json
     const AZ_MONTHS = [
       'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
       'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
@@ -249,7 +249,7 @@
       const urls = [];
       for (let i = 0; i < daysBack; i++) {
         const d = new Date(Date.now() - i * 86400000);
-        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 17dekabr, 16dekabr, 15dekabr
+        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 18dekabr, 17dekabr, 16dekabr
         for (const file of CATEGORY_FILES) {
           urls.push(`./sənədlər/${folder}/${file}`);
         }
@@ -257,13 +257,15 @@
       return urls;
     }
 
+    const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
+    const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
     const CATEGORY_JSON_URLS = buildRecentDocUrls(3);
-    const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
+    const ADMIN_INBOX_JSON_URL = `${BASE_PREFIX}/admin-inbox.json`;
+    const CUSTOM_ARTICLES_JSON_URL = `${BASE_PREFIX}/custom-articles.json`;
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
-    const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
 
     // Köhnə keşləri avtomatik sil
     try {
@@ -890,14 +892,67 @@
       return true;
     }
 
+    function isObjectRecord(val) {
+      return Boolean(val && typeof val === 'object' && !Array.isArray(val));
+    }
+
+    function flattenGroupedArticles(rootObj) {
+      const collected = [];
+      if (!isObjectRecord(rootObj)) return collected;
+
+      for (const [level1Key, level1Val] of Object.entries(rootObj)) {
+        if (!isObjectRecord(level1Val)) continue;
+
+        for (const [level2Key, level2Val] of Object.entries(level1Val)) {
+          if (Array.isArray(level2Val)) {
+            // Format: fayl -> "18 dekabr" -> "Politics" -> [ ... ]
+            for (const item of level2Val) {
+              if (!isObjectRecord(item)) continue;
+              collected.push({
+                ...item,
+                category: item.category || level2Key,
+                dayLabel: item.dayLabel || level1Key
+              });
+            }
+          } else if (isObjectRecord(level2Val)) {
+            // Format: fayl -> "18" -> "dekabr" -> "Politics" -> [ ... ]
+            const dayLabel = `${level1Key} ${level2Key}`.trim();
+            for (const [level3Key, level3Val] of Object.entries(level2Val)) {
+              if (!Array.isArray(level3Val)) continue;
+              for (const item of level3Val) {
+                if (!isObjectRecord(item)) continue;
+                collected.push({
+                  ...item,
+                  category: item.category || level3Key,
+                  dayLabel: item.dayLabel || dayLabel
+                });
+              }
+            }
+          }
+        }
+      }
+
+      return collected;
+    }
+
     function extractListFromPayload(data) {
       if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.articles)) return data.articles;
-      if (data && Array.isArray(data.news)) return data.news;
-      if (data && Array.isArray(data.items)) return data.items;
-      if (data && Array.isArray(data.data)) return data.data;
-      if (data && Array.isArray(data.results)) return data.results;
-      return null;
+      if (!isObjectRecord(data)) return null;
+
+      // Yeni struktur: fayl / sənəd / sened -> gün/ay -> kateqoriya -> [məqalələr]
+      const groupedRoot = data.fayl || data['sənəd'] || data.sened;
+      if (isObjectRecord(groupedRoot)) {
+        const flattened = flattenGroupedArticles(groupedRoot);
+        if (flattened.length > 0) return flattened;
+      }
+
+      if (Array.isArray(data.articles)) return data.articles;
+      if (Array.isArray(data.news)) return data.news;
+      if (Array.isArray(data.items)) return data.items;
+      if (Array.isArray(data.data)) return data.data;
+      if (Array.isArray(data.results)) return data.results;
+
+      return isObjectRecord(groupedRoot) ? [] : null;
     }
 
     async function fetchJsonList(url) {
@@ -916,11 +971,19 @@
     }
 
     async function loadFromCategoryJsons() {
-      const [customList, ...categoryLists] = await Promise.all([
+      const [customList, inboxList] = await Promise.all([
         fetchJsonList(CUSTOM_ARTICLES_JSON_URL),
-        ...CATEGORY_JSON_URLS.map((u) => fetchJsonList(u))
+        fetchJsonList(ADMIN_INBOX_JSON_URL)
       ]);
-      const combined = [...customList, ...categoryLists.flat()];
+
+      let combined = [...customList, ...inboxList];
+
+      // Ehtiyat: admin-inbox.json boşdursa və ya tapılmasa köhnə sənədlər/ qovluğunu yoxla
+      if (inboxList.length === 0) {
+        const fallbackLists = await Promise.all(CATEGORY_JSON_URLS.map((u) => fetchJsonList(u)));
+        combined = [...combined, ...fallbackLists.flat()];
+      }
+
       if (combined.length > 0) {
         return setArticlesList(combined);
       }
