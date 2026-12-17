@@ -59,12 +59,12 @@
   <!-- Əsas Sahə -->
   <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
 
-    <!-- Sol Tərəf: Xəbərlər Birbaşa Burada Görsənir -->
-    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[82vh] overflow-y-auto">
+    <!-- Sol Tərəf: Tarixə Görə Ayrılmış Xəbərlər -->
+    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-3 max-h-[82vh] overflow-y-auto">
       <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
         <span>Gələn Məlumatlar (<span id="inboxCount">0</span>)</span>
       </div>
-      <div id="inboxList" class="space-y-2 text-xs"></div>
+      <div id="inboxList" class="space-y-4 text-xs"></div>
     </aside>
 
     <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
@@ -177,6 +177,26 @@
       return copy;
     }
 
+    function getArticleDateInfo(art) {
+      const raw = art?.publishedAt || art?.date || '';
+      const d = raw ? new Date(raw) : null;
+      if (d && !Number.isNaN(d.getTime())) {
+        const day = d.getDate();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const dayPad = String(day).padStart(2, '0');
+        const sortKey = `${year}-${month}-${dayPad}`;
+        return {
+          sortKey,
+          label: `${day}-i (${d.toLocaleDateString('az-AZ', { day: '2-digit', month: 'short' })})`
+        };
+      }
+      return {
+        sortKey: '0000-00-00',
+        label: 'Tarixsiz'
+      };
+    }
+
     function setInboxArticles(list) {
       if (!Array.isArray(list)) return;
       inboxArticles = list;
@@ -192,22 +212,45 @@
         return;
       }
 
-      box.innerHTML = inboxArticles.map((art) => {
-        const isBlocked = blocked.has(String(art.id));
-        const isSel = String(art.id) === String(selectedId);
+      const groups = new Map();
+      for (const art of inboxArticles) {
+        const info = getArticleDateInfo(art);
+        if (!groups.has(info.sortKey)) {
+          groups.set(info.sortKey, { sortKey: info.sortKey, label: info.label, items: [] });
+        }
+        groups.get(info.sortKey).items.push(art);
+      }
+
+      const sortedGroups = [...groups.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+
+      box.innerHTML = sortedGroups.map((grp) => {
+        const itemsHtml = grp.items.map((art) => {
+          const isBlocked = blocked.has(String(art.id));
+          const isSel = String(art.id) === String(selectedId);
+          return `
+            <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
+              class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
+                isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+              } ${isBlocked ? 'opacity-65' : ''}">
+              <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
+                <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
+                ${isBlocked
+                  ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-lock"></i> Bloklandı</span>'
+                  : '<span class="text-slate-500">Aç</span>'}
+              </div>
+              <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
+            </button>
+          `;
+        }).join('');
+
         return `
-          <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
-            class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
-              isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
-            } ${isBlocked ? 'opacity-65' : ''}">
-            <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
-              <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
-              ${isBlocked
-                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-lock"></i> Bloklandı</span>'
-                : '<span class="text-slate-500">Aç</span>'}
+          <section class="border border-slate-200 rounded-xl bg-slate-50/70 p-2.5 space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold text-slate-800">${grp.label}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">${grp.items.length}</span>
             </div>
-            <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
-          </button>
+            <div class="space-y-2">${itemsHtml}</div>
+          </section>
         `;
       }).join('');
     }
@@ -328,7 +371,7 @@
         const cleanedList = rawList.map(cleanArticleObject);
         setInboxArticles(cleanedList);
         bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
-        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə sol xanada görsənir.`);
+        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə tarixlərə bölündü.`);
       } catch (err) {
         await loadInboxFile();
         showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
