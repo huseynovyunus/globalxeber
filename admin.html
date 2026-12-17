@@ -182,9 +182,6 @@
       inboxArticles = list;
       document.getElementById('inboxCount').textContent = inboxArticles.length;
       renderInboxList();
-      if (!selectedId && inboxArticles.length > 0) {
-        selectArticle(inboxArticles[0].id);
-      }
     }
 
     function renderInboxList() {
