@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — Admin Panel</title>
+  <title>24NEWSGLOBAL — Admin Panel (sites.json)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
@@ -12,639 +12,461 @@
       background-color: #ffffff;
       color: #0f172a;
     }
-    textarea {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
   </style>
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Üst Panel -->
   <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-white">
-        <i class="fa-solid fa-spider text-base"></i>
+        <i class="fa-solid fa-sliders text-base"></i>
       </div>
       <div>
         <div class="font-bold text-base leading-none text-slate-900">
           24NEWS<span class="text-sky-600">GLOBAL</span> Admin
         </div>
-        <div class="text-[11px] text-slate-500 mt-0.5">
-          İşçi sayt: <a id="siteDisplayLink" href="./index.html" target="_blank" class="font-semibold text-sky-700 hover:underline">./index.html</a>
-        </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Mənbə: sites.json</div>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-xs">
-      <button id="addedFilesBtn" type="button" onclick="toggleAddedFilesDrawer()"
-        class="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-folder-plus mr-1"></i> Əlavə olunmuş fayllar (<span id="approvedCount">0</span>)
-      </button>
-      <button id="runScraperBtn" type="button" onclick="runScraperAndLoad()"
+      <a href="./index.html" target="_blank"
+        class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold transition">
+        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> index.html
+      </a>
+      <button type="button" onclick="loadSitesFromGitHub()"
         class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition">
-        <i id="scraperBtnIcon" class="fa-solid fa-play mr-1"></i> Scraper-i İşə Sal
+        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> GitHub-dan Oxu
       </button>
-      <label class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium cursor-pointer transition">
-        <i class="fa-regular fa-folder-open mr-1"></i> JSON Seç
-        <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
-      </label>
-      <button type="button" onclick="pushApprovedToGitHub()"
+      <button type="button" onclick="pushSitesViaWorker()"
         class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer transition">
-        <i class="fa-brands fa-github mr-1"></i> GitHub-a Göndər
+        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> GitHub-a Göndər
       </button>
-      <button type="button" onclick="downloadApprovedJson()"
+      <button type="button" onclick="downloadSitesJson()"
         class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-download mr-1"></i> JSON Endir
+        <i class="fa-solid fa-download mr-1"></i> sites.json Yüklə
       </button>
     </div>
   </header>
 
-  <!-- Yuxarı Açılan Panel: Əlavə Olunmuş Fayllar -->
-  <section id="addedFilesPanel" class="hidden bg-amber-50/60 border-b border-amber-200 px-4 py-3">
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-900">
-        Əlavə olunmuş fayllar (index.html)
-      </span>
-      <button type="button" onclick="toggleAddedFilesDrawer()"
-        class="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
-        Bağla <i class="fa-solid fa-xmark ml-0.5"></i>
-      </button>
-    </div>
-    <div id="addedFilesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto text-xs"></div>
-  </section>
-
-  <!-- Sayt Linki Paneli -->
-  <section class="bg-sky-50/50 border-b border-slate-200 px-4 py-2.5">
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <label for="siteLinkInput" class="font-semibold text-slate-700 shrink-0">
-        <i class="fa-solid fa-link mr-1 text-sky-600"></i> Göndəriləcək Sayt Linki:
-      </label>
-      <input id="siteLinkInput" type="text" placeholder="./index.html"
-        class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500 text-slate-900" />
-      <button type="button" onclick="saveSiteLink()"
-        class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition shrink-0">
-        Linki yadda saxla
-      </button>
-    </div>
-  </section>
-
-  <!-- GitHub Fayl Bağlantı Paneli -->
-  <section class="bg-slate-50 border-b border-slate-200 px-4 py-2.5">
-    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-      <input id="ghOwner" type="text" placeholder="GitHub Owner (istifadəçi/təşkilat)"
-        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <input id="ghRepo" type="text" placeholder="Repo adı"
-        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <input id="ghBranch" type="text" placeholder="Branch (məs: main)"
-        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <input id="ghPath" type="text" placeholder="Fayl yolu (index.html və ya custom-articles.json)"
-        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <input id="ghToken" type="password" placeholder="GitHub Token (ghp_...)"
-        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="saveGitHubConfig()"
-          class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer transition">
-          Yadda saxla
-        </button>
-        <button type="button" onclick="pullFromGitHub()" title="GitHub-dakı faylı oxu"
-          class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
-          <i class="fa-solid fa-rotate"></i>
-        </button>
+  <!-- GitHub & Cloudflare Worker Parametrləri (Token saxlanılmır) -->
+  <section class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Repository Sahibi</label>
+        <input id="ghOwner" type="text" placeholder="məs: yunus-dev"
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Repository Adı</label>
+        <input id="ghRepo" type="text" placeholder="məs: 24newsglobal"
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Branch</label>
+        <input id="ghBranch" type="text" value="main"
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fayl Yolu</label>
+        <input id="ghPath" type="text" value="sites.json"
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cloudflare Worker URL (istəyə bağlı)</label>
+        <input id="workerUrl" type="url" placeholder="https://your-worker.workers.dev"
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
       </div>
     </div>
   </section>
 
-  <!-- Yuxarı Status Sətri -->
-  <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-slate-200"></div>
+  <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b"></div>
 
-  <!-- Əsas Sahə -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
-
-    <!-- Sol Tərəf: Xəbərlər Birbaşa Burada Görsənir -->
-    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[80vh] overflow-y-auto">
-      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
-        <span>Gələn Məlumatlar (<span id="inboxCount">0</span>)</span>
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Sol: Əlavə / Redaktə Formu -->
+    <section class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 h-fit space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h2 id="formHeading" class="text-sm font-bold text-slate-900">Yeni Sayt Əlavə Et</h2>
+        <button id="cancelEditBtn" type="button" onclick="resetForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer">
+          Ləğv et
+        </button>
       </div>
-      <div id="inboxList" class="space-y-2 text-xs"></div>
-    </aside>
 
-    <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
-    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[80vh]">
-      <div class="flex flex-wrap items-center justify-end gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
-            class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Təmizlə
-          </button>
-          <button id="copyBtn" type="button" onclick="copyEditorText()" disabled
-            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-copy mr-1"></i> Kopyala
-          </button>
-          <button id="saveBtn" type="button" onclick="saveCurrentEdits()" disabled
-            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
-          </button>
-          <button id="sendBtn" type="button" onclick="sendCurrentArticle()" disabled
-            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-paper-plane mr-1"></i> Göndər
-          </button>
+      <form id="siteForm" class="space-y-3 text-xs">
+        <input id="editId" type="hidden" />
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Saytın Adı *</label>
+          <input id="siteNameInput" type="text" required placeholder="Məs: 24NEWSGLOBAL"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 outline-none" />
         </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Başlıq *</label>
+          <input id="titleInput" type="text" required placeholder="Sayt və ya xəbər başlığı"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Şəkil URL *</label>
+          <input id="imageUrlInput" type="url" required placeholder="https://.../image.jpg"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Saytın Keçidi (URL) *</label>
+          <input id="urlInput" type="url" required placeholder="https://24newsglobal.com"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kateqoriya *</label>
+          <select id="categoryInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 outline-none bg-white cursor-pointer">
+            <option value="Gündəm">Gündəm</option>
+            <option value="Politics">Politics</option>
+            <option value="Economy">Economy</option>
+            <option value="Technology">Technology</option>
+            <option value="World">World</option>
+            <option value="Sports">Sports</option>
+            <option value="Science">Science</option>
+          </select>
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer transition">
+          <i class="fa-solid fa-check mr-1"></i> Siyahıda Yadda Saxla
+        </button>
+      </form>
+    </section>
+
+    <!-- Sağ: Saytlar Siyahısı -->
+    <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h2 class="text-sm font-bold text-slate-900">
+          Saytlar (<span id="sitesCount">0</span>)
+        </h2>
+        <span id="shaInfo" class="text-[11px] text-slate-500">SHA: hələ oxunmayıb</span>
       </div>
 
-      <textarea id="editJson" spellcheck="false" disabled
-        class="flex-1 w-full min-h-[60vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
-    </main>
-  </div>
+      <div id="sitesList" class="space-y-2.5 max-h-[70vh] overflow-y-auto pr-1"></div>
+    </section>
+  </main>
 
   <script>
-    const DEFAULT_SITE_LINK = './index.html';
-    const TARGET_SITE = 'index.html';
-    const SITE_LINK_KEY = '24news_target_site_link_v1';
-    const APPROVED_KEY = '24news_admin_approved_v1';
-    const GH_CONFIG_KEY = '24news_github_file_config_v1';
-    const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
-    const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
+    const META_KEY = '24news_github_sites_meta_v1'; // Yalnız owner, repo, branch, path, workerUrl (token yoxdur)
 
-    let inboxArticles = [];
-    let selectedId = null;
+    let sitesData = [];
+    let currentRemoteSha = null;
 
-    function normalizeSiteLink(raw) {
-      const val = String(raw || '').trim();
-      if (!val) return DEFAULT_SITE_LINK;
-      if (/^(https?:\/\/|\.{0,2}\/)/i.test(val)) return val;
-      return 'https://' + val;
-    }
-
-    function getSiteLink() {
-      return normalizeSiteLink(localStorage.getItem(SITE_LINK_KEY) || DEFAULT_SITE_LINK);
-    }
-
-    function applySiteLinkUI() {
-      const link = getSiteLink();
-      document.getElementById('siteLinkInput').value = link;
-      const displayEl = document.getElementById('siteDisplayLink');
-      displayEl.href = link;
-      displayEl.textContent = link;
-    }
-
-    function saveSiteLink() {
-      const link = normalizeSiteLink(document.getElementById('siteLinkInput').value);
-      localStorage.setItem(SITE_LINK_KEY, link);
-      applySiteLinkUI();
-      showStatus('ok', `Sayt linki yadda saxlanıldı: ${link}`);
-    }
-
-    function toggleAddedFilesDrawer() {
-      const panel = document.getElementById('addedFilesPanel');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        renderAddedFilesList();
-      }
-    }
-
-    function renderAddedFilesList() {
-      const list = getApprovedList();
-      const box = document.getElementById('addedFilesList');
-      if (!list.length) {
-        box.innerHTML = '<div class="text-slate-500 text-xs py-2">Hələ əlavə olunmuş fayl yoxdur.</div>';
-        return;
-      }
-
-      box.innerHTML = list.map((item) => {
-        const safeId = String(item.id || '').replace(/'/g, "\\'");
-        return `
-          <button type="button" onclick="loadAddedFileToEditor('${safeId}')"
-            class="text-left p-2.5 rounded-lg bg-white hover:bg-amber-100/60 border border-amber-200 transition cursor-pointer">
-            <div class="flex items-center justify-between gap-2 text-[10px] mb-0.5">
-              <span class="font-bold uppercase text-amber-800">${item.category || 'News'}</span>
-              <span class="text-emerald-700 font-semibold">Əlavə olunub</span>
-            </div>
-            <div class="font-semibold text-slate-900 line-clamp-1">${item.title || 'Başlıqsız'}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function loadAddedFileToEditor(id) {
-      const item = getApprovedList().find((x) => String(x.id) === String(id));
-      if (!item) return;
-      selectedId = item.id;
-      document.getElementById('editJson').value = JSON.stringify(item, null, 2);
-      setEditorEnabled(true);
-      showStatus('ok', 'Fayl əlavə olundu — redaktor xanasına yükləndi.');
-    }
-
-    function getGhConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
-        return {
-          site: TARGET_SITE,
-          owner: saved.owner || '',
-          repo: saved.repo || '',
-          branch: saved.branch || 'main',
-          path: saved.path || 'custom-articles.json',
-          token: saved.token || ''
-        };
-      } catch {
-        return {
-          site: TARGET_SITE,
-          owner: '',
-          repo: '',
-          branch: 'main',
-          path: 'custom-articles.json',
-          token: ''
-        };
-      }
-    }
-
-    function loadGhInputs() {
-      const cfg = getGhConfig();
-      document.getElementById('ghOwner').value = cfg.owner;
-      document.getElementById('ghRepo').value = cfg.repo;
-      document.getElementById('ghBranch').value = cfg.branch;
-      document.getElementById('ghPath').value = cfg.path;
-      document.getElementById('ghToken').value = cfg.token;
-    }
-
-    function saveGitHubConfig() {
-      const cfg = {
-        site: TARGET_SITE,
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
-        branch: document.getElementById('ghBranch').value.trim() || 'main',
-        path: document.getElementById('ghPath').value.trim() || 'custom-articles.json',
-        token: document.getElementById('ghToken').value.trim()
-      };
-      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
-      showStatus('ok', `Fayl əlavə olundu — GitHub parametrləri (${TARGET_SITE} → ${cfg.path}) yadda saxlanıldı.`);
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin);
-    }
-
-    function base64ToUtf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function pullFromGitHub() {
-      const cfg = getGhConfig();
-      if (!cfg.owner || !cfg.repo || !cfg.path) {
-        showStatus('err', 'Əvvəlcə GitHub Owner, Repo və Fayl yolunu daxil et.');
-        return;
-      }
-
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
-      const headers = { Accept: 'application/vnd.github+json' };
-      if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
-
-      try {
-        const res = await fetch(apiUrl, { headers, cache: 'no-store' });
-        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
-        const fileData = await res.json();
-        const decoded = base64ToUtf8(fileData.content || '');
-        const parsed = JSON.parse(decoded);
-        const list = Array.isArray(parsed) ? parsed : (parsed.articles || []);
-        localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
-        updateApprovedCount();
-        renderAddedFilesList();
-        showStatus('ok', `Fayl əlavə olundu — GitHub-dakı "${cfg.path}" faylı oxundu (${list.length} xəbər).`);
-      } catch (err) {
-        showStatus('err', `GitHub-dan oxumaq olmadı: ${err.message}`);
-      }
-    }
-
-    async function pushApprovedToGitHub() {
-      const cfg = getGhConfig();
-      if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
-        showStatus('err', 'GitHub-a yazmaq üçün Owner, Repo, Fayl yolu və Token lazımdır.');
-        return;
-      }
-
-      const list = getApprovedList();
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
-      const headers = {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${cfg.token}`,
-        'Content-Type': 'application/json'
-      };
-
-      try {
-        let sha;
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers, cache: 'no-store' });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha;
-        }
-
-        const payload = {
-          message: `Update ${cfg.path} for ${TARGET_SITE}`,
-          content: utf8ToBase64(JSON.stringify(list, null, 2)),
-          branch: cfg.branch,
-          ...(sha ? { sha } : {})
-        };
-
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify(payload)
-        });
-
-        if (!putRes.ok) {
-          const errJson = await putRes.json().catch(() => ({}));
-          throw new Error(errJson.message || `GitHub HTTP ${putRes.status}`);
-        }
-
-        showStatus('ok', `Fayl əlavə olundu — "${cfg.path}" GitHub-da (${TARGET_SITE}) yeniləndi (${list.length} xəbər).`);
-      } catch (err) {
-        showStatus('err', `GitHub-a göndərilmədi: ${err.message}`);
-      }
-    }
-
-    function getApprovedList() {
-      try { return JSON.parse(localStorage.getItem(APPROVED_KEY) || '[]'); } catch { return []; }
-    }
-
-    function saveApprovedArticle(art) {
-      const list = getApprovedList().filter((x) => x.id !== art.id);
-      list.unshift({ ...art, site: TARGET_SITE, sentAt: new Date().toISOString() });
-      localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
-      updateApprovedCount();
-      renderAddedFilesList();
-    }
-
-    function updateApprovedCount() {
-      document.getElementById('approvedCount').textContent = getApprovedList().length;
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showStatus(type, msg) {
-      const el = document.getElementById('statusBar');
-      el.textContent = msg;
-      el.className = `px-4 py-2 text-xs font-medium border-b ${
+      const bar = document.getElementById('statusBar');
+      bar.textContent = msg;
+      bar.className = `px-4 py-2 text-xs font-medium border-b ${
         type === 'ok'
           ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
           : type === 'info'
           ? 'bg-sky-50 border-sky-200 text-sky-800'
           : 'bg-rose-50 border-rose-200 text-rose-800'
       }`;
-      el.classList.remove('hidden');
+      bar.classList.remove('hidden');
     }
 
-    function cleanArticleObject(obj) {
-      const copy = { ...obj };
-      if (typeof copy.title === 'string') {
-        copy.title = copy.title.replace(/\s+/g, ' ').trim();
-      }
-      if (typeof copy.body === 'string') {
-        copy.body = copy.body
-          .replace(/\r\n?/g, '\n')
-          .replace(/&ouml;/g, 'ö')
-          .replace(/&aacute;/g, 'á')
-          .replace(/&eacute;/g, 'é')
-          .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
-          .replace(/This video can not be played\.?/gi, '')
-          .replace(/Materials provided by.*$/gim, '')
-          .replace(/Sign up for our .*newsletter.*$/gim, '')
-          .replace(/\n{3,}/g, '\n\n')
-          .trim();
-      }
-      return copy;
+    function getConfig() {
+      return {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'sites.json',
+        workerUrl: document.getElementById('workerUrl').value.trim()
+      };
     }
 
-    function setInboxArticles(list) {
-      if (!Array.isArray(list)) return;
-      inboxArticles = list;
-      document.getElementById('inboxCount').textContent = inboxArticles.length;
-      renderInboxList();
-      if (!selectedId && inboxArticles.length > 0) {
-        selectArticle(inboxArticles[0].id);
-      }
-    }
-
-    function renderInboxList() {
-      const approvedIds = new Set(getApprovedList().map((x) => String(x.id)));
-      const box = document.getElementById('inboxList');
-      if (!inboxArticles.length) {
-        box.innerHTML = '<div class="text-slate-400 p-4 text-center">Məlumat yoxdur.</div>';
-        return;
-      }
-
-      box.innerHTML = inboxArticles.map((art) => {
-        const isSent = approvedIds.has(String(art.id));
-        const isSel = String(art.id) === String(selectedId);
-        return `
-          <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
-            class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
-              isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
-            }">
-            <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
-              <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
-              ${isSent
-                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Göndərilib</span>'
-                : '<span class="text-slate-500">Aç</span>'}
-            </div>
-            <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setEditorEnabled(enabled) {
-      document.getElementById('editJson').disabled = !enabled;
-      document.getElementById('cleanBtn').disabled = !enabled;
-      document.getElementById('copyBtn').disabled = !enabled;
-      document.getElementById('saveBtn').disabled = !enabled;
-      document.getElementById('sendBtn').disabled = !enabled;
-    }
-
-    function selectArticle(id) {
-      selectedId = id;
-      const art = inboxArticles.find((x) => String(x.id) === String(id));
-      if (!art) return;
-
-      document.getElementById('editJson').value = JSON.stringify(art, null, 2);
-      setEditorEnabled(true);
-      renderInboxList();
-    }
-
-    function cleanCurrentJson() {
-      if (!selectedId) return;
-      const ed = document.getElementById('editJson');
+    function saveMetaConfig() {
       try {
-        const cleaned = cleanArticleObject(JSON.parse(ed.value));
-        ed.value = JSON.stringify(cleaned, null, 2);
-        showStatus('ok', 'Mətn təmizləndi.');
-      } catch (e) {
-        showStatus('err', `JSON xətası: ${e.message}`);
-      }
-    }
-
-    async function copyEditorText() {
-      const val = document.getElementById('editJson').value;
-      if (!val) return;
-      try {
-        await navigator.clipboard.writeText(val);
-        showStatus('ok', 'Mətn kopyalandı.');
-      } catch {
-        const ed = document.getElementById('editJson');
-        ed.select();
-        document.execCommand('copy');
-        showStatus('ok', 'Mətn kopyalandı.');
-      }
-    }
-
-    function saveCurrentEdits() {
-      if (!selectedId) return;
-      const ed = document.getElementById('editJson');
-      try {
-        const parsed = JSON.parse(ed.value);
-        const id = parsed.id || selectedId;
-        const updated = { ...parsed, id, site: TARGET_SITE };
-        inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
-        selectedId = id;
-        ed.value = JSON.stringify(updated, null, 2);
-        renderInboxList();
-        showStatus('ok', 'Yadda saxlandı.');
-      } catch (e) {
-        showStatus('err', `Yadda saxlanmadı — JSON xətası: ${e.message}`);
-      }
-    }
-
-    async function sendCurrentArticle() {
-      if (!selectedId) return;
-
-      const ed = document.getElementById('editJson');
-      let updated;
-      try {
-        updated = JSON.parse(ed.value);
-      } catch (e) {
-        showStatus('err', `Göndərilə bilmədi — JSON xətası: ${e.message}`);
-        return;
-      }
-
-      if (!updated.id) updated.id = selectedId;
-      if (!updated.title || !updated.body) {
-        showStatus('err', '"title" və "body" boş ola bilməz.');
-        return;
-      }
-
-      const siteLink = normalizeSiteLink(document.getElementById('siteLinkInput').value);
-      localStorage.setItem(SITE_LINK_KEY, siteLink);
-      applySiteLinkUI();
-
-      updated.site = TARGET_SITE;
-      updated.targetLink = siteLink;
-      saveApprovedArticle(updated);
-
-      inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
-      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated, site: TARGET_SITE, targetLink: siteLink });
-
-      if (/^https?:\/\//i.test(siteLink)) {
-        try {
-          await fetch(siteLink, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              site: TARGET_SITE,
-              targetLink: siteLink,
-              article: updated
-            })
-          });
-        } catch {}
-      }
-
-      renderInboxList();
-      showStatus('ok', `Fayl əlavə olundu (${siteLink}).`);
-    }
-
-    async function runScraperAndLoad() {
-      const btn = document.getElementById('runScraperBtn');
-      const icon = document.getElementById('scraperBtnIcon');
-      btn.disabled = true;
-      icon.className = 'fa-solid fa-spinner fa-spin mr-1';
-      showStatus('info', 'Scraper işə salındı, məlumatlar yığılır...');
-
-      try {
-        const res = await fetch(SCRAPER_RUNNER_URL, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-        const rawList = Array.isArray(data.articles) ? data.articles : [];
-        const cleanedList = rawList.map(cleanArticleObject);
-        setInboxArticles(cleanedList);
-        bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
-        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə sol xanada görsənir.`);
-      } catch (err) {
-        await loadInboxFile();
-        showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
-      } finally {
-        btn.disabled = false;
-        icon.className = 'fa-solid fa-play mr-1';
-      }
-    }
-
-    async function loadInboxFile() {
-      try {
-        const res = await fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (data.articles || []);
-        const cleanedList = rawList.map(cleanArticleObject);
-        setInboxArticles(cleanedList);
+        localStorage.setItem(META_KEY, JSON.stringify(getConfig()));
       } catch {}
     }
 
-    function importJsonFile(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '[]'));
-          const rawList = Array.isArray(parsed) ? parsed : (parsed.articles || []);
-          const cleanedList = rawList.map(cleanArticleObject);
-          setInboxArticles(cleanedList);
-          showStatus('ok', `Fayl əlavə olundu — "${file.name}" (${cleanedList.length} xəbər).`);
-        } catch (err) {
-          showStatus('err', `JSON xətası: ${err.message}`);
-        }
-      };
-      reader.readAsText(file);
+    function loadMetaConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+        if (saved.owner) document.getElementById('ghOwner').value = saved.owner;
+        if (saved.repo) document.getElementById('ghRepo').value = saved.repo;
+        if (saved.branch) document.getElementById('ghBranch').value = saved.branch;
+        if (saved.path) document.getElementById('ghPath').value = saved.path;
+        if (saved.workerUrl) document.getElementById('workerUrl').value = saved.workerUrl;
+      } catch {}
     }
 
-    function downloadApprovedJson() {
-      const list = getApprovedList();
-      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+    ['ghOwner', 'ghRepo', 'ghBranch', 'ghPath', 'workerUrl'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', saveMetaConfig);
+    });
+
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function normalizeSitesArray(raw) {
+      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw?.sites) ? raw.sites : []);
+      return arr
+        .filter((item) => item && (item.siteName || item.title) && item.url)
+        .map((item, idx) => ({
+          id: item.id || `site-${Date.now()}-${idx}`,
+          siteName: String(item.siteName || item.title || '').trim(),
+          title: String(item.title || item.siteName || '').trim(),
+          imageUrl: String(item.imageUrl || '').trim(),
+          url: String(item.url || '').trim(),
+          category: String(item.category || 'Gündəm').trim(),
+          createdAt: item.createdAt || new Date().toISOString()
+        }))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    }
+
+    function updateShaLabel() {
+      document.getElementById('shaInfo').textContent = currentRemoteSha
+        ? `SHA: ${currentRemoteSha.slice(0, 8)}...`
+        : 'SHA: hələ oxunmayıb';
+    }
+
+    function renderSitesList() {
+      const box = document.getElementById('sitesList');
+      document.getElementById('sitesCount').textContent = sitesData.length;
+
+      if (!sitesData.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 p-6 text-center border border-dashed border-slate-200 rounded-xl">Hələ sayt yoxdur. Sol formadan əlavə edin və ya GitHub-dan oxuyun.</div>';
+        return;
+      }
+
+      box.innerHTML = sitesData.map((s) => `
+        <article class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white">
+          <div class="flex items-start gap-3 min-w-0">
+            ${s.imageUrl
+              ? `<img src="${esc(s.imageUrl)}" alt="${esc(s.siteName)}" class="w-16 h-12 object-cover rounded-lg border border-slate-200 shrink-0" onerror="this.classList.add('hidden')" />`
+              : ''}
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="font-bold text-sky-700">${esc(s.siteName)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${esc(s.category)}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 truncate">${esc(s.title)}</div>
+              <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline block truncate">
+                ${esc(s.url)}
+              </a>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center text-xs">
+            <button type="button" onclick="editSite('${esc(s.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold cursor-pointer">
+              Redaktə
+            </button>
+            <button type="button" onclick="deleteSite('${esc(s.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer">
+              Sil
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('formHeading').textContent = 'Yeni Sayt Əlavə Et';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('siteForm').reset();
+    }
+
+    window.editSite = (id) => {
+      const item = sitesData.find((x) => String(x.id) === String(id));
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('formHeading').textContent = 'Saytı Redaktə Et';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('siteNameInput').value = item.siteName;
+      document.getElementById('titleInput').value = item.title;
+      document.getElementById('imageUrlInput').value = item.imageUrl;
+      document.getElementById('urlInput').value = item.url;
+      document.getElementById('categoryInput').value = item.category;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteSite = (id) => {
+      sitesData = sitesData.filter((x) => String(x.id) !== String(id));
+      renderSitesList();
+      showStatus('info', 'Sayt siyahıdan çıxarıldı. GitHub-a göndərin və ya sites.json yükləyin.');
+    };
+
+    document.getElementById('siteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value.trim();
+      const siteName = document.getElementById('siteNameInput').value.trim();
+      const title = document.getElementById('titleInput').value.trim();
+      const imageUrl = document.getElementById('imageUrlInput').value.trim();
+      const url = document.getElementById('urlInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+
+      if (!siteName || !title || !url) return;
+
+      if (editId) {
+        sitesData = sitesData.map((x) =>
+          String(x.id) === String(editId)
+            ? { ...x, siteName, title, imageUrl, url, category }
+            : x
+        );
+        showStatus('ok', 'Sayt məlumatı yeniləndi.');
+      } else {
+        sitesData.unshift({
+          id: 'site-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          siteName,
+          title,
+          imageUrl,
+          url,
+          category,
+          createdAt: new Date().toISOString()
+        });
+        showStatus('ok', 'Yeni sayt ilk sıraya əlavə olundu.');
+      }
+
+      resetForm();
+      renderSitesList();
+    });
+
+    async function fetchRemoteFileWithSha(cfg) {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(cfg.path)}?ref=${encodeURIComponent(cfg.branch)}`;
+      const res = await fetch(apiUrl, {
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store'
+      });
+
+      if (res.status === 404) {
+        return { sha: null, items: [] };
+      }
+      if (!res.ok) {
+        throw new Error(`GitHub oxuma xətası (HTTP ${res.status})`);
+      }
+
+      const data = await res.json();
+      const decoded = base64ToUtf8(data.content || '');
+      const parsed = JSON.parse(decoded);
+      return {
+        sha: data.sha || null,
+        items: normalizeSitesArray(parsed)
+      };
+    }
+
+    async function loadSitesFromGitHub() {
+      const cfg = getConfig();
+      saveMetaConfig();
+      if (!cfg.owner || !cfg.repo) {
+        showStatus('err', 'GitHub Owner və Repository adını daxil edin.');
+        return;
+      }
+
+      showStatus('info', 'GitHub-dan sites.json oxunur...');
+      try {
+        const remote = await fetchRemoteFileWithSha(cfg);
+        currentRemoteSha = remote.sha;
+        sitesData = remote.items;
+        updateShaLabel();
+        renderSitesList();
+        showStatus('ok', `GitHub-dan ${sitesData.length} sayt oxundu.`);
+      } catch (err) {
+        showStatus('err', err.message);
+      }
+    }
+
+    function mergeWithRemote(remoteItems, localItems) {
+      // Lokal siyahı əsas götürülür (silinmişlər və redaktə olunmuşlar qorunur),
+      // amma başqa yerdə əlavə olunmuş və lokalda olmayan elementlər itmir.
+      const localIds = new Set(localItems.map((x) => String(x.id)));
+      const extraFromRemote = remoteItems.filter((r) => !localIds.has(String(r.id)));
+      return [...localItems, ...extraFromRemote].sort((a, b) =>
+        String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+      );
+    }
+
+    async function pushSitesViaWorker() {
+      const cfg = getConfig();
+      saveMetaConfig();
+
+      if (!cfg.owner || !cfg.repo) {
+        showStatus('err', 'Repository sahibi və adı mütləqdir.');
+        return;
+      }
+      if (!cfg.workerUrl) {
+        showStatus('err', 'Token brauzerdə saxlanılmır. Cloudflare Worker URL daxil edin və ya "sites.json Yüklə" ilə əl ilə yükləyin.');
+        return;
+      }
+
+      showStatus('info', 'Mövcud sites.json və SHA oxunur, dəyişikliklər birləşdirilir...');
+      try {
+        const remote = await fetchRemoteFileWithSha(cfg);
+        currentRemoteSha = remote.sha;
+        updateShaLabel();
+
+        const merged = mergeWithRemote(remote.items, sitesData);
+        sitesData = merged;
+        renderSitesList();
+
+        const res = await fetch(cfg.workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            owner: cfg.owner,
+            repo: cfg.repo,
+            branch: cfg.branch,
+            path: cfg.path,
+            sha: currentRemoteSha,
+            message: `Update ${cfg.path} from 24NEWSGLOBAL admin`,
+            content: JSON.stringify(merged, null, 2)
+          })
+        });
+
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || result.success === false) {
+          throw new Error(result.error || result.message || `Worker HTTP ${res.status}`);
+        }
+
+        if (result.sha) {
+          currentRemoteSha = result.sha;
+          updateShaLabel();
+        }
+        showStatus('ok', `Dəyişikliklər ${cfg.path} faylına birləşdirilib GitHub-a göndərildi.`);
+      } catch (err) {
+        showStatus('err', `Göndəriş alınmadı: ${err.message}. Alternativ olaraq "sites.json Yüklə" düyməsi ilə endirib GitHub-a yükləyin.`);
+      }
+    }
+
+    function downloadSitesJson() {
+      const cfg = getConfig();
+      const fileName = (cfg.path || 'sites.json').split('/').pop() || 'sites.json';
+      const jsonText = JSON.stringify(sitesData, null, 2);
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'custom-articles.json';
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
+      showStatus('ok', `${fileName} kompüterə yükləndi. GitHub repozitoriyasına yükləyə bilərsiniz.`);
     }
 
-    bus.onmessage = (ev) => {
-      const data = ev.data?.payload || ev.data;
-      if (Array.isArray(data)) setInboxArticles(data.map(cleanArticleObject));
-      else if (Array.isArray(data?.articles)) setInboxArticles(data.articles.map(cleanArticleObject));
-    };
-
-    applySiteLinkUI();
-    loadGhInputs();
-    updateApprovedCount();
-    renderAddedFilesList();
-    loadInboxFile();
+    loadMetaConfig();
+    renderSitesList();
+    updateShaLabel();
   </script>
 </body>
 </html>
