@@ -3,320 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — Məlumat Yüklə və Yaddaş</title>
+  <title>Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
     body {
+      margin: 0;
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
-      background-color: #ffffff;
-      color: #0f172a;
+      overflow-x: hidden;
+      background: #ffffff;
+      color: #18181b;
     }
-    textarea {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    .invite-line-group {
+      position: relative;
+      border-bottom: 1px solid #e4e4e7;
+      transition: border-color 0.2s ease;
+    }
+
+    .invite-line-group:focus-within {
+      border-bottom-color: #18181b;
+    }
+
+    .invite-line-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #71717a;
+      margin-bottom: 2px;
+    }
+
+    .invite-line-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 4px 0 7px 0;
+      font-size: 13px;
+      color: #18181b;
     }
   </style>
 </head>
-<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-white text-zinc-900">
 
-  <!-- Üst Panel -->
-  <header class="bg-white border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
-        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
-      </div>
-      <div class="font-bold text-base text-slate-900">
-        24NEWS<span class="text-emerald-600">GLOBAL</span> — Yükləmə və Yaddaş
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 text-xs">
-      <a href="./admin.html"
-        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-semibold text-slate-700 transition">
-        <i class="fa-solid fa-arrow-left mr-1"></i> Admin Panel
-      </a>
-      <a id="openSiteLink" href="https://24newsglobal.com" target="_blank"
-        class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 font-semibold text-sky-700 transition">
-        <i class="fa-solid fa-globe mr-1"></i> Sayta Bax
-      </a>
+  <header class="sticky top-0 z-30 bg-white/95 border-b border-zinc-200/80">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3.5 flex items-center justify-end">
+      <button id="pageSwitchBtn" type="button"
+        class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
+        <i id="pageSwitchIcon" class="fa-solid fa-folder-open"></i>
+        <span id="pageSwitchLabel">Yüklənənlər</span>
+      </button>
     </div>
   </header>
 
-  <div id="statusBar" class="hidden px-5 py-2.5 text-xs font-medium border-b"></div>
+  <main id="uploadPage" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+    <div id="statusMsg" class="hidden text-xs font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-xl px-4 py-2.5"></div>
 
-  <!-- Əsas Sahə: Sol Yaddaş (Sayt + Göndərilənlər), Sağ Yükləmə -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
+    <form id="articleForm" class="space-y-4">
+      <input type="hidden" id="editId" />
 
-    <!-- Yaddaş Mərkəzi: Göndərilmiş Sayt və Nə Göndərilib -->
-    <aside class="lg:col-span-5 bg-slate-50/70 border-r border-slate-200 p-4 flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
-
-      <!-- 1. Göndərilmiş Sayt Yaddaşı -->
-      <section class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
-            <i class="fa-solid fa-earth-americas mr-1 text-sky-600"></i> Göndərilən Sayt
-          </span>
-          <span id="activeSiteBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-            24newsglobal.com
-          </span>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="siteInput" type="text" placeholder="Məsələn: https://24newsglobal.com"
-            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 text-xs outline-none bg-white text-slate-900" />
-          <button type="button" onclick="saveTargetSite()"
-            class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer transition shrink-0">
-            Yadda Saxla
+      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-8 space-y-5 shadow-2xs">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+          <h2 id="formTitle" class="font-bold text-sm text-zinc-900">Yükləmə</h2>
+          <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer">
+            Ləğv et
           </button>
         </div>
 
-        <div id="savedSitesList" class="flex flex-wrap gap-1.5 pt-1"></div>
-      </section>
+        <div class="space-y-4">
+          <div class="invite-line-group">
+            <label for="titleInput" class="invite-line-label">Başlıq</label>
+            <input id="titleInput" type="text" required class="invite-line-input font-medium" />
+          </div>
 
-      <!-- 2. Yaddaşda Qalan Göndərilmiş Məqalələr -->
-      <section class="bg-white border border-slate-200 rounded-xl p-3.5 flex-1 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
-            <i class="fa-solid fa-clock-rotate-left mr-1 text-emerald-600"></i> Nə Göndərilib (<span id="sentCount">0</span>)
-          </span>
-          <button type="button" onclick="downloadCustomJson()"
-            class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer transition">
-            <i class="fa-solid fa-download mr-1"></i> JSON Endir
-          </button>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="invite-line-group">
+              <label for="categoryInput" class="invite-line-label">Kateqoriya</label>
+              <select id="categoryInput" class="invite-line-input cursor-pointer">
+                <option value="Gündəm">Gündəm</option>
+                <option value="Technology">Technology</option>
+                <option value="Economy">Economy</option>
+                <option value="Sports">Sports</option>
+                <option value="Politics">Politics</option>
+                <option value="World">World</option>
+                <option value="Science">Science</option>
+              </select>
+            </div>
 
-        <div id="sentHistoryList" class="space-y-2 text-xs overflow-y-auto pr-1"></div>
-      </section>
-    </aside>
+            <div class="invite-line-group">
+              <label for="dateInput" class="invite-line-label">Tarix</label>
+              <input id="dateInput" type="text" class="invite-line-input" />
+            </div>
+          </div>
 
-    <!-- Sağ Tərəf: Hazır Məlumat Yükləmə -->
-    <main class="lg:col-span-7 p-5 flex flex-col gap-4 bg-white max-h-[85vh]">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
-            <i class="fa-regular fa-folder-open mr-1"></i> JSON Fayl Seç
-            <input type="file" accept=".json" onchange="loadJsonFile(event)" class="hidden" />
+          <div class="invite-line-group">
+            <label for="mediaInput" class="invite-line-label">Şəkil / Embed</label>
+            <div class="flex items-end gap-2">
+              <textarea id="mediaInput" rows="2" class="invite-line-input flex-1 min-w-0 resize-none"></textarea>
+              <label class="px-2.5 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-800 cursor-pointer shrink-0 transition mb-1.5">
+                <i class="fa-solid fa-image mr-1"></i> Seç
+                <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer pt-1">
+            <input id="headlineInput" type="checkbox" class="rounded accent-zinc-900 w-4 h-4" />
+            <span>Hero</span>
           </label>
-          <button type="button" onclick="clearBox()"
-            class="px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-rose-700 font-medium cursor-pointer transition">
-            <i class="fa-regular fa-trash-can mr-1"></i> Xananı Təmizlə
-          </button>
+        </div>
+      </section>
+
+      <section class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xs">
+        <div class="invite-line-group">
+          <label for="bodyInput" class="invite-line-label">Mətn</label>
+          <textarea id="bodyInput" rows="5" required class="invite-line-input resize-none leading-relaxed"></textarea>
         </div>
 
-        <button type="button" onclick="sendToSite()"
-          class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition">
-          <i class="fa-solid fa-paper-plane mr-1"></i> Sayta Göndər və Yadda Saxla
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 text-xs font-bold transition cursor-pointer shadow-2xs">
+          Yadda saxla
         </button>
-      </div>
+      </section>
+    </form>
+  </main>
 
-      <textarea id="jsonInput" spellcheck="false"
-        placeholder="Hazır JSON obyektini {...} və ya siyahısını [...] bura yapışdır — göndərildikcə yaddaşa əlavə olunacaq..."
-        class="flex-1 w-full min-h-[58vh] bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none"></textarea>
-    </main>
-  </div>
+  <section id="uploadedPage" class="hidden flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
+      <div id="articlesList" class="space-y-3"></div>
+    </div>
+  </section>
 
   <script>
-    const READY_KEY = '24news_admin_approved_v1';
-    const TARGET_SITE_KEY = '24news_target_site_v1';
-    const SAVED_SITES_KEY = '24news_saved_sites_v1';
-    const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
+    const STORAGE_KEY = 'single_site_articles_v1';
+    const MAX_HERO_COUNT = 5;
 
-    function normalizeUrl(raw) {
-      const val = String(raw || '').trim();
-      if (!val) return 'https://24newsglobal.com';
-      if (/^https?:\/\//i.test(val)) return val;
-      return 'https://' + val;
+    let articles = [];
+    let activePage = 'upload';
+
+    const esc = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    function showNotice(text) {
+      const el = document.getElementById('statusMsg');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(window._msgTimer);
+      window._msgTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
-    function getTargetSite() {
-      return normalizeUrl(localStorage.getItem(TARGET_SITE_KEY) || 'https://24newsglobal.com');
+    function sanitizeEmbed(html) {
+      const raw = String(html || '').trim();
+      if (!raw) return '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = raw;
+      tpl.content.querySelectorAll('script').forEach((el) => el.remove());
+      tpl.content.querySelectorAll('*').forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return tpl.innerHTML;
     }
 
-    function getSavedSites() {
+    function renderMediaHtml(mediaValue) {
+      const val = String(mediaValue || '').trim();
+      if (!val) return '';
+
+      const isHtmlEmbed = /<[^>]+>/.test(val);
+      if (isHtmlEmbed) {
+        const safeEmbed = sanitizeEmbed(val);
+        return safeEmbed
+          ? `<div class="rounded-xl overflow-hidden border border-zinc-200 bg-white p-2 max-w-sm">${safeEmbed}</div>`
+          : '';
+      }
+
+      const isImageUrlOrData =
+        /^data:image\//i.test(val) ||
+        /^https?:\/\//i.test(val) ||
+        /^(\.\/|\.\.\/|\/)?[\w./-]+\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(val);
+
+      if (isImageUrlOrData) {
+        return `<img src="${esc(val)}" alt="" class="w-44 h-28 object-cover rounded-xl border border-zinc-200" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'text-[11px] text-zinc-500',textContent:'Şəkil açıla bilmədi'}))" />`;
+      }
+
+      return '';
+    }
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(String(reader.result || ''));
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function enforceHeroLimit(list, targetId, wantsHero) {
+      const updated = list.map((item, idx) => ({
+        ...item,
+        heroOrder: typeof item.heroOrder === 'number' ? item.heroOrder : idx + 1,
+        isHeadline: item.id === targetId ? Boolean(wantsHero) : Boolean(item.isHeadline)
+      }));
+
+      if (!wantsHero) return updated;
+
+      const targetItem = updated.find((item) => item.id === targetId);
+      if (targetItem) targetItem.heroOrder = Date.now();
+
+      const heroes = updated.filter((item) => Boolean(item.isHeadline));
+      if (heroes.length > MAX_HERO_COUNT) {
+        heroes.sort((a, b) => (a.heroOrder || 0) - (b.heroOrder || 0));
+        const removeCount = heroes.length - MAX_HERO_COUNT;
+        const oldestHeroIds = new Set(heroes.slice(0, removeCount).map((item) => item.id));
+        return updated.filter((item) => !oldestHeroIds.has(item.id));
+      }
+
+      return updated;
+    }
+
+    function setPage(page) {
+      activePage = page;
+      const uploadEl = document.getElementById('uploadPage');
+      const uploadedEl = document.getElementById('uploadedPage');
+      const labelEl = document.getElementById('pageSwitchLabel');
+      const iconEl = document.getElementById('pageSwitchIcon');
+
+      if (activePage === 'uploaded') {
+        uploadEl.classList.add('hidden');
+        uploadedEl.classList.remove('hidden');
+        labelEl.textContent = 'Yükləmə';
+        iconEl.className = 'fa-solid fa-pen-to-square';
+        renderArticles();
+      } else {
+        uploadedEl.classList.add('hidden');
+        uploadEl.classList.remove('hidden');
+        labelEl.textContent = 'Yüklənənlər';
+        iconEl.className = 'fa-solid fa-folder-open';
+      }
+    }
+
+    function loadArticles() {
       try {
-        const list = JSON.parse(localStorage.getItem(SAVED_SITES_KEY) || '[]');
-        return Array.isArray(list) && list.length ? list : ['https://24newsglobal.com'];
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        articles = Array.isArray(raw) ? raw : [];
       } catch {
-        return ['https://24newsglobal.com'];
+        articles = [];
       }
     }
 
-    function renderSiteMemory() {
-      const active = getTargetSite();
-      const sites = getSavedSites();
-      document.getElementById('siteInput').value = active;
-      document.getElementById('openSiteLink').href = active;
-
+    function saveArticles() {
       try {
-        const host = new URL(active).host;
-        document.getElementById('activeSiteBadge').textContent = host || active;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+        return true;
       } catch {
-        document.getElementById('activeSiteBadge').textContent = active;
+        showNotice('Brauzer yaddaşı (localStorage) dolub.');
+        return false;
       }
-
-      const box = document.getElementById('savedSitesList');
-      box.innerHTML = sites.map((s) => {
-        const isCurrent = s === active;
-        const safe = s.replace(/'/g, "\\'");
-        return `
-          <button type="button" onclick="selectSavedSite('${safe}')"
-            class="px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition ${
-              isCurrent
-                ? 'bg-sky-600 text-white border-sky-600'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-            }">
-            ${s}
-          </button>
-        `;
-      }).join('');
     }
 
-    function saveTargetSite() {
-      const normalized = normalizeUrl(document.getElementById('siteInput').value);
-      localStorage.setItem(TARGET_SITE_KEY, normalized);
-
-      const sites = getSavedSites();
-      if (!sites.includes(normalized)) {
-        sites.unshift(normalized);
-        localStorage.setItem(SAVED_SITES_KEY, JSON.stringify(sites));
-      }
-
-      renderSiteMemory();
-      showStatus('ok', `Göndəriləcək sayt yadda saxlanıldı: ${normalized}`);
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'Yükləmə';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('articleForm').reset();
     }
 
-    function selectSavedSite(siteUrl) {
-      const normalized = normalizeUrl(siteUrl);
-      localStorage.setItem(TARGET_SITE_KEY, normalized);
-      renderSiteMemory();
-      showStatus('ok', `Aktiv sayt seçildi: ${normalized}`);
-    }
+    function renderArticles() {
+      const box = document.getElementById('articlesList');
 
-    function getSentList() {
-      try { return JSON.parse(localStorage.getItem(READY_KEY) || '[]'); } catch { return []; }
-    }
-
-    function setSentList(list) {
-      localStorage.setItem(READY_KEY, JSON.stringify(list));
-      renderSentHistory();
-    }
-
-    function renderSentHistory() {
-      const list = getSentList();
-      document.getElementById('sentCount').textContent = list.length;
-      const box = document.getElementById('sentHistoryList');
-
-      if (!list.length) {
-        box.innerHTML = '<div class="text-slate-400 p-4 text-center">Hələ heç nə göndərilməyib.</div>';
+      if (!articles.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500 border-b border-zinc-200">Yüklənmiş məlumat yoxdur.</div>`;
         return;
       }
 
-      box.innerHTML = list.map((item) => {
-        const timeStr = item.sentAt
-          ? new Date(item.sentAt).toLocaleString('az-AZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-          : '';
+      const ordered = [...articles].sort((a, b) => Number(Boolean(b.isHeadline)) - Number(Boolean(a.isHeadline)));
+
+      box.innerHTML = ordered.map((a) => {
+        const statusText = a.isHeadline ? 'hero' : 'yazı';
+        const rawMedia = a.media || a.imageUrl || a.embedCode || '';
+        const mediaHtml = renderMediaHtml(rawMedia);
         return `
-          <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[10px]">
-              <span class="font-bold uppercase text-emerald-700">
-                <i class="fa-solid fa-check mr-0.5"></i> ${item.category || 'News'}
-              </span>
-              <span class="text-slate-400">${timeStr}</span>
+          <div class="p-4 rounded-xl bg-white border border-zinc-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-900 font-semibold">${statusText}</span>
+                <span class="text-zinc-700 font-medium">${esc(a.category)}</span>
+                <span class="text-zinc-500">${esc(a.date || '')}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="editArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-900 text-xs font-semibold cursor-pointer">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteArticle('${esc(a.id)}')"
+                  class="px-3 py-1 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-semibold cursor-pointer">
+                  Sil
+                </button>
+              </div>
             </div>
-            <div class="font-semibold text-slate-900 line-clamp-2">${item.title || 'Başlıqsız'}</div>
-            ${item.targetSite ? `<div class="text-[10px] text-sky-700 truncate">${item.targetSite}</div>` : ''}
+
+            <div class="text-sm font-bold text-zinc-900 border-b border-zinc-200 pb-1.5">${esc(a.title)}</div>
+
+            ${mediaHtml}
+
+            <div class="text-xs text-zinc-700 whitespace-pre-line leading-relaxed border-b border-zinc-200/80 pb-2">${esc(a.body)}</div>
           </div>
         `;
       }).join('');
     }
 
-    function showStatus(type, msg) {
-      const el = document.getElementById('statusBar');
-      el.textContent = msg;
-      el.className = `px-5 py-2.5 text-xs font-medium border-b ${
-        type === 'ok'
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-          : 'bg-rose-50 border-rose-200 text-rose-800'
-      }`;
-      el.classList.remove('hidden');
-    }
-
-    function clearBox() {
-      document.getElementById('jsonInput').value = '';
-    }
-
-    function loadJsonFile(ev) {
-      const file = ev.target.files?.[0];
+    document.getElementById('imageFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('jsonInput').value = String(reader.result || '');
-        showStatus('ok', `"${file.name}" xanaya yükləndi. İndi "Sayta Göndər və Yadda Saxla" düyməsini bas.`);
-      };
-      reader.readAsText(file);
-    }
-
-    function sendToSite() {
-      const raw = document.getElementById('jsonInput').value.trim();
-      if (!raw) {
-        showStatus('err', 'Xana boşdur — hazır JSON yapışdır və ya fayl seç.');
-        return;
-      }
-
-      let parsed;
       try {
-        parsed = JSON.parse(raw);
-      } catch (e) {
-        showStatus('err', `JSON xətası: ${e.message}`);
+        const compressedDataUrl = await compressImageFile(file);
+        document.getElementById('mediaInput').value = compressedDataUrl;
+      } catch {
+        showNotice('Şəkil oxuna bilmədi.');
+      }
+      e.target.value = '';
+    };
+
+    window.editArticle = (id) => {
+      const item = articles.find((a) => a.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('formTitle').textContent = 'Redaktə';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('titleInput').value = item.title || '';
+      document.getElementById('categoryInput').value = item.category || 'Gündəm';
+      document.getElementById('dateInput').value = item.date || '';
+      document.getElementById('mediaInput').value = item.media || item.imageUrl || item.embedCode || '';
+      document.getElementById('bodyInput').value = item.body || '';
+      document.getElementById('headlineInput').checked = Boolean(item.isHeadline);
+      setPage('upload');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteArticle = (id) => {
+      articles = articles.filter((a) => a.id !== id);
+      saveArticles();
+      renderArticles();
+    };
+
+    document.getElementById('pageSwitchBtn').onclick = () => {
+      setPage(activePage === 'upload' ? 'uploaded' : 'upload');
+    };
+
+    document.getElementById('cancelEditBtn').onclick = resetForm;
+
+    document.getElementById('articleForm').onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value.trim();
+      const title = document.getElementById('titleInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const date = document.getElementById('dateInput').value.trim() ||
+        new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const media = document.getElementById('mediaInput').value.trim();
+      const body = document.getElementById('bodyInput').value.trim();
+      const isHeadline = document.getElementById('headlineInput').checked;
+
+      if (!title || !body) return;
+
+      const prevArticles = [...articles];
+
+      if (editId) {
+        articles = articles.map((a) =>
+          a.id === editId ? { ...a, title, category, date, media, imageUrl: '', embedCode: '', body, isHeadline } : a
+        );
+        articles = enforceHeroLimit(articles, editId, isHeadline);
+      } else {
+        const newId = 'art-' + Date.now();
+        articles.unshift({
+          id: newId,
+          title,
+          category,
+          date,
+          media,
+          body,
+          isHeadline,
+          heroOrder: isHeadline ? Date.now() : 0
+        });
+        articles = enforceHeroLimit(articles, newId, isHeadline);
+      }
+
+      if (!saveArticles()) {
+        articles = prevArticles;
         return;
       }
 
-      const incoming = Array.isArray(parsed) ? parsed : [parsed];
-      const valid = incoming.filter((item) => item && item.title && item.body);
+      renderArticles();
+      resetForm();
+      setPage('uploaded');
+    };
 
-      if (!valid.length) {
-        showStatus('err', 'Məqalədə "title" və "body" sahələri olmalıdır.');
-        return;
-      }
-
-      const targetSite = getTargetSite();
-      const current = getSentList();
-      const map = new Map(current.map((x) => [String(x.id || x.slug || x.title), x]));
-
-      for (const art of valid) {
-        const id = art.id || ('art-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
-        const record = {
-          ...art,
-          id,
-          targetSite,
-          sentAt: new Date().toISOString()
-        };
-        map.set(String(id), record);
-        bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: record, targetSite });
-      }
-
-      const nextList = [...map.values()].sort((a, b) =>
-        String(b.sentAt || '').localeCompare(String(a.sentAt || ''))
-      );
-
-      setSentList(nextList);
-      document.getElementById('jsonInput').value = '';
-      showStatus('ok', `${valid.length} məqalə "${targetSite}" üçün yaddaşa əlavə olundu. Cəmi göndərilən: ${nextList.length}`);
-    }
-
-    function downloadCustomJson() {
-      const list = getSentList();
-      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'custom-articles.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    renderSiteMemory();
-    renderSentHistory();
+    loadArticles();
+    renderArticles();
   </script>
 </body>
 </html>
