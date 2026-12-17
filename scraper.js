@@ -13,9 +13,17 @@ const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_INBOX_API_URL = (process.env.ADMIN_INBOX_API_URL || '').trim();
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 2);
-const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
+const RAW_MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 2);
+const MAX_AGE_DAYS = Number.isFinite(RAW_MAX_AGE_DAYS)
+  ? Math.min(Math.max(Math.floor(RAW_MAX_AGE_DAYS), 1), 2)
+  : 2;
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
+
+const MONTHS_AZ = [
+  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+  'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
+];
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -111,6 +119,53 @@ function slugifyTitle(title = '', id = '') {
   return `${replaced || 'news'}-${shortId}`;
 }
 
+function getDayKey(dateInput) {
+  const d = typeof dateInput === 'number' ? new Date(dateInput) : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(d);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  return (year && month && day) ? `${year}-${month}-${day}` : '';
+}
+
+function getAllowedDayKeys(maxDays = 2) {
+  const todayKey = getDayKey(Date.now());
+  const [y, m, d] = todayKey.split('-').map(Number);
+  const baseUtcNoon = Date.UTC(y, m - 1, d, 12, 0, 0);
+  const keys = [];
+
+  for (let i = 0; i < maxDays; i++) {
+    const td = new Date(baseUtcNoon - i * 24 * 60 * 60 * 1000);
+    const yy = td.getUTCFullYear();
+    const mm = String(td.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(td.getUTCDate()).padStart(2, '0');
+    keys.push(`${yy}-${mm}-${dd}`);
+  }
+
+  return keys;
+}
+
+function formatAzDayLabel(dayKey) {
+  const [, m, d] = String(dayKey || '').split('-').map(Number);
+  if (!m || !d) return dayKey;
+  return `${d} ${MONTHS_AZ[m - 1] || m}`;
+}
+
+function isWithinAllowedDays(dateInput, allowedDaySet) {
+  if (!dateInput) return true;
+  const parsedMs = typeof dateInput === 'number' ? dateInput : Date.parse(dateInput);
+  if (Number.isNaN(parsedMs)) return true;
+  const maxFutureMs = Date.now() + 2 * 60 * 60 * 1000;
+  if (parsedMs > maxFutureMs) return false;
+  return allowedDaySet.has(getDayKey(parsedMs));
+}
+
 function parseFeedItems(xmlText = '', feedUrl = '') {
   const rssBlocks = [...xmlText.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
   const atomBlocks = [...xmlText.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)];
@@ -144,14 +199,6 @@ function parseFeedItems(xmlText = '', feedUrl = '') {
       return { title, link, feedText, pubDate };
     })
     .filter((x) => x.title && x.link);
-}
-
-function isWithinMaxAge(dateStr, cutoffMs) {
-  if (!dateStr) return true;
-  const parsedMs = Date.parse(dateStr);
-  if (Number.isNaN(parsedMs)) return true;
-  const maxFutureMs = Date.now() + 2 * 60 * 60 * 1000;
-  return parsedMs >= cutoffMs && parsedMs <= maxFutureMs;
 }
 
 async function fetchTextWithTimeout(url, timeoutMs = 15000) {
@@ -240,6 +287,59 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
+function extractArticlesFromInbox(inboxData) {
+  if (Array.isArray(inboxData)) return inboxData;
+  if (!inboxData || typeof inboxData !== 'object') return [];
+  if (Array.isArray(inboxData.articles)) return inboxData.articles;
+
+  if (inboxData.fayl && typeof inboxData.fayl === 'object') {
+    const items = [];
+    for (const categoriesObj of Object.values(inboxData.fayl)) {
+      if (!categoriesObj || typeof categoriesObj !== 'object') continue;
+      for (const list of Object.values(categoriesObj)) {
+        if (Array.isArray(list)) items.push(...list);
+      }
+    }
+    return items;
+  }
+
+  return [];
+}
+
+function buildGroupedFayl(articles, allowedDayList) {
+  const fayl = {};
+  const dayGroups = new Map();
+
+  for (const art of articles) {
+    const ts = parseTimestamp(art.publishedAt || art.date);
+    const dayKey = ts ? getDayKey(ts) : allowedDayList[0];
+    if (!allowedDayList.includes(dayKey)) continue;
+
+    if (!dayGroups.has(dayKey)) {
+      dayGroups.set(dayKey, {});
+    }
+    const cat = decodeEntities(art.category || 'Top Stories') || 'Top Stories';
+    const dayBucket = dayGroups.get(dayKey);
+    if (!dayBucket[cat]) {
+      dayBucket[cat] = [];
+    }
+    dayBucket[cat].push(art);
+  }
+
+  let totalCount = 0;
+  for (const dayKey of allowedDayList) {
+    if (!dayGroups.has(dayKey)) continue;
+    const dayLabel = formatAzDayLabel(dayKey);
+    const categoriesObj = dayGroups.get(dayKey);
+    fayl[dayLabel] = categoriesObj;
+    for (const list of Object.values(categoriesObj)) {
+      totalCount += list.length;
+    }
+  }
+
+  return { fayl, totalCount };
+}
+
 function formatDate(dateStr) {
   const d = dateStr ? new Date(dateStr) : new Date();
   if (Number.isNaN(d.getTime())) {
@@ -253,16 +353,20 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-// Qovluq yaratmadan birbaşa admin panelin oxuyacağı fayla və/və ya endpoint-ə göndərir
-async function sendToAdminPanel(articles) {
+// Qovluq yaratmadan JSON içində "fayl" -> "gün" -> "kateqoriya" strukturu ilə saxlayır
+async function sendToAdminPanel(articles, allowedDayList) {
+  const { fayl, totalCount } = buildGroupedFayl(articles, allowedDayList);
+
   const payload = {
     updatedAt: new Date().toISOString(),
-    count: articles.length,
-    articles
+    maxDays: MAX_AGE_DAYS,
+    days: allowedDayList.map(formatAzDayLabel),
+    count: totalCount,
+    fayl
   };
 
   fs.writeFileSync(ADMIN_INBOX_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  console.log(`[ADMIN] ${articles.length} məqalə birbaşa "${ADMIN_INBOX_PATH}" faylına ötürüldü (yeni qovluq yaradılmadı).`);
+  console.log(`[ADMIN] ${totalCount} məqalə (${payload.days.join(', ')}) "${ADMIN_INBOX_PATH}" faylının "fayl" bölməsinə yazıldı.`);
 
   if (ADMIN_INBOX_API_URL) {
     try {
@@ -314,13 +418,15 @@ function generateDynamicSitemap(allArticles) {
 
 async function run() {
   const nowMs = Date.now();
-  const cutoffMs = nowMs - MAX_AGE_MS;
+  const allowedDayList = getAllowedDayKeys(MAX_AGE_DAYS);
+  const allowedDaySet = new Set(allowedDayList);
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingInbox = readJsonSafe(ADMIN_INBOX_PATH, { articles: [] });
-  const existingArticles = Array.isArray(existingInbox)
-    ? existingInbox
-    : (Array.isArray(existingInbox?.articles) ? existingInbox.articles : []);
+  const existingInbox = readJsonSafe(ADMIN_INBOX_PATH, {});
+  const existingArticles = extractArticlesFromInbox(existingInbox).filter((art) => {
+    const ts = parseTimestamp(art.publishedAt || art.date);
+    return ts > 0 && isWithinAllowedDays(ts, allowedDaySet);
+  });
 
   const seenLinks = new Set(
     existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
@@ -340,7 +446,7 @@ async function run() {
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
       const recentItems = parseFeedItems(xml, site.rss)
-        .filter((item) => isWithinMaxAge(item.pubDate, cutoffMs))
+        .filter((item) => isWithinAllowedDays(item.pubDate, allowedDaySet))
         .slice(0, MAX_ITEMS_PER_SITE);
 
       for (let idx = 0; idx < recentItems.length; idx++) {
@@ -350,7 +456,7 @@ async function run() {
 
         const apiData = await enrichWithRenderApi(item.link);
         const rawDate = apiData?.head?.published_time || item.pubDate;
-        if (!isWithinMaxAge(rawDate, cutoffMs)) continue;
+        if (!isWithinAllowedDays(rawDate, allowedDaySet)) continue;
 
         const direct = await extractDirectFromWebpage(item.link);
         const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
@@ -401,7 +507,7 @@ async function run() {
     (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
   );
 
-  await sendToAdminPanel(sortedArticles);
+  await sendToAdminPanel(sortedArticles, allowedDayList);
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -423,7 +529,7 @@ async function run() {
     });
 
   generateDynamicSitemap([...customArticles, ...sortedArticles]);
-  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window). Sent to admin panel: ${sortedArticles.length}`);
+  console.log(`Added ${addedCount} articles (${allowedDayList.map(formatAzDayLabel).join(', ')}). Total in JSON: ${sortedArticles.length}`);
 }
 
 run();
