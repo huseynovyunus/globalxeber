@@ -29,10 +29,17 @@
         <div class="font-bold text-base leading-none text-slate-900">
           24NEWS<span class="text-sky-600">GLOBAL</span> Admin
         </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">
+          İşçi sayt: <a href="https://24newsglobal.com" target="_blank" class="font-semibold text-sky-700 hover:underline">24newsglobal.com</a>
+        </div>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-xs">
+      <button id="addedFilesBtn" type="button" onclick="toggleAddedFilesDrawer()"
+        class="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold cursor-pointer transition">
+        <i class="fa-solid fa-folder-plus mr-1"></i> Əlavə olunmuş fayllar (<span id="approvedCount">0</span>)
+      </button>
       <button id="runScraperBtn" type="button" onclick="runScraperAndLoad()"
         class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition">
         <i id="scraperBtnIcon" class="fa-solid fa-play mr-1"></i> Scraper-i İşə Sal
@@ -41,20 +48,65 @@
         <i class="fa-regular fa-folder-open mr-1"></i> JSON Seç
         <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
       </label>
+      <button type="button" onclick="pushApprovedToGitHub()"
+        class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer transition">
+        <i class="fa-brands fa-github mr-1"></i> GitHub-a Göndər
+      </button>
       <button type="button" onclick="downloadApprovedJson()"
         class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-download mr-1"></i> Təsdiqlənmiş JSON (<span id="approvedCount">0</span>)
+        <i class="fa-solid fa-download mr-1"></i> JSON Endir
       </button>
     </div>
   </header>
 
+  <!-- Yuxarı Açılan Panel: Əlavə Olunmuş Fayllar -->
+  <section id="addedFilesPanel" class="hidden bg-amber-50/60 border-b border-amber-200 px-4 py-3">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-900">
+        Əlavə olunmuş fayllar (24newsglobal.com)
+      </span>
+      <button type="button" onclick="toggleAddedFilesDrawer()"
+        class="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+        Bağla <i class="fa-solid fa-xmark ml-0.5"></i>
+      </button>
+    </div>
+    <div id="addedFilesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto text-xs"></div>
+  </section>
+
+  <!-- GitHub Fayl Bağlantı Paneli -->
+  <section class="bg-slate-50 border-b border-slate-200 px-4 py-2.5">
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+      <input id="ghOwner" type="text" placeholder="GitHub Owner (istifadəçi/təşkilat)"
+        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      <input id="ghRepo" type="text" placeholder="Repo adı"
+        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      <input id="ghBranch" type="text" placeholder="Branch (məs: main)"
+        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      <input id="ghPath" type="text" placeholder="Fayl yolu (custom-articles.json)"
+        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      <input id="ghToken" type="password" placeholder="GitHub Token (ghp_...)"
+        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="saveGitHubConfig()"
+          class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer transition">
+          Yadda saxla
+        </button>
+        <button type="button" onclick="pullFromGitHub()" title="GitHub-dakı faylı oxu"
+          class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Yuxarı Status Sətri -->
   <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-slate-200"></div>
 
   <!-- Əsas Sahə -->
   <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
 
     <!-- Sol Tərəf: Xəbərlər Birbaşa Burada Görsənir -->
-    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[86vh] overflow-y-auto">
+    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[82vh] overflow-y-auto">
       <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
         <span>Gələn Məlumatlar (<span id="inboxCount">0</span>)</span>
       </div>
@@ -62,13 +114,9 @@
     </aside>
 
     <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
-    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[86vh]">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-        <span id="blockedTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-          <i class="fa-solid fa-lock mr-1"></i> Göndərildi & Bloklandı
-        </span>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs ml-auto">
+    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[82vh]">
+      <div class="flex flex-wrap items-center justify-end gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
           <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
             class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-medium disabled:opacity-40 cursor-pointer transition">
             <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Təmizlə
@@ -81,35 +129,203 @@
             class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
             <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
           </button>
-          <button id="sendBlockBtn" type="button" onclick="sendAndBlockCurrent()" disabled
+          <button id="sendBtn" type="button" onclick="sendCurrentArticle()" disabled
             class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-paper-plane mr-1"></i> Göndər və Blokla
+            <i class="fa-solid fa-paper-plane mr-1"></i> Göndər
           </button>
         </div>
       </div>
 
       <textarea id="editJson" spellcheck="false" disabled
-        class="flex-1 w-full min-h-[66vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
+        class="flex-1 w-full min-h-[62vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
     </main>
   </div>
 
   <script>
-    const BLOCKED_KEY = '24news_admin_blocked_ids_v1';
+    const TARGET_SITE = '24newsglobal.com';
     const APPROVED_KEY = '24news_admin_approved_v1';
+    const GH_CONFIG_KEY = '24news_github_file_config_v1';
     const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
     const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
     let inboxArticles = [];
     let selectedId = null;
 
-    function getBlockedSet() {
-      try { return new Set(JSON.parse(localStorage.getItem(BLOCKED_KEY) || '[]')); } catch { return new Set(); }
+    function toggleAddedFilesDrawer() {
+      const panel = document.getElementById('addedFilesPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderAddedFilesList();
+      }
     }
 
-    function addBlockedId(id) {
-      const set = getBlockedSet();
-      set.add(String(id));
-      localStorage.setItem(BLOCKED_KEY, JSON.stringify([...set]));
+    function renderAddedFilesList() {
+      const list = getApprovedList();
+      const box = document.getElementById('addedFilesList');
+      if (!list.length) {
+        box.innerHTML = '<div class="text-slate-500 text-xs py-2">Hələ əlavə olunmuş fayl yoxdur.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map((item) => {
+        const safeId = String(item.id || '').replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="loadAddedFileToEditor('${safeId}')"
+            class="text-left p-2.5 rounded-lg bg-white hover:bg-amber-100/60 border border-amber-200 transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2 text-[10px] mb-0.5">
+              <span class="font-bold uppercase text-amber-800">${item.category || 'News'}</span>
+              <span class="text-emerald-700 font-semibold">Əlavə olunub</span>
+            </div>
+            <div class="font-semibold text-slate-900 line-clamp-1">${item.title || 'Başlıqsız'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadAddedFileToEditor(id) {
+      const item = getApprovedList().find((x) => String(x.id) === String(id));
+      if (!item) return;
+      selectedId = item.id;
+      document.getElementById('editJson').value = JSON.stringify(item, null, 2);
+      setEditorEnabled(true);
+      showStatus('ok', 'Fayl əlavə olundu — redaktor xanasına yükləndi.');
+    }
+
+    function getGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        return {
+          site: TARGET_SITE,
+          owner: saved.owner || '',
+          repo: saved.repo || '',
+          branch: saved.branch || 'main',
+          path: saved.path || 'custom-articles.json',
+          token: saved.token || ''
+        };
+      } catch {
+        return {
+          site: TARGET_SITE,
+          owner: '',
+          repo: '',
+          branch: 'main',
+          path: 'custom-articles.json',
+          token: ''
+        };
+      }
+    }
+
+    function loadGhInputs() {
+      const cfg = getGhConfig();
+      document.getElementById('ghOwner').value = cfg.owner;
+      document.getElementById('ghRepo').value = cfg.repo;
+      document.getElementById('ghBranch').value = cfg.branch;
+      document.getElementById('ghPath').value = cfg.path;
+      document.getElementById('ghToken').value = cfg.token;
+    }
+
+    function saveGitHubConfig() {
+      const cfg = {
+        site: TARGET_SITE,
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'custom-articles.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      showStatus('ok', `Fayl əlavə olundu — GitHub parametrləri (${TARGET_SITE} → ${cfg.path}) yadda saxlanıldı.`);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function pullFromGitHub() {
+      const cfg = getGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path) {
+        showStatus('err', 'Əvvəlcə GitHub Owner, Repo və Fayl yolunu daxil et.');
+        return;
+      }
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+      const headers = { Accept: 'application/vnd.github+json' };
+      if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+
+      try {
+        const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+        const fileData = await res.json();
+        const decoded = base64ToUtf8(fileData.content || '');
+        const parsed = JSON.parse(decoded);
+        const list = Array.isArray(parsed) ? parsed : (parsed.articles || []);
+        localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
+        updateApprovedCount();
+        renderAddedFilesList();
+        showStatus('ok', `Fayl əlavə olundu — GitHub-dakı "${cfg.path}" faylı oxundu (${list.length} xəbər).`);
+      } catch (err) {
+        showStatus('err', `GitHub-dan oxumaq olmadı: ${err.message}`);
+      }
+    }
+
+    async function pushApprovedToGitHub() {
+      const cfg = getGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+        showStatus('err', 'GitHub-a yazmaq üçün Owner, Repo, Fayl yolu və Token lazımdır.');
+        return;
+      }
+
+      const list = getApprovedList();
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        let sha;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const payload = {
+          message: `Update ${cfg.path} for ${TARGET_SITE}`,
+          content: utf8ToBase64(JSON.stringify(list, null, 2)),
+          branch: cfg.branch,
+          ...(sha ? { sha } : {})
+        };
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `GitHub HTTP ${putRes.status}`);
+        }
+
+        showStatus('ok', `Fayl əlavə olundu — "${cfg.path}" GitHub-da (${TARGET_SITE}) yeniləndi (${list.length} xəbər).`);
+      } catch (err) {
+        showStatus('err', `GitHub-a göndərilmədi: ${err.message}`);
+      }
     }
 
     function getApprovedList() {
@@ -118,9 +334,10 @@
 
     function saveApprovedArticle(art) {
       const list = getApprovedList().filter((x) => x.id !== art.id);
-      list.unshift({ ...art, sentAt: new Date().toISOString() });
+      list.unshift({ ...art, site: TARGET_SITE, sentAt: new Date().toISOString() });
       localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
       updateApprovedCount();
+      renderAddedFilesList();
     }
 
     function updateApprovedCount() {
@@ -172,7 +389,7 @@
     }
 
     function renderInboxList() {
-      const blocked = getBlockedSet();
+      const approvedIds = new Set(getApprovedList().map((x) => String(x.id)));
       const box = document.getElementById('inboxList');
       if (!inboxArticles.length) {
         box.innerHTML = '<div class="text-slate-400 p-4 text-center">Məlumat yoxdur.</div>';
@@ -180,17 +397,17 @@
       }
 
       box.innerHTML = inboxArticles.map((art) => {
-        const isBlocked = blocked.has(String(art.id));
+        const isSent = approvedIds.has(String(art.id));
         const isSel = String(art.id) === String(selectedId);
         return `
           <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
             class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
               isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
-            } ${isBlocked ? 'opacity-65' : ''}">
+            }">
             <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
               <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
-              ${isBlocked
-                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-lock"></i> Bloklandı</span>'
+              ${isSent
+                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Göndərilib</span>'
                 : '<span class="text-slate-500">Aç</span>'}
             </div>
             <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
@@ -199,13 +416,12 @@
       }).join('');
     }
 
-    function setEditorButtonsState(isBlocked) {
-      document.getElementById('editJson').disabled = isBlocked;
-      document.getElementById('cleanBtn').disabled = isBlocked;
-      document.getElementById('saveBtn').disabled = isBlocked;
-      document.getElementById('sendBlockBtn').disabled = isBlocked;
-      document.getElementById('copyBtn').disabled = false;
-      document.getElementById('blockedTag').classList.toggle('hidden', !isBlocked);
+    function setEditorEnabled(enabled) {
+      document.getElementById('editJson').disabled = !enabled;
+      document.getElementById('cleanBtn').disabled = !enabled;
+      document.getElementById('copyBtn').disabled = !enabled;
+      document.getElementById('saveBtn').disabled = !enabled;
+      document.getElementById('sendBtn').disabled = !enabled;
     }
 
     function selectArticle(id) {
@@ -213,18 +429,13 @@
       const art = inboxArticles.find((x) => String(x.id) === String(id));
       if (!art) return;
 
-      const isBlocked = getBlockedSet().has(String(art.id));
       document.getElementById('editJson').value = JSON.stringify(art, null, 2);
-      setEditorButtonsState(isBlocked);
+      setEditorEnabled(true);
       renderInboxList();
-
-      if (isBlocked) {
-        showStatus('ok', 'Bu xəbər bloklanıb — təkrar düzəliş və göndəriş bağlıdır.');
-      }
     }
 
     function cleanCurrentJson() {
-      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      if (!selectedId) return;
       const ed = document.getElementById('editJson');
       try {
         const cleaned = cleanArticleObject(JSON.parse(ed.value));
@@ -250,12 +461,12 @@
     }
 
     function saveCurrentEdits() {
-      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      if (!selectedId) return;
       const ed = document.getElementById('editJson');
       try {
         const parsed = JSON.parse(ed.value);
         const id = parsed.id || selectedId;
-        const updated = { ...parsed, id };
+        const updated = { ...parsed, id, site: TARGET_SITE };
         inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
         selectedId = id;
         ed.value = JSON.stringify(updated, null, 2);
@@ -266,12 +477,8 @@
       }
     }
 
-    function sendAndBlockCurrent() {
+    function sendCurrentArticle() {
       if (!selectedId) return;
-      if (getBlockedSet().has(String(selectedId))) {
-        showStatus('err', 'Bu xəbər artıq bloklanıb.');
-        return;
-      }
 
       const ed = document.getElementById('editJson');
       let updated;
@@ -288,14 +495,14 @@
         return;
       }
 
+      updated.site = TARGET_SITE;
       saveApprovedArticle(updated);
-      addBlockedId(updated.id);
 
       inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
-      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated });
+      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated, site: TARGET_SITE });
 
-      selectArticle(updated.id);
-      showStatus('ok', 'Göndərildi və bloklandı.');
+      renderInboxList();
+      showStatus('ok', 'Fayl əlavə olundu.');
     }
 
     async function runScraperAndLoad() {
@@ -346,7 +553,7 @@
           const rawList = Array.isArray(parsed) ? parsed : (parsed.articles || []);
           const cleanedList = rawList.map(cleanArticleObject);
           setInboxArticles(cleanedList);
-          showStatus('ok', `"${file.name}" yükləndi (${cleanedList.length} xəbər).`);
+          showStatus('ok', `Fayl əlavə olundu — "${file.name}" (${cleanedList.length} xəbər).`);
         } catch (err) {
           showStatus('err', `JSON xətası: ${err.message}`);
         }
@@ -371,7 +578,9 @@
       else if (Array.isArray(data?.articles)) setInboxArticles(data.articles.map(cleanArticleObject));
     };
 
+    loadGhInputs();
     updateApprovedCount();
+    renderAddedFilesList();
     loadInboxFile();
   </script>
 </body>
