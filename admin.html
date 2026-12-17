@@ -39,7 +39,6 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-xs">
-      <!-- Baxış Dəyişdirici Düymələr -->
       <button id="tabInboxBtn" type="button" onclick="switchView('inbox')"
         class="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer transition">
         <i class="fa-solid fa-inbox mr-1"></i> Gələnlər (<span id="inboxCount">0</span>)
@@ -71,20 +70,36 @@
   <!-- Əsas Sahə -->
   <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
 
-    <!-- Sol Tərəf: Tarixə Görə Ayrılmış Xəbərlər -->
+    <!-- Sol Tərəf: Tarixə Görə Ayrılmış Xəbərlər + Sol Sil Düyməsi -->
     <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-3 max-h-[82vh] overflow-y-auto">
-      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
-        <span id="sidebarTitle">Gələn Məlumatlar</span>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="sidebarTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Gələn Məlumatlar</span>
+        <button id="deleteBtnLeft" type="button" onclick="deleteCurrentArticle()" disabled
+          class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-[11px] font-semibold disabled:opacity-40 cursor-pointer transition">
+          <i class="fa-regular fa-trash-can mr-1"></i> Seçiləni Sil
+        </button>
       </div>
       <div id="articleList" class="space-y-4 text-xs"></div>
     </aside>
 
-    <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
+    <!-- Sağ Tərəf: Seçim Düymələri, Təmizlə və Yekə Mətn Xanası -->
     <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[82vh]">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-        <span id="readyTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <i class="fa-solid fa-check mr-1"></i> Hazır Qutudadır
-        </span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <!-- 2 Seçim Düyməsi -->
+          <button id="selectAllFileBtn" type="button" onclick="selectWholeFile()" disabled
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-file-code mr-1 text-sky-600"></i> Faylı Seç
+          </button>
+          <button id="selectBodyBtn" type="button" onclick="selectBodyOnly()" disabled
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-solid fa-align-left mr-1 text-indigo-600"></i> İçini Seç
+          </button>
+
+          <span id="readyTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-check mr-1"></i> Hazır Qutudadır
+          </span>
+        </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs ml-auto">
           <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
@@ -98,10 +113,6 @@
           <button id="saveBtn" type="button" onclick="saveCurrentEdits()" disabled
             class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
             <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
-          </button>
-          <button id="deleteBtn" type="button" onclick="deleteCurrentArticle()" disabled
-            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-trash-can mr-1"></i> Sil
           </button>
           <button id="markReadyBtn" type="button" onclick="moveCurrentToReady()" disabled
             class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
@@ -126,6 +137,7 @@
   </footer>
 
   <script>
+    const INBOX_KEY = '24news_admin_inbox_v1';
     const READY_KEY = '24news_admin_approved_v1';
     const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
     const DELETE_ARTICLE_URL = 'http://127.0.0.1:3099/delete-article';
@@ -135,12 +147,29 @@
     let currentView = 'inbox'; // 'inbox' | 'ready'
     let selectedId = null;
 
+    function loadSavedInbox() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(INBOX_KEY) || 'null');
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveInboxToStorage(list) {
+      try {
+        localStorage.setItem(INBOX_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
     function getReadyList() {
       try { return JSON.parse(localStorage.getItem(READY_KEY) || '[]'); } catch { return []; }
     }
 
     function setReadyList(list) {
-      localStorage.setItem(READY_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(READY_KEY, JSON.stringify(list));
+      } catch {}
       updateCounts();
     }
 
@@ -170,13 +199,18 @@
       if (typeof copy.body === 'string') {
         copy.body = copy.body
           .replace(/\r\n?/g, '\n')
-          .replace(/&ouml;/g, 'ö')
-          .replace(/&aacute;/g, 'á')
-          .replace(/&eacute;/g, 'é')
+          .replace(/&ouml;/gi, 'ö')
+          .replace(/&aacute;/gi, 'á')
+          .replace(/&eacute;/gi, 'é')
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&amp;/gi, '&')
+          .replace(/\s*,\s*external\s*:/gi, ':')
           .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
           .replace(/This video can not be played\.?/gi, '')
           .replace(/Materials provided by.*$/gim, '')
           .replace(/Sign up for our .*newsletter.*$/gim, '')
+          .replace(/\s+([.,;:!?])/g, '$1')
+          .replace(/[ \t]{2,}/g, ' ')
           .replace(/\n{3,}/g, '\n\n')
           .trim();
       }
@@ -234,6 +268,7 @@
     function setInboxArticles(list) {
       if (!Array.isArray(list)) return;
       inboxArticles = list;
+      saveInboxToStorage(inboxArticles);
       updateCounts();
       if (currentView === 'inbox') {
         renderList();
@@ -264,19 +299,26 @@
       box.innerHTML = sortedGroups.map((grp) => {
         const itemsHtml = grp.items.map((art) => {
           const isSel = String(art.id) === String(selectedId);
+          const safeId = String(art.id).replace(/'/g, "\\'");
           return `
-            <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
-              class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
-                isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
-              }">
-              <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
-                <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
-                ${currentView === 'ready'
-                  ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Hazır</span>'
-                  : '<span class="text-slate-500">Aç</span>'}
-              </div>
-              <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
-            </button>
+            <div class="flex items-start gap-1.5">
+              <button type="button" onclick="deleteArticleById('${safeId}')" title="Bu faylı tam sil"
+                class="mt-1 px-2 py-1.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition shrink-0">
+                <i class="fa-regular fa-trash-can text-[11px]"></i>
+              </button>
+              <button type="button" onclick="selectArticle('${safeId}')"
+                class="flex-1 text-left p-2.5 rounded-lg border cursor-pointer transition ${
+                  isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+                }">
+                <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
+                  <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
+                  ${currentView === 'ready'
+                    ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Hazır</span>'
+                    : '<span class="text-slate-500">Aç</span>'}
+                </div>
+                <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
+              </button>
+            </div>
           `;
         }).join('');
 
@@ -296,10 +338,12 @@
 
     function setEditorButtonsState(hasSelection, isInReady) {
       document.getElementById('editJson').disabled = !hasSelection;
+      document.getElementById('selectAllFileBtn').disabled = !hasSelection;
+      document.getElementById('selectBodyBtn').disabled = !hasSelection;
       document.getElementById('cleanBtn').disabled = !hasSelection;
       document.getElementById('copyBtn').disabled = !hasSelection;
       document.getElementById('saveBtn').disabled = !hasSelection;
-      document.getElementById('deleteBtn').disabled = !hasSelection;
+      document.getElementById('deleteBtnLeft').disabled = !hasSelection;
       document.getElementById('markReadyBtn').disabled = !hasSelection || isInReady;
       document.getElementById('readyTag').classList.toggle('hidden', !isInReady);
     }
@@ -315,26 +359,84 @@
       renderList();
     }
 
+    // 1-ci düymə: faylın özünü (tam JSON məzmununu) seçir
+    function selectWholeFile() {
+      const ed = document.getElementById('editJson');
+      if (!ed.value) return;
+      ed.focus();
+      ed.select();
+      showStatus('info', 'Bütün fayl seçildi.');
+    }
+
+    // 2-ci düymə: faylın içərisini ("body" sahəsini) seçir
+    function selectBodyOnly() {
+      const ed = document.getElementById('editJson');
+      if (!ed.value) return;
+      const keyToken = '"body": "';
+      const startIdx = ed.value.indexOf(keyToken);
+      if (startIdx === -1) {
+        ed.focus();
+        ed.select();
+        return;
+      }
+      const valueStart = startIdx + keyToken.length;
+      let i = valueStart;
+      let escaped = false;
+      while (i < ed.value.length) {
+        const ch = ed.value[i];
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          break;
+        }
+        i++;
+      }
+      ed.focus();
+      ed.setSelectionRange(valueStart, i);
+      showStatus('info', 'Məqalənin içi (body) seçildi.');
+    }
+
     function cleanCurrentJson() {
       if (!selectedId) return;
       const ed = document.getElementById('editJson');
+      if (!ed.value.trim()) return;
       try {
-        const cleaned = cleanArticleObject(JSON.parse(ed.value));
-        ed.value = JSON.stringify(cleaned, null, 2);
-        showStatus('ok', 'Mətn təmizləndi.');
+        const parsed = JSON.parse(ed.value);
+        const cleaned = cleanArticleObject(parsed);
+        const id = cleaned.id || selectedId;
+        const updated = { ...cleaned, id };
+
+        ed.value = JSON.stringify(updated, null, 2);
+
+        if (currentView === 'ready') {
+          const list = getReadyList().map((x) => (String(x.id) === String(selectedId) ? updated : x));
+          setReadyList(list);
+        } else {
+          inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+          saveInboxToStorage(inboxArticles);
+        }
+
+        selectedId = id;
+        renderList();
+        showStatus('ok', 'Mətn təmizləndi və yadda saxlandı.');
       } catch (e) {
-        showStatus('err', `JSON xətası: ${e.message}`);
+        showStatus('err', `Təmizləmək olmadı — JSON xətası: ${e.message}`);
       }
     }
 
     async function copyEditorText() {
-      const val = document.getElementById('editJson').value;
-      if (!val) return;
+      const ed = document.getElementById('editJson');
+      if (!ed.value) return;
+      const start = ed.selectionStart;
+      const end = ed.selectionEnd;
+      const textToCopy = (start !== end) ? ed.value.substring(start, end) : ed.value;
+
       try {
-        await navigator.clipboard.writeText(val);
-        showStatus('ok', 'Mətn kopyalandı.');
+        await navigator.clipboard.writeText(textToCopy);
+        showStatus('ok', start !== end ? 'Seçilmiş hissə kopyalandı.' : 'Mətn kopyalandı.');
       } catch {
-        const ed = document.getElementById('editJson');
         ed.select();
         document.execCommand('copy');
         showStatus('ok', 'Mətn kopyalandı.');
@@ -354,6 +456,7 @@
           setReadyList(list);
         } else {
           inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+          saveInboxToStorage(inboxArticles);
         }
 
         selectedId = id;
@@ -365,9 +468,8 @@
       }
     }
 
-    async function deleteCurrentArticle() {
-      if (!selectedId) return;
-      const targetId = String(selectedId);
+    async function deleteArticleById(id) {
+      const targetId = String(id);
       const sourceView = currentView;
 
       if (sourceView === 'ready') {
@@ -375,11 +477,15 @@
         setReadyList(updatedReady);
       } else {
         inboxArticles = inboxArticles.filter((x) => String(x.id) !== targetId);
+        saveInboxToStorage(inboxArticles);
       }
 
-      selectedId = null;
-      document.getElementById('editJson').value = '';
-      setEditorButtonsState(false, false);
+      if (String(selectedId) === targetId) {
+        selectedId = null;
+        document.getElementById('editJson').value = '';
+        setEditorButtonsState(false, false);
+      }
+
       updateCounts();
       renderList();
 
@@ -396,6 +502,11 @@
       }
 
       showStatus('ok', 'Seçilmiş fayl/məqalə tam silindi.');
+    }
+
+    function deleteCurrentArticle() {
+      if (!selectedId) return;
+      deleteArticleById(selectedId);
     }
 
     function moveCurrentToReady() {
@@ -421,6 +532,7 @@
       setReadyList(readyList);
 
       inboxArticles = inboxArticles.filter((x) => String(x.id) !== String(selectedId));
+      saveInboxToStorage(inboxArticles);
       selectedId = null;
       ed.value = '';
       setEditorButtonsState(false, false);
@@ -450,7 +562,7 @@
         bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
         showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə gətirildi.`);
       } catch (err) {
-        await loadInboxFile();
+        await loadInboxFile(true);
         showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
       } finally {
         btn.disabled = false;
@@ -458,7 +570,17 @@
       }
     }
 
-    async function loadInboxFile() {
+    async function loadInboxFile(forceFetch = false) {
+      if (!forceFetch) {
+        const cached = loadSavedInbox();
+        if (cached && cached.length > 0) {
+          inboxArticles = cached;
+          updateCounts();
+          renderList();
+          return;
+        }
+      }
+
       try {
         const res = await fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
