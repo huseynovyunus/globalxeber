@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — Məlumat Yüklə</title>
+  <title>24NEWSGLOBAL — Məlumat Yüklə və Yaddaş</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
@@ -19,14 +19,14 @@
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Sadə Üst Panel -->
-  <header class="bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+  <!-- Üst Panel -->
+  <header class="bg-white border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
         <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
       </div>
       <div class="font-bold text-base text-slate-900">
-        24NEWS<span class="text-emerald-600">GLOBAL</span> — Yükləmə Paneli
+        24NEWS<span class="text-emerald-600">GLOBAL</span> — Yükləmə və Yaddaş
       </div>
     </div>
 
@@ -35,7 +35,7 @@
         class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-semibold text-slate-700 transition">
         <i class="fa-solid fa-arrow-left mr-1"></i> Admin Panel
       </a>
-      <a href="./index.html" target="_blank"
+      <a id="openSiteLink" href="https://24newsglobal.com" target="_blank"
         class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 font-semibold text-sky-700 transition">
         <i class="fa-solid fa-globe mr-1"></i> Sayta Bax
       </a>
@@ -44,53 +44,190 @@
 
   <div id="statusBar" class="hidden px-5 py-2.5 text-xs font-medium border-b"></div>
 
-  <!-- Tək və Təmiz Yükləmə Sahəsi -->
-  <main class="flex-1 max-w-4xl w-full mx-auto p-5 flex flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
-          <i class="fa-regular fa-folder-open mr-1"></i> JSON Fayl Seç
-          <input type="file" accept=".json" onchange="loadJsonFile(event)" class="hidden" />
-        </label>
-        <button type="button" onclick="clearBox()"
-          class="px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-rose-700 font-medium cursor-pointer transition">
-          <i class="fa-regular fa-trash-can mr-1"></i> Xananı Təmizlə
-        </button>
-      </div>
+  <!-- Əsas Sahə: Sol Yaddaş (Sayt + Göndərilənlər), Sağ Yükləmə -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
+    <!-- Yaddaş Mərkəzi: Göndərilmiş Sayt və Nə Göndərilib -->
+    <aside class="lg:col-span-5 bg-slate-50/70 border-r border-slate-200 p-4 flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
+
+      <!-- 1. Göndərilmiş Sayt Yaddaşı -->
+      <section class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
+            <i class="fa-solid fa-earth-americas mr-1 text-sky-600"></i> Göndərilən Sayt
+          </span>
+          <span id="activeSiteBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+            24newsglobal.com
+          </span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="siteInput" type="text" placeholder="Məsələn: https://24newsglobal.com"
+            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 text-xs outline-none bg-white text-slate-900" />
+          <button type="button" onclick="saveTargetSite()"
+            class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer transition shrink-0">
+            Yadda Saxla
+          </button>
+        </div>
+
+        <div id="savedSitesList" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </section>
+
+      <!-- 2. Yaddaşda Qalan Göndərilmiş Məqalələr -->
+      <section class="bg-white border border-slate-200 rounded-xl p-3.5 flex-1 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
+            <i class="fa-solid fa-clock-rotate-left mr-1 text-emerald-600"></i> Nə Göndərilib (<span id="sentCount">0</span>)
+          </span>
+          <button type="button" onclick="downloadCustomJson()"
+            class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer transition">
+            <i class="fa-solid fa-download mr-1"></i> JSON Endir
+          </button>
+        </div>
+
+        <div id="sentHistoryList" class="space-y-2 text-xs overflow-y-auto pr-1"></div>
+      </section>
+    </aside>
+
+    <!-- Sağ Tərəf: Hazır Məlumat Yükləmə -->
+    <main class="lg:col-span-7 p-5 flex flex-col gap-4 bg-white max-h-[85vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
+            <i class="fa-regular fa-folder-open mr-1"></i> JSON Fayl Seç
+            <input type="file" accept=".json" onchange="loadJsonFile(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="clearBox()"
+            class="px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-rose-700 font-medium cursor-pointer transition">
+            <i class="fa-regular fa-trash-can mr-1"></i> Xananı Təmizlə
+          </button>
+        </div>
+
         <button type="button" onclick="sendToSite()"
-          class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
-          <i class="fa-solid fa-paper-plane mr-1"></i> Sayta Göndər
-        </button>
-        <button type="button" onclick="downloadCustomJson()"
-          class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer transition">
-          <i class="fa-solid fa-download mr-1"></i> custom-articles.json Endir
+          class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition">
+          <i class="fa-solid fa-paper-plane mr-1"></i> Sayta Göndər və Yadda Saxla
         </button>
       </div>
-    </div>
 
-    <textarea id="jsonInput" spellcheck="false"
-      placeholder='Hazır JSON obyektini {...} və ya siyahısını [...] bura yapışdır...'
-      class="flex-1 w-full min-h-[60vh] bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none"></textarea>
-
-    <div class="text-xs text-slate-500 flex items-center justify-between">
-      <span>Saytda olan hazır məqalələr: <strong id="siteCount" class="text-slate-900">0</strong></span>
-      <span class="text-slate-400">GitHub Pages üçün "custom-articles.json Endir" edib repoya yükləyə bilərsən.</span>
-    </div>
-  </main>
+      <textarea id="jsonInput" spellcheck="false"
+        placeholder='Hazır JSON obyektini {...} və ya siyahısını [...] bura yapışdır — göndərildikcə yaddaşa əlavə olunacaq...'
+        class="flex-1 w-full min-h-[58vh] bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none"></textarea>
+    </main>
+  </div>
 
   <script>
     const READY_KEY = '24news_admin_approved_v1';
+    const TARGET_SITE_KEY = '24news_target_site_v1';
+    const SAVED_SITES_KEY = '24news_saved_sites_v1';
     const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
-    function getSiteList() {
+    function normalizeUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return 'https://24newsglobal.com';
+      if (/^https?:\/\//i.test(val)) return val;
+      return 'https://' + val;
+    }
+
+    function getTargetSite() {
+      return normalizeUrl(localStorage.getItem(TARGET_SITE_KEY) || 'https://24newsglobal.com');
+    }
+
+    function getSavedSites() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SAVED_SITES_KEY) || '[]');
+        return Array.isArray(list) && list.length ? list : ['https://24newsglobal.com'];
+      } catch {
+        return ['https://24newsglobal.com'];
+      }
+    }
+
+    function renderSiteMemory() {
+      const active = getTargetSite();
+      const sites = getSavedSites();
+      document.getElementById('siteInput').value = active;
+      document.getElementById('openSiteLink').href = active;
+
+      try {
+        const host = new URL(active).host;
+        document.getElementById('activeSiteBadge').textContent = host || active;
+      } catch {
+        document.getElementById('activeSiteBadge').textContent = active;
+      }
+
+      const box = document.getElementById('savedSitesList');
+      box.innerHTML = sites.map((s) => {
+        const isCurrent = s === active;
+        const safe = s.replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="selectSavedSite('${safe}')"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition ${
+              isCurrent
+                ? 'bg-sky-600 text-white border-sky-600'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+            }">
+            ${s}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function saveTargetSite() {
+      const normalized = normalizeUrl(document.getElementById('siteInput').value);
+      localStorage.setItem(TARGET_SITE_KEY, normalized);
+
+      const sites = getSavedSites();
+      if (!sites.includes(normalized)) {
+        sites.unshift(normalized);
+        localStorage.setItem(SAVED_SITES_KEY, JSON.stringify(sites));
+      }
+
+      renderSiteMemory();
+      showStatus('ok', `Göndəriləcək sayt yadda saxlanıldı: ${normalized}`);
+    }
+
+    function selectSavedSite(siteUrl) {
+      const normalized = normalizeUrl(siteUrl);
+      localStorage.setItem(TARGET_SITE_KEY, normalized);
+      renderSiteMemory();
+      showStatus('ok', `Aktiv sayt seçildi: ${normalized}`);
+    }
+
+    function getSentList() {
       try { return JSON.parse(localStorage.getItem(READY_KEY) || '[]'); } catch { return []; }
     }
 
-    function setSiteList(list) {
+    function setSentList(list) {
       localStorage.setItem(READY_KEY, JSON.stringify(list));
-      document.getElementById('siteCount').textContent = list.length;
+      renderSentHistory();
+    }
+
+    function renderSentHistory() {
+      const list = getSentList();
+      document.getElementById('sentCount').textContent = list.length;
+      const box = document.getElementById('sentHistoryList');
+
+      if (!list.length) {
+        box.innerHTML = '<div class="text-slate-400 p-4 text-center">Hələ heç nə göndərilməyib.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map((item) => {
+        const timeStr = item.sentAt
+          ? new Date(item.sentAt).toLocaleString('az-AZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+          : '';
+        return `
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-bold uppercase text-emerald-700">
+                <i class="fa-solid fa-check mr-0.5"></i> ${item.category || 'News'}
+              </span>
+              <span class="text-slate-400">${timeStr}</span>
+            </div>
+            <div class="font-semibold text-slate-900 line-clamp-2">${item.title || 'Başlıqsız'}</div>
+            ${item.targetSite ? `<div class="text-[10px] text-sky-700 truncate">${item.targetSite}</div>` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function showStatus(type, msg) {
@@ -114,7 +251,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         document.getElementById('jsonInput').value = String(reader.result || '');
-        showStatus('ok', `"${file.name}" xanaya yükləndi. İndi "Sayta Göndər" düyməsini bas.`);
+        showStatus('ok', `"${file.name}" xanaya yükləndi. İndi "Sayta Göndər və Yadda Saxla" düyməsini bas.`);
       };
       reader.readAsText(file);
     }
@@ -142,23 +279,33 @@
         return;
       }
 
-      const current = getSiteList();
+      const targetSite = getTargetSite();
+      const current = getSentList();
       const map = new Map(current.map((x) => [String(x.id || x.slug || x.title), x]));
 
       for (const art of valid) {
-        if (!art.id) art.id = 'art-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-        map.set(String(art.id), { ...art, sentAt: new Date().toISOString() });
-        bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: art });
+        const id = art.id || ('art-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+        const record = {
+          ...art,
+          id,
+          targetSite,
+          sentAt: new Date().toISOString()
+        };
+        map.set(String(id), record);
+        bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: record, targetSite });
       }
 
-      const nextList = [...map.values()];
-      setSiteList(nextList);
+      const nextList = [...map.values()].sort((a, b) =>
+        String(b.sentAt || '').localeCompare(String(a.sentAt || ''))
+      );
+
+      setSentList(nextList);
       document.getElementById('jsonInput').value = '';
-      showStatus('ok', `${valid.length} məqalə sayta göndərildi! Cəmi hazır məqalə: ${nextList.length}`);
+      showStatus('ok', `${valid.length} məqalə "${targetSite}" üçün yaddaşa əlavə olundu. Cəmi göndərilən: ${nextList.length}`);
     }
 
     function downloadCustomJson() {
-      const list = getSiteList();
+      const list = getSentList();
       const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -168,7 +315,8 @@
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById('siteCount').textContent = getSiteList().length;
+    renderSiteMemory();
+    renderSentHistory();
   </script>
 </body>
 </html>
