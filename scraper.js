@@ -4,8 +4,7 @@ const { execSync } = require('child_process');
 
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
-const CATEGORY_DIR = path.join(ROOT_DIR, 'categories');
-const ARCHIVE_ROOT_DIR = path.join(ROOT_DIR, 'globalxəbər');
+const DOCS_ROOT_DIR = path.join(ROOT_DIR, 'sənədlər');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
@@ -129,9 +128,9 @@ function categoryToSlug(category = 'Top Stories') {
 function formatDateFolder(dateStr) {
   const d = dateStr ? new Date(dateStr) : new Date();
   const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
-  const monthName = AZ_MONTHS[validDate.getMonth()];
   const day = validDate.getDate();
-  return `${monthName}${day}`; // Məs: dekabr16
+  const monthName = AZ_MONTHS[validDate.getMonth()];
+  return `${day}${monthName}`; // Məs: 15dekabr
 }
 
 function parseFeedItems(xmlText = '', feedUrl = '') {
@@ -298,30 +297,52 @@ function normalizeArticle(a, cutoffMs, fallbackCategory = 'Top Stories') {
   };
 }
 
-function saveDailyArchives(articles) {
-  if (!articles.length) return;
-  fs.mkdirSync(ARCHIVE_ROOT_DIR, { recursive: true });
+function loadExistingFromDocs(cutoffMs) {
+  const existing = [];
+  if (!fs.existsSync(DOCS_ROOT_DIR)) return existing;
 
-  // Xəbərləri gün -> kateqoriya üzrə qruplaşdır
-  const archiveBuckets = new Map(); // key: `${dateFolder}::${catSlug}`
+  const dayDirs = fs
+    .readdirSync(DOCS_ROOT_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+
+  for (const dayName of dayDirs) {
+    const dayPath = path.join(DOCS_ROOT_DIR, dayName);
+    const jsonFiles = fs.readdirSync(dayPath).filter((f) => f.endsWith('.json'));
+
+    for (const fileName of jsonFiles) {
+      const filePath = path.join(dayPath, fileName);
+      const items = readJsonSafe(filePath, [])
+        .map((a) => normalizeArticle(a, cutoffMs, a?.category || fileName.replace(/\.json$/i, '')))
+        .filter(Boolean);
+      existing.push(...items);
+    }
+  }
+
+  return existing;
+}
+
+function saveToDocsByDayAndCategory(articles) {
+  fs.mkdirSync(DOCS_ROOT_DIR, { recursive: true });
+  const buckets = new Map(); // key: `${dateFolder}::${catSlug}`
 
   for (const art of articles) {
     const dateFolder = formatDateFolder(art.publishedAt || art.date);
     const catSlug = categoryToSlug(art.category);
     const bucketKey = `${dateFolder}::${catSlug}`;
 
-    if (!archiveBuckets.has(bucketKey)) {
-      archiveBuckets.set(bucketKey, { dateFolder, catSlug, items: [] });
+    if (!buckets.has(bucketKey)) {
+      buckets.set(bucketKey, { dateFolder, catSlug, items: [] });
     }
-    archiveBuckets.get(bucketKey).items.push(art);
+    buckets.get(bucketKey).items.push(art);
   }
 
-  for (const { dateFolder, catSlug, items } of archiveBuckets.values()) {
-    const dayDir = path.join(ARCHIVE_ROOT_DIR, dateFolder);
+  for (const { dateFolder, catSlug, items } of buckets.values()) {
+    const dayDir = path.join(DOCS_ROOT_DIR, dateFolder);
     fs.mkdirSync(dayDir, { recursive: true });
 
-    const archiveFilePath = path.join(dayDir, `${catSlug}.json`);
-    const existing = readJsonSafe(archiveFilePath, []);
+    const filePath = path.join(dayDir, `${catSlug}.json`);
+    const existing = readJsonSafe(filePath, []);
 
     const uniqueByKey = new Map();
     for (const art of [...existing, ...items]) {
@@ -332,14 +353,14 @@ function saveDailyArchives(articles) {
       }
     }
 
-    const sorted = [...uniqueByKey.values()].sort(
-      (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
-    );
+    const sorted = [...uniqueByKey.values()]
+      .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
+      .slice(0, MAX_PER_CATEGORY);
 
-    fs.writeFileSync(archiveFilePath, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+    fs.writeFileSync(filePath, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
   }
 
-  console.log(`[ARCHIVE] Saved daily archives into "${ARCHIVE_ROOT_DIR}" (${archiveBuckets.size} day/category files updated).`);
+  console.log(`[DOCS] Saved articles into "${DOCS_ROOT_DIR}" (${buckets.size} day/category files updated).`);
 }
 
 function generateDynamicSitemap(allArticles) {
@@ -377,7 +398,7 @@ function autoPushToGitHub(addedCount) {
   try {
     execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
     execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
-    execSync('git add categories globalxəbər sitemap.xml robots.txt', { stdio: 'inherit' });
+    execSync('git add sənədlər sitemap.xml robots.txt', { stdio: 'inherit' });
     execSync(`git commit -m "GitHub 2-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
     execSync('git push', { stdio: 'inherit' });
     console.log('[GIT] Changes pushed to GitHub successfully.');
@@ -390,43 +411,11 @@ async function run() {
   const nowMs = Date.now();
   const cutoffMs = nowMs - MAX_AGE_MS;
 
-  fs.mkdirSync(CATEGORY_DIR, { recursive: true });
-  fs.mkdirSync(ARCHIVE_ROOT_DIR, { recursive: true });
+  fs.mkdirSync(DOCS_ROOT_DIR, { recursive: true });
 
   const sites = readJsonSafe(SITES_PATH, []);
+  const allExistingNormalized = loadExistingFromDocs(cutoffMs);
 
-  // Mövcud kateqoriya JSON fayllarını topla
-  const categoryMap = new Map();
-  const existingCatFiles = fs.existsSync(CATEGORY_DIR)
-    ? fs.readdirSync(CATEGORY_DIR).filter((f) => f.endsWith('.json'))
-    : [];
-
-  for (const fileName of existingCatFiles) {
-    const filePath = path.join(CATEGORY_DIR, fileName);
-    const items = readJsonSafe(filePath, [])
-      .map((a) => normalizeArticle(a, cutoffMs, a?.category || fileName.replace(/\.json$/i, '')))
-      .filter(Boolean);
-
-    for (const art of items) {
-      const slug = categoryToSlug(art.category);
-      if (!categoryMap.has(slug)) {
-        categoryMap.set(slug, { label: art.category, items: [] });
-      }
-      categoryMap.get(slug).items.push(art);
-    }
-  }
-
-  // sites.json-dakı bütün aktiv kateqoriyaların da JSON faylı yaradılsın
-  for (const site of sites) {
-    if (!site || site.enabled === false) continue;
-    const label = decodeEntities(site.category || 'Top Stories');
-    const slug = categoryToSlug(label);
-    if (!categoryMap.has(slug)) {
-      categoryMap.set(slug, { label, items: [] });
-    }
-  }
-
-  const allExistingNormalized = [...categoryMap.values()].flatMap((entry) => entry.items);
   const seenLinks = new Set(
     allExistingNormalized.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
   );
@@ -434,16 +423,13 @@ async function run() {
     allExistingNormalized.map((a) => String(a.title || '').trim().toLowerCase()).filter(Boolean)
   );
 
+  const collectedArticles = [...allExistingNormalized];
   let addedCount = 0;
 
   for (const site of sites) {
     if (!site || site.enabled === false || !site.rss) continue;
 
     const categoryLabel = decodeEntities(site.category || 'Top Stories');
-    const categorySlug = categoryToSlug(categoryLabel);
-    if (!categoryMap.has(categorySlug)) {
-      categoryMap.set(categorySlug, { label: categoryLabel, items: [] });
-    }
 
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
@@ -497,7 +483,7 @@ async function run() {
           body: rawBody
         };
 
-        categoryMap.get(categorySlug).items.push(articleObj);
+        collectedArticles.push(articleObj);
         addedCount++;
       }
 
@@ -507,37 +493,8 @@ async function run() {
     }
   }
 
-  // Hər kateqoriyanı ayrı JSON faylında (categories/<kateqoriya>.json) saxla
-  const allCategoryArticles = [];
-  const seenIds = new Set();
-
-  for (const [slug, group] of categoryMap.entries()) {
-    const uniqueByKey = new Map();
-    for (const art of group.items) {
-      if (!isWithinMaxAge(art.publishedAt || art.date, cutoffMs)) continue;
-      const dedupKey = String(art.url || art.title || art.id).toLowerCase();
-      if (!uniqueByKey.has(dedupKey)) {
-        uniqueByKey.set(dedupKey, art);
-      }
-    }
-
-    const sortedCategoryItems = [...uniqueByKey.values()]
-      .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
-      .slice(0, MAX_PER_CATEGORY);
-
-    const catFilePath = path.join(CATEGORY_DIR, `${slug}.json`);
-    fs.writeFileSync(catFilePath, `${JSON.stringify(sortedCategoryItems, null, 2)}\n`, 'utf8');
-
-    for (const art of sortedCategoryItems) {
-      if (!seenIds.has(art.id)) {
-        seenIds.add(art.id);
-        allCategoryArticles.push(art);
-      }
-    }
-  }
-
-  // Hər günün xəbərlərini globalxəbər/<ay><gün>/<kateqoriya>.json qovluğuna arxivləşdir
-  saveDailyArchives(allCategoryArticles);
+  // Bütün xəbərləri sənədlər/<gün><ay>/<kateqoriya>.json strukturunda saxla
+  saveToDocsByDayAndCategory(collectedArticles);
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -558,8 +515,8 @@ async function run() {
       };
     });
 
-  generateDynamicSitemap([...customArticles, ...allCategoryArticles]);
-  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window) across ${categoryMap.size} categories. Total: ${allCategoryArticles.length}`);
+  generateDynamicSitemap([...customArticles, ...collectedArticles]);
+  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window). Total in active window: ${collectedArticles.length}`);
 
   autoPushToGitHub(addedCount);
 }
