@@ -13,8 +13,6 @@
   <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy and science updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
-  <link rel="preload" href="./categories/top-stories.json" as="fetch" crossorigin="anonymous" />
-  <link rel="preload" href="./categories/world.json" as="fetch" crossorigin="anonymous" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -232,15 +230,34 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
 
-    // Kateqoriya JSON faylları (yalnız categories/*.json oxunur)
-    const CATEGORY_JSON_URLS = [
-      './categories/top-stories.json',
-      './categories/world.json',
-      './categories/politics.json',
-      './categories/technology.json',
-      './categories/economy.json',
-      './categories/science.json'
+    // Yeni qovluq strukturu: sənədlər/<gün><ay>/<kateqoriya>.json
+    const AZ_MONTHS = [
+      'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+      'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
     ];
+
+    const CATEGORY_FILES = [
+      'top-stories.json',
+      'world.json',
+      'politics.json',
+      'technology.json',
+      'economy.json',
+      'science.json'
+    ];
+
+    function buildRecentDocUrls(daysBack = 2) {
+      const urls = [];
+      for (let i = 0; i < daysBack; i++) {
+        const d = new Date(Date.now() - i * 86400000);
+        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 17dekabr, 16dekabr
+        for (const file of CATEGORY_FILES) {
+          urls.push(`./sənədlər/${folder}/${file}`);
+        }
+      }
+      return urls;
+    }
+
+    const CATEGORY_JSON_URLS = buildRecentDocUrls(2);
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
