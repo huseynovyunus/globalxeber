@@ -1,30 +1,21 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
-const DOCS_ROOT_DIR = path.join(ROOT_DIR, 'sənədlər');
+const ADMIN_INBOX_PATH = path.join(ROOT_DIR, 'admin-inbox.json');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
 
 const SITE_BASE_URL = (process.env.SITE_BASE_URL || 'https://24newsglobal.com').replace(/\/+$/, '');
 const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
+const ADMIN_INBOX_API_URL = (process.env.ADMIN_INBOX_API_URL || '').trim();
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
-// Yalnız GitHub mühitində işləmə parametrləri (2 günlük dövr)
 const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS || 2);
 const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
-const MAX_PER_CATEGORY = Number(process.env.MAX_PER_CATEGORY || 300);
-const AUTO_GIT_PUSH =
-  process.env.AUTO_GIT_PUSH === 'true' || process.env.GITHUB_ACTIONS === 'true';
-
-const AZ_MONTHS = [
-  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
-  'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
-];
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -120,19 +111,6 @@ function slugifyTitle(title = '', id = '') {
   return `${replaced || 'news'}-${shortId}`;
 }
 
-function categoryToSlug(category = 'Top Stories') {
-  const clean = String(category || 'Top Stories').trim().toLowerCase();
-  return clean.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'top-stories';
-}
-
-function formatDateFolder(dateStr) {
-  const d = dateStr ? new Date(dateStr) : new Date();
-  const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
-  const day = validDate.getDate();
-  const monthName = AZ_MONTHS[validDate.getMonth()];
-  return `${day}${monthName}`; // Məs: 15dekabr
-}
-
 function parseFeedItems(xmlText = '', feedUrl = '') {
   const rssBlocks = [...xmlText.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
   const atomBlocks = [...xmlText.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)];
@@ -172,7 +150,7 @@ function isWithinMaxAge(dateStr, cutoffMs) {
   if (!dateStr) return true;
   const parsedMs = Date.parse(dateStr);
   if (Number.isNaN(parsedMs)) return true;
-  const maxFutureMs = Date.now() + 2 * 60 * 60 * 1000; // maksimum 2 saat saat fərqi icazəsi
+  const maxFutureMs = Date.now() + 2 * 60 * 60 * 1000;
   return parsedMs >= cutoffMs && parsedMs <= maxFutureMs;
 }
 
@@ -246,8 +224,7 @@ async function extractDirectFromWebpage(articleUrl) {
       paragraphs.push(text);
     }
 
-    const fullBody = paragraphs.join('\n');
-    return { fullBody };
+    return { fullBody: paragraphs.join('\n') };
   } catch {
     return { fullBody: '' };
   }
@@ -276,91 +253,33 @@ function parseTimestamp(dateStr) {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
-function normalizeArticle(a, cutoffMs, fallbackCategory = 'Top Stories') {
-  if (!a || !isWithinMaxAge(a.publishedAt || a.date, cutoffMs)) return null;
-  const cleanTitle = decodeEntities(a.title || '');
-  const cleanBody = decodeEntities(a.body || '');
-  if (!cleanTitle || cleanBody.trim().length <= 50) return null;
-
-  const id = a.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  const cleanSlug = String(a.slug || slugifyTitle(cleanTitle, id)).replace(/\.html$/i, '');
-  const category = decodeEntities(a.category || fallbackCategory || 'Top Stories');
-  const { summary: _removedSummary, image: _removedImg, images: _removedImgs, ...rest } = a;
-
-  return {
-    ...rest,
-    id,
-    title: cleanTitle,
-    body: cleanBody,
-    slug: cleanSlug,
-    category
+// Qovluq yaratmadan birbaşa admin panelin oxuyacağı fayla və/və ya endpoint-ə göndərir
+async function sendToAdminPanel(articles) {
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    count: articles.length,
+    articles
   };
-}
 
-function loadExistingFromDocs(cutoffMs) {
-  const existing = [];
-  if (!fs.existsSync(DOCS_ROOT_DIR)) return existing;
+  fs.writeFileSync(ADMIN_INBOX_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  console.log(`[ADMIN] ${articles.length} məqalə birbaşa "${ADMIN_INBOX_PATH}" faylına ötürüldü (yeni qovluq yaradılmadı).`);
 
-  const dayDirs = fs
-    .readdirSync(DOCS_ROOT_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
-
-  for (const dayName of dayDirs) {
-    const dayPath = path.join(DOCS_ROOT_DIR, dayName);
-    const jsonFiles = fs.readdirSync(dayPath).filter((f) => f.endsWith('.json'));
-
-    for (const fileName of jsonFiles) {
-      const filePath = path.join(dayPath, fileName);
-      const items = readJsonSafe(filePath, [])
-        .map((a) => normalizeArticle(a, cutoffMs, a?.category || fileName.replace(/\.json$/i, '')))
-        .filter(Boolean);
-      existing.push(...items);
-    }
-  }
-
-  return existing;
-}
-
-function saveToDocsByDayAndCategory(articles) {
-  fs.mkdirSync(DOCS_ROOT_DIR, { recursive: true });
-  const buckets = new Map(); // key: `${dateFolder}::${catSlug}`
-
-  for (const art of articles) {
-    const dateFolder = formatDateFolder(art.publishedAt || art.date);
-    const catSlug = categoryToSlug(art.category);
-    const bucketKey = `${dateFolder}::${catSlug}`;
-
-    if (!buckets.has(bucketKey)) {
-      buckets.set(bucketKey, { dateFolder, catSlug, items: [] });
-    }
-    buckets.get(bucketKey).items.push(art);
-  }
-
-  for (const { dateFolder, catSlug, items } of buckets.values()) {
-    const dayDir = path.join(DOCS_ROOT_DIR, dateFolder);
-    fs.mkdirSync(dayDir, { recursive: true });
-
-    const filePath = path.join(dayDir, `${catSlug}.json`);
-    const existing = readJsonSafe(filePath, []);
-
-    const uniqueByKey = new Map();
-    for (const art of [...existing, ...items]) {
-      if (!art) continue;
-      const dedupKey = String(art.url || art.title || art.id).toLowerCase();
-      if (!uniqueByKey.has(dedupKey)) {
-        uniqueByKey.set(dedupKey, art);
+  if (ADMIN_INBOX_API_URL) {
+    try {
+      const res = await fetch(ADMIN_INBOX_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        console.log(`[ADMIN API] Məlumatlar "${ADMIN_INBOX_API_URL}" ünvanına göndərildi.`);
+      } else {
+        console.warn(`[ADMIN API WARN] Cavab kodu: ${res.status}`);
       }
+    } catch (err) {
+      console.warn(`[ADMIN API WARN] Göndərilə bilmədi: ${err.message}`);
     }
-
-    const sorted = [...uniqueByKey.values()]
-      .sort((a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date))
-      .slice(0, MAX_PER_CATEGORY);
-
-    fs.writeFileSync(filePath, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
   }
-
-  console.log(`[DOCS] Saved articles into "${DOCS_ROOT_DIR}" (${buckets.size} day/category files updated).`);
 }
 
 function generateDynamicSitemap(allArticles) {
@@ -393,37 +312,24 @@ function generateDynamicSitemap(allArticles) {
   console.log(`Generated dynamic sitemap.xml (${seenSlugs.size} links) and robots.txt`);
 }
 
-function autoPushToGitHub(addedCount) {
-  if (!AUTO_GIT_PUSH || addedCount === 0) return;
-  try {
-    execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
-    execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
-    execSync('git add sənədlər sitemap.xml robots.txt', { stdio: 'inherit' });
-    execSync(`git commit -m "GitHub 2-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
-    execSync('git push', { stdio: 'inherit' });
-    console.log('[GIT] Changes pushed to GitHub successfully.');
-  } catch (err) {
-    console.warn(`[GIT WARN] Push skipped or failed: ${err.message}`);
-  }
-}
-
 async function run() {
   const nowMs = Date.now();
   const cutoffMs = nowMs - MAX_AGE_MS;
 
-  fs.mkdirSync(DOCS_ROOT_DIR, { recursive: true });
-
   const sites = readJsonSafe(SITES_PATH, []);
-  const allExistingNormalized = loadExistingFromDocs(cutoffMs);
+  const existingInbox = readJsonSafe(ADMIN_INBOX_PATH, { articles: [] });
+  const existingArticles = Array.isArray(existingInbox)
+    ? existingInbox
+    : (Array.isArray(existingInbox?.articles) ? existingInbox.articles : []);
 
   const seenLinks = new Set(
-    allExistingNormalized.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
+    existingArticles.map((a) => String(a.url || a.link || '').trim()).filter(Boolean)
   );
   const seenTitles = new Set(
-    allExistingNormalized.map((a) => String(a.title || '').trim().toLowerCase()).filter(Boolean)
+    existingArticles.map((a) => String(a.title || '').trim().toLowerCase()).filter(Boolean)
   );
 
-  const collectedArticles = [...allExistingNormalized];
+  const collectedArticles = [...existingArticles];
   let addedCount = 0;
 
   for (const site of sites) {
@@ -471,7 +377,7 @@ async function run() {
         const itemTs = parseTimestamp(rawDate) || (nowMs - idx * 1000);
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
-        const articleObj = {
+        collectedArticles.push({
           id,
           slug: slugifyTitle(finalTitle, id),
           sourceName: site.name,
@@ -481,9 +387,7 @@ async function run() {
           date: formatDate(rawDate),
           publishedAt: new Date(itemTs).toISOString(),
           body: rawBody
-        };
-
-        collectedArticles.push(articleObj);
+        });
         addedCount++;
       }
 
@@ -493,8 +397,11 @@ async function run() {
     }
   }
 
-  // Bütün xəbərləri sənədlər/<gün><ay>/<kateqoriya>.json strukturunda saxla
-  saveToDocsByDayAndCategory(collectedArticles);
+  const sortedArticles = collectedArticles.sort(
+    (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
+  );
+
+  await sendToAdminPanel(sortedArticles);
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -515,10 +422,8 @@ async function run() {
       };
     });
 
-  generateDynamicSitemap([...customArticles, ...collectedArticles]);
-  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window). Total in active window: ${collectedArticles.length}`);
-
-  autoPushToGitHub(addedCount);
+  generateDynamicSitemap([...customArticles, ...sortedArticles]);
+  console.log(`Added ${addedCount} articles (${MAX_AGE_DAYS}-day window). Sent to admin panel: ${sortedArticles.length}`);
 }
 
 run();
