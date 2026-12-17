@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — Admin Panel</title>
+  <title>24NEWSGLOBAL — Məlumat Yüklə</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
@@ -19,598 +19,146 @@
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Üst Panel -->
-  <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-white">
-          <i class="fa-solid fa-spider text-base"></i>
-        </div>
-        <div class="font-bold text-base leading-none text-slate-900">
-          24NEWS<span class="text-sky-600">GLOBAL</span> Admin
-        </div>
+  <!-- Sadə Üst Panel -->
+  <header class="bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
+        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
       </div>
-
-      <a href="./admin.html"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 text-xs font-semibold text-slate-700 transition">
-        <i class="fa-solid fa-server text-[11px]"></i>
-        <span>Admin Services</span>
-      </a>
+      <div class="font-bold text-base text-slate-900">
+        24NEWS<span class="text-emerald-600">GLOBAL</span> — Yükləmə Paneli
+      </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <button id="tabInboxBtn" type="button" onclick="switchView('inbox')"
-        class="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-inbox mr-1"></i> Gələnlər (<span id="inboxCount">0</span>)
-      </button>
-      <button id="tabReadyBtn" type="button" onclick="switchView('ready')"
-        class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-300 font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-box-archive mr-1 text-emerald-600"></i> Hazır Qutu (<span id="readyCount">0</span>)
-      </button>
-
-      <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-
-      <button id="runScraperBtn" type="button" onclick="runScraperAndLoad()"
-        class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition">
-        <i id="scraperBtnIcon" class="fa-solid fa-play mr-1"></i> Scraper-i İşə Sal
-      </button>
-      <label class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium cursor-pointer transition">
-        <i class="fa-regular fa-folder-open mr-1"></i> JSON Seç
-        <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
-      </label>
-      <button type="button" onclick="downloadApprovedJson()"
-        class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
-        <i class="fa-solid fa-download mr-1"></i> JSON Endir
-      </button>
+    <div class="flex items-center gap-2 text-xs">
+      <a href="./admin.html"
+        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-semibold text-slate-700 transition">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Admin Panel
+      </a>
+      <a href="./index.html" target="_blank"
+        class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 font-semibold text-sky-700 transition">
+        <i class="fa-solid fa-globe mr-1"></i> Sayta Bax
+      </a>
     </div>
   </header>
 
-  <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-slate-200"></div>
+  <div id="statusBar" class="hidden px-5 py-2.5 text-xs font-medium border-b"></div>
 
-  <!-- Əsas Sahə -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
-
-    <!-- Sol Tərəf: Tarixə Görə Ayrılmış Xəbərlər + Sol Sil Düyməsi -->
-    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-3 max-h-[82vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 px-1">
-        <span id="sidebarTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Gələn Məlumatlar</span>
-        <button id="deleteBtnLeft" type="button" onclick="deleteCurrentArticle()" disabled
-          class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-[11px] font-semibold disabled:opacity-40 cursor-pointer transition">
-          <i class="fa-regular fa-trash-can mr-1"></i> Seçiləni Sil
+  <!-- Tək və Təmiz Yükləmə Sahəsi -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-5 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold cursor-pointer transition">
+          <i class="fa-regular fa-folder-open mr-1"></i> JSON Fayl Seç
+          <input type="file" accept=".json" onchange="loadJsonFile(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="clearBox()"
+          class="px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-rose-700 font-medium cursor-pointer transition">
+          <i class="fa-regular fa-trash-can mr-1"></i> Xananı Təmizlə
         </button>
       </div>
-      <div id="articleList" class="space-y-4 text-xs"></div>
-    </aside>
 
-    <!-- Sağ Tərəf: Seçim Düymələri, Təmizlə və Yekə Mətn Xanası -->
-    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[82vh]">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <!-- 2 Seçim Düyməsi -->
-          <button id="selectAllFileBtn" type="button" onclick="selectWholeFile()" disabled
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-file-code mr-1 text-sky-600"></i> Faylı Seç
-          </button>
-          <button id="selectBodyBtn" type="button" onclick="selectBodyOnly()" disabled
-            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-align-left mr-1 text-indigo-600"></i> İçini Seç
-          </button>
-
-          <span id="readyTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <i class="fa-solid fa-check mr-1"></i> Hazır Qutudadır
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs ml-auto">
-          <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
-            class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Təmizlə
-          </button>
-          <button id="copyBtn" type="button" onclick="copyEditorText()" disabled
-            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-copy mr-1"></i> Kopyala
-          </button>
-          <button id="saveBtn" type="button" onclick="saveCurrentEdits()" disabled
-            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
-          </button>
-          <button id="markReadyBtn" type="button" onclick="moveCurrentToReady()" disabled
-            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-check mr-1"></i> Hazır
-          </button>
-        </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="sendToSite()"
+          class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
+          <i class="fa-solid fa-paper-plane mr-1"></i> Sayta Göndər
+        </button>
+        <button type="button" onclick="downloadCustomJson()"
+          class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer transition">
+          <i class="fa-solid fa-download mr-1"></i> custom-articles.json Endir
+        </button>
       </div>
+    </div>
 
-      <textarea id="editJson" spellcheck="false" disabled
-        class="flex-1 w-full min-h-[60vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
-    </main>
-  </div>
+    <textarea id="jsonInput" spellcheck="false"
+      placeholder='Hazır JSON obyektini {...} və ya siyahısını [...] bura yapışdır...'
+      class="flex-1 w-full min-h-[60vh] bg-white border border-slate-300 focus:border-emerald-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none"></textarea>
 
-  <!-- Alt Panel -->
-  <footer class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs text-slate-600">
-    <a href="./admin.html"
-      class="inline-flex items-center gap-1.5 font-semibold text-sky-700 hover:text-sky-800 hover:underline">
-      <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-      <span>Admin Services</span>
-    </a>
-    <span>24NEWSGLOBAL</span>
-  </footer>
+    <div class="text-xs text-slate-500 flex items-center justify-between">
+      <span>Saytda olan hazır məqalələr: <strong id="siteCount" class="text-slate-900">0</strong></span>
+      <span class="text-slate-400">GitHub Pages üçün "custom-articles.json Endir" edib repoya yükləyə bilərsən.</span>
+    </div>
+  </main>
 
   <script>
-    const INBOX_KEY = '24news_admin_inbox_v1';
     const READY_KEY = '24news_admin_approved_v1';
-    const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
-    const DELETE_ARTICLE_URL = 'http://127.0.0.1:3099/delete-article';
     const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
-    let inboxArticles = [];
-    let currentView = 'inbox'; // 'inbox' | 'ready'
-    let selectedId = null;
-
-    function loadSavedInbox() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(INBOX_KEY) || 'null');
-        return Array.isArray(parsed) ? parsed : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function saveInboxToStorage(list) {
-      try {
-        localStorage.setItem(INBOX_KEY, JSON.stringify(list));
-      } catch {}
-    }
-
-    function getReadyList() {
+    function getSiteList() {
       try { return JSON.parse(localStorage.getItem(READY_KEY) || '[]'); } catch { return []; }
     }
 
-    function setReadyList(list) {
-      try {
-        localStorage.setItem(READY_KEY, JSON.stringify(list));
-      } catch {}
-      updateCounts();
-    }
-
-    function updateCounts() {
-      document.getElementById('inboxCount').textContent = inboxArticles.length;
-      document.getElementById('readyCount').textContent = getReadyList().length;
+    function setSiteList(list) {
+      localStorage.setItem(READY_KEY, JSON.stringify(list));
+      document.getElementById('siteCount').textContent = list.length;
     }
 
     function showStatus(type, msg) {
       const el = document.getElementById('statusBar');
       el.textContent = msg;
-      el.className = `px-4 py-2 text-xs font-medium border-b ${
+      el.className = `px-5 py-2.5 text-xs font-medium border-b ${
         type === 'ok'
           ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-          : type === 'info'
-          ? 'bg-sky-50 border-sky-200 text-sky-800'
           : 'bg-rose-50 border-rose-200 text-rose-800'
       }`;
       el.classList.remove('hidden');
     }
 
-    function cleanArticleObject(obj) {
-      const copy = { ...obj };
-      if (typeof copy.title === 'string') {
-        copy.title = copy.title.replace(/\s+/g, ' ').trim();
-      }
-      if (typeof copy.body === 'string') {
-        copy.body = copy.body
-          .replace(/\r\n?/g, '\n')
-          .replace(/&ouml;/gi, 'ö')
-          .replace(/&aacute;/gi, 'á')
-          .replace(/&eacute;/gi, 'é')
-          .replace(/&nbsp;/gi, ' ')
-          .replace(/&amp;/gi, '&')
-          .replace(/\s*,\s*external\s*:/gi, ':')
-          .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
-          .replace(/This video can not be played\.?/gi, '')
-          .replace(/Materials provided by.*$/gim, '')
-          .replace(/Sign up for our .*newsletter.*$/gim, '')
-          .replace(/\s+([.,;:!?])/g, '$1')
-          .replace(/[ \t]{2,}/g, ' ')
-          .replace(/\n{3,}/g, '\n\n')
-          .trim();
-      }
-      return copy;
+    function clearBox() {
+      document.getElementById('jsonInput').value = '';
     }
 
-    function getArticleDateInfo(art) {
-      const raw = art?.publishedAt || art?.date || '';
-      const d = raw ? new Date(raw) : null;
-      if (d && !Number.isNaN(d.getTime())) {
-        const day = d.getDate();
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const dayPad = String(day).padStart(2, '0');
-        const sortKey = `${year}-${month}-${dayPad}`;
-        return {
-          sortKey,
-          label: `${day}-i (${d.toLocaleDateString('az-AZ', { day: '2-digit', month: 'short' })})`
-        };
-      }
-      return {
-        sortKey: '0000-00-00',
-        label: 'Tarixsiz'
+    function loadJsonFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('jsonInput').value = String(reader.result || '');
+        showStatus('ok', `"${file.name}" xanaya yükləndi. İndi "Sayta Göndər" düyməsini bas.`);
       };
+      reader.readAsText(file);
     }
 
-    function switchView(view) {
-      currentView = view;
-      selectedId = null;
-
-      document.getElementById('editJson').value = '';
-      setEditorButtonsState(false, false);
-
-      const inboxBtn = document.getElementById('tabInboxBtn');
-      const readyBtn = document.getElementById('tabReadyBtn');
-      const titleEl = document.getElementById('sidebarTitle');
-
-      if (view === 'inbox') {
-        inboxBtn.className = 'px-3.5 py-2 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer transition';
-        readyBtn.className = 'px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-300 font-semibold cursor-pointer transition';
-        titleEl.textContent = 'Gələn Məlumatlar';
-      } else {
-        readyBtn.className = 'px-3.5 py-2 rounded-lg bg-emerald-700 text-white font-semibold cursor-pointer transition';
-        inboxBtn.className = 'px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold cursor-pointer transition';
-        titleEl.textContent = 'Hazır Olanların Qutusu';
-      }
-
-      renderList();
-    }
-
-    function getActiveList() {
-      return currentView === 'ready' ? getReadyList() : inboxArticles;
-    }
-
-    function setInboxArticles(list) {
-      if (!Array.isArray(list)) return;
-      inboxArticles = list;
-      saveInboxToStorage(inboxArticles);
-      updateCounts();
-      if (currentView === 'inbox') {
-        renderList();
-      }
-    }
-
-    function renderList() {
-      const list = getActiveList();
-      const box = document.getElementById('articleList');
-      if (!list.length) {
-        box.innerHTML = `<div class="text-slate-400 p-4 text-center">${
-          currentView === 'ready' ? 'Hazır qutu hələ boşdur.' : 'Məlumat yoxdur.'
-        }</div>`;
+    function sendToSite() {
+      const raw = document.getElementById('jsonInput').value.trim();
+      if (!raw) {
+        showStatus('err', 'Xana boşdur — hazır JSON yapışdır və ya fayl seç.');
         return;
       }
 
-      const groups = new Map();
-      for (const art of list) {
-        const info = getArticleDateInfo(art);
-        if (!groups.has(info.sortKey)) {
-          groups.set(info.sortKey, { sortKey: info.sortKey, label: info.label, items: [] });
-        }
-        groups.get(info.sortKey).items.push(art);
-      }
-
-      const sortedGroups = [...groups.values()].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
-
-      box.innerHTML = sortedGroups.map((grp) => {
-        const itemsHtml = grp.items.map((art) => {
-          const isSel = String(art.id) === String(selectedId);
-          const safeId = String(art.id).replace(/'/g, "\\'");
-          return `
-            <div class="flex items-start gap-1.5">
-              <button type="button" onclick="deleteArticleById('${safeId}')" title="Bu faylı tam sil"
-                class="mt-1 px-2 py-1.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition shrink-0">
-                <i class="fa-regular fa-trash-can text-[11px]"></i>
-              </button>
-              <button type="button" onclick="selectArticle('${safeId}')"
-                class="flex-1 text-left p-2.5 rounded-lg border cursor-pointer transition ${
-                  isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
-                }">
-                <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
-                  <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
-                  ${currentView === 'ready'
-                    ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Hazır</span>'
-                    : '<span class="text-slate-500">Aç</span>'}
-                </div>
-                <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <section class="border border-slate-200 rounded-xl bg-slate-50/70 p-2.5 space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <span class="text-xs font-bold text-slate-800">${grp.label}</span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                currentView === 'ready' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'
-              }">${grp.items.length}</span>
-            </div>
-            <div class="space-y-2">${itemsHtml}</div>
-          </section>
-        `;
-      }).join('');
-    }
-
-    function setEditorButtonsState(hasSelection, isInReady) {
-      document.getElementById('editJson').disabled = !hasSelection;
-      document.getElementById('selectAllFileBtn').disabled = !hasSelection;
-      document.getElementById('selectBodyBtn').disabled = !hasSelection;
-      document.getElementById('cleanBtn').disabled = !hasSelection;
-      document.getElementById('copyBtn').disabled = !hasSelection;
-      document.getElementById('saveBtn').disabled = !hasSelection;
-      document.getElementById('deleteBtnLeft').disabled = !hasSelection;
-      document.getElementById('markReadyBtn').disabled = !hasSelection || isInReady;
-      document.getElementById('readyTag').classList.toggle('hidden', !isInReady);
-    }
-
-    function selectArticle(id) {
-      selectedId = id;
-      const list = getActiveList();
-      const art = list.find((x) => String(x.id) === String(id));
-      if (!art) return;
-
-      document.getElementById('editJson').value = JSON.stringify(art, null, 2);
-      setEditorButtonsState(true, currentView === 'ready');
-      renderList();
-    }
-
-    // 1-ci düymə: faylın özünü (tam JSON məzmununu) seçir
-    function selectWholeFile() {
-      const ed = document.getElementById('editJson');
-      if (!ed.value) return;
-      ed.focus();
-      ed.select();
-      showStatus('info', 'Bütün fayl seçildi.');
-    }
-
-    // 2-ci düymə: faylın içərisini ("body" sahəsini) seçir
-    function selectBodyOnly() {
-      const ed = document.getElementById('editJson');
-      if (!ed.value) return;
-      const keyToken = '"body": "';
-      const startIdx = ed.value.indexOf(keyToken);
-      if (startIdx === -1) {
-        ed.focus();
-        ed.select();
-        return;
-      }
-      const valueStart = startIdx + keyToken.length;
-      let i = valueStart;
-      let escaped = false;
-      while (i < ed.value.length) {
-        const ch = ed.value[i];
-        if (escaped) {
-          escaped = false;
-        } else if (ch === '\\') {
-          escaped = true;
-        } else if (ch === '"') {
-          break;
-        }
-        i++;
-      }
-      ed.focus();
-      ed.setSelectionRange(valueStart, i);
-      showStatus('info', 'Məqalənin içi (body) seçildi.');
-    }
-
-    function cleanCurrentJson() {
-      if (!selectedId) return;
-      const ed = document.getElementById('editJson');
-      if (!ed.value.trim()) return;
+      let parsed;
       try {
-        const parsed = JSON.parse(ed.value);
-        const cleaned = cleanArticleObject(parsed);
-        const id = cleaned.id || selectedId;
-        const updated = { ...cleaned, id };
-
-        ed.value = JSON.stringify(updated, null, 2);
-
-        if (currentView === 'ready') {
-          const list = getReadyList().map((x) => (String(x.id) === String(selectedId) ? updated : x));
-          setReadyList(list);
-        } else {
-          inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
-          saveInboxToStorage(inboxArticles);
-        }
-
-        selectedId = id;
-        renderList();
-        showStatus('ok', 'Mətn təmizləndi və yadda saxlandı.');
-      } catch (e) {
-        showStatus('err', `Təmizləmək olmadı — JSON xətası: ${e.message}`);
-      }
-    }
-
-    async function copyEditorText() {
-      const ed = document.getElementById('editJson');
-      if (!ed.value) return;
-      const start = ed.selectionStart;
-      const end = ed.selectionEnd;
-      const textToCopy = (start !== end) ? ed.value.substring(start, end) : ed.value;
-
-      try {
-        await navigator.clipboard.writeText(textToCopy);
-        showStatus('ok', start !== end ? 'Seçilmiş hissə kopyalandı.' : 'Mətn kopyalandı.');
-      } catch {
-        ed.select();
-        document.execCommand('copy');
-        showStatus('ok', 'Mətn kopyalandı.');
-      }
-    }
-
-    function saveCurrentEdits() {
-      if (!selectedId) return;
-      const ed = document.getElementById('editJson');
-      try {
-        const parsed = JSON.parse(ed.value);
-        const id = parsed.id || selectedId;
-        const updated = { ...parsed, id };
-
-        if (currentView === 'ready') {
-          const list = getReadyList().map((x) => (String(x.id) === String(selectedId) ? updated : x));
-          setReadyList(list);
-        } else {
-          inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
-          saveInboxToStorage(inboxArticles);
-        }
-
-        selectedId = id;
-        ed.value = JSON.stringify(updated, null, 2);
-        renderList();
-        showStatus('ok', 'Yadda saxlandı.');
-      } catch (e) {
-        showStatus('err', `Yadda saxlanmadı — JSON xətası: ${e.message}`);
-      }
-    }
-
-    async function deleteArticleById(id) {
-      const targetId = String(id);
-      const sourceView = currentView;
-
-      if (sourceView === 'ready') {
-        const updatedReady = getReadyList().filter((x) => String(x.id) !== targetId);
-        setReadyList(updatedReady);
-      } else {
-        inboxArticles = inboxArticles.filter((x) => String(x.id) !== targetId);
-        saveInboxToStorage(inboxArticles);
-      }
-
-      if (String(selectedId) === targetId) {
-        selectedId = null;
-        document.getElementById('editJson').value = '';
-        setEditorButtonsState(false, false);
-      }
-
-      updateCounts();
-      renderList();
-
-      bus.postMessage({ type: 'ADMIN_ARTICLE_DELETED', id: targetId, view: sourceView });
-
-      if (sourceView === 'inbox') {
-        try {
-          await fetch(DELETE_ARTICLE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: targetId })
-          });
-        } catch {}
-      }
-
-      showStatus('ok', 'Seçilmiş fayl/məqalə tam silindi.');
-    }
-
-    function deleteCurrentArticle() {
-      if (!selectedId) return;
-      deleteArticleById(selectedId);
-    }
-
-    function moveCurrentToReady() {
-      if (!selectedId || currentView === 'ready') return;
-
-      const ed = document.getElementById('editJson');
-      let updated;
-      try {
-        updated = JSON.parse(ed.value);
+        parsed = JSON.parse(raw);
       } catch (e) {
         showStatus('err', `JSON xətası: ${e.message}`);
         return;
       }
 
-      if (!updated.id) updated.id = selectedId;
-      if (!updated.title || !updated.body) {
-        showStatus('err', '"title" və "body" boş ola bilməz.');
+      const incoming = Array.isArray(parsed) ? parsed : [parsed];
+      const valid = incoming.filter((item) => item && item.title && item.body);
+
+      if (!valid.length) {
+        showStatus('err', 'Məqalədə "title" və "body" sahələri olmalıdır.');
         return;
       }
 
-      const readyList = getReadyList().filter((x) => String(x.id) !== String(updated.id));
-      readyList.unshift({ ...updated, sentAt: new Date().toISOString() });
-      setReadyList(readyList);
+      const current = getSiteList();
+      const map = new Map(current.map((x) => [String(x.id || x.slug || x.title), x]));
 
-      inboxArticles = inboxArticles.filter((x) => String(x.id) !== String(selectedId));
-      saveInboxToStorage(inboxArticles);
-      selectedId = null;
-      ed.value = '';
-      setEditorButtonsState(false, false);
-
-      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated });
-      updateCounts();
-      renderList();
-      showStatus('ok', 'Xəbər "Hazır Qutu"ya keçirildi.');
-    }
-
-    async function runScraperAndLoad() {
-      const btn = document.getElementById('runScraperBtn');
-      const icon = document.getElementById('scraperBtnIcon');
-      btn.disabled = true;
-      icon.className = 'fa-solid fa-spinner fa-spin mr-1';
-      showStatus('info', 'Scraper işə salındı, məlumatlar yığılır...');
-
-      try {
-        const res = await fetch(SCRAPER_RUNNER_URL, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-        const rawList = Array.isArray(data.articles) ? data.articles : [];
-        const cleanedList = rawList.map(cleanArticleObject);
-        setInboxArticles(cleanedList);
-        bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
-        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə gətirildi.`);
-      } catch (err) {
-        await loadInboxFile(true);
-        showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
-      } finally {
-        btn.disabled = false;
-        icon.className = 'fa-solid fa-play mr-1';
-      }
-    }
-
-    async function loadInboxFile(forceFetch = false) {
-      if (!forceFetch) {
-        const cached = loadSavedInbox();
-        if (cached && cached.length > 0) {
-          inboxArticles = cached;
-          updateCounts();
-          renderList();
-          return;
-        }
+      for (const art of valid) {
+        if (!art.id) art.id = 'art-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        map.set(String(art.id), { ...art, sentAt: new Date().toISOString() });
+        bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: art });
       }
 
-      try {
-        const res = await fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (data.articles || []);
-        const cleanedList = rawList.map(cleanArticleObject);
-        setInboxArticles(cleanedList);
-      } catch {}
+      const nextList = [...map.values()];
+      setSiteList(nextList);
+      document.getElementById('jsonInput').value = '';
+      showStatus('ok', `${valid.length} məqalə sayta göndərildi! Cəmi hazır məqalə: ${nextList.length}`);
     }
 
-    function importJsonFile(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '[]'));
-          const rawList = Array.isArray(parsed) ? parsed : (parsed.articles || []);
-          const cleanedList = rawList.map(cleanArticleObject);
-          setInboxArticles(cleanedList);
-          showStatus('ok', `"${file.name}" yükləndi (${cleanedList.length} xəbər).`);
-        } catch (err) {
-          showStatus('err', `JSON xətası: ${err.message}`);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function downloadApprovedJson() {
-      const list = getReadyList();
+    function downloadCustomJson() {
+      const list = getSiteList();
       const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -620,14 +168,7 @@
       URL.revokeObjectURL(url);
     }
 
-    bus.onmessage = (ev) => {
-      const data = ev.data?.payload || ev.data;
-      if (Array.isArray(data)) setInboxArticles(data.map(cleanArticleObject));
-      else if (Array.isArray(data?.articles)) setInboxArticles(data.articles.map(cleanArticleObject));
-    };
-
-    updateCounts();
-    loadInboxFile();
+    document.getElementById('siteCount').textContent = getSiteList().length;
   </script>
 </body>
 </html>
