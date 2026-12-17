@@ -3,54 +3,376 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Məlumat Göndər</title>
+  <title>24NEWSGLOBAL — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
 </head>
-<body>
-  <h2>Admin Panel</h2>
-  <a href="./index.html">index.html səhifəsinə keç</a>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <form id="adminForm" style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 480px;">
-    <input id="title" type="text" placeholder="Başlıq" required />
-    <textarea id="body" rows="5" placeholder="Mətn" required></textarea>
-    <button type="submit">index.html-ə Göndər</button>
-  </form>
+  <!-- Üst Panel -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-white">
+        <i class="fa-solid fa-spider text-base"></i>
+      </div>
+      <div>
+        <div class="font-bold text-base leading-none text-slate-900">
+          24NEWS<span class="text-sky-600">GLOBAL</span> Admin
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <button id="runScraperBtn" type="button" onclick="runScraperAndLoad()"
+        class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition">
+        <i id="scraperBtnIcon" class="fa-solid fa-play mr-1"></i> Scraper-i İşə Sal
+      </button>
+      <label class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium cursor-pointer transition">
+        <i class="fa-regular fa-folder-open mr-1"></i> JSON Seç
+        <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
+      </label>
+      <button type="button" onclick="downloadApprovedJson()"
+        class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
+        <i class="fa-solid fa-download mr-1"></i> Təsdiqlənmiş JSON (<span id="approvedCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-slate-200"></div>
+
+  <!-- Əsas Sahə -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
+
+    <!-- Sol Tərəf: Xəbərlər Birbaşa Burada Görsənir -->
+    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[86vh] overflow-y-auto">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
+        <span>Gələn Məlumatlar (<span id="inboxCount">0</span>)</span>
+      </div>
+      <div id="inboxList" class="space-y-2 text-xs"></div>
+    </aside>
+
+    <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
+    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[86vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        <span id="blockedTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+          <i class="fa-solid fa-lock mr-1"></i> Göndərildi & Bloklandı
+        </span>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs ml-auto">
+          <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
+            class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Təmizlə
+          </button>
+          <button id="copyBtn" type="button" onclick="copyEditorText()" disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-copy mr-1"></i> Kopyala
+          </button>
+          <button id="saveBtn" type="button" onclick="saveCurrentEdits()" disabled
+            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
+          </button>
+          <button id="sendBlockBtn" type="button" onclick="sendAndBlockCurrent()" disabled
+            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Göndər və Blokla
+          </button>
+        </div>
+      </div>
+
+      <textarea id="editJson" spellcheck="false" disabled
+        class="flex-1 w-full min-h-[66vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
+    </main>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'site_articles_sync_v1';
-    const bus = new BroadcastChannel('admin_index_channel_v1');
+    const BLOCKED_KEY = '24news_admin_blocked_ids_v1';
+    const APPROVED_KEY = '24news_admin_approved_v1';
+    const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
+    const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
-    function getArticles() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
+    let inboxArticles = [];
+    let selectedId = null;
+
+    function getBlockedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(BLOCKED_KEY) || '[]')); } catch { return new Set(); }
+    }
+
+    function addBlockedId(id) {
+      const set = getBlockedSet();
+      set.add(String(id));
+      localStorage.setItem(BLOCKED_KEY, JSON.stringify([...set]));
+    }
+
+    function getApprovedList() {
+      try { return JSON.parse(localStorage.getItem(APPROVED_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveApprovedArticle(art) {
+      const list = getApprovedList().filter((x) => x.id !== art.id);
+      list.unshift({ ...art, sentAt: new Date().toISOString() });
+      localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
+      updateApprovedCount();
+    }
+
+    function updateApprovedCount() {
+      document.getElementById('approvedCount').textContent = getApprovedList().length;
+    }
+
+    function showStatus(type, msg) {
+      const el = document.getElementById('statusBar');
+      el.textContent = msg;
+      el.className = `px-4 py-2 text-xs font-medium border-b ${
+        type === 'ok'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : type === 'info'
+          ? 'bg-sky-50 border-sky-200 text-sky-800'
+          : 'bg-rose-50 border-rose-200 text-rose-800'
+      }`;
+      el.classList.remove('hidden');
+    }
+
+    function cleanArticleObject(obj) {
+      const copy = { ...obj };
+      if (typeof copy.title === 'string') {
+        copy.title = copy.title.replace(/\s+/g, ' ').trim();
+      }
+      if (typeof copy.body === 'string') {
+        copy.body = copy.body
+          .replace(/\r\n?/g, '\n')
+          .replace(/&ouml;/g, 'ö')
+          .replace(/&aacute;/g, 'á')
+          .replace(/&eacute;/g, 'é')
+          .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
+          .replace(/This video can not be played\.?/gi, '')
+          .replace(/Materials provided by.*$/gim, '')
+          .replace(/Sign up for our .*newsletter.*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+      return copy;
+    }
+
+    function setInboxArticles(list) {
+      if (!Array.isArray(list)) return;
+      inboxArticles = list;
+      document.getElementById('inboxCount').textContent = inboxArticles.length;
+      renderInboxList();
+      if (!selectedId && inboxArticles.length > 0) {
+        selectArticle(inboxArticles[0].id);
       }
     }
 
-    document.getElementById('adminForm').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function renderInboxList() {
+      const blocked = getBlockedSet();
+      const box = document.getElementById('inboxList');
+      if (!inboxArticles.length) {
+        box.innerHTML = '<div class="text-slate-400 p-4 text-center">Məlumat yoxdur.</div>';
+        return;
+      }
 
-      const title = document.getElementById('title').value.trim();
-      const body = document.getElementById('body').value.trim();
-      if (!title || !body) return;
+      box.innerHTML = inboxArticles.map((art) => {
+        const isBlocked = blocked.has(String(art.id));
+        const isSel = String(art.id) === String(selectedId);
+        return `
+          <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
+            class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
+              isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+            } ${isBlocked ? 'opacity-65' : ''}">
+            <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
+              <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
+              ${isBlocked
+                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-lock"></i> Bloklandı</span>'
+                : '<span class="text-slate-500">Aç</span>'}
+            </div>
+            <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
+          </button>
+        `;
+      }).join('');
+    }
 
-      const newArticle = {
-        id: 'art-' + Date.now(),
-        title,
-        body,
-        createdAt: new Date().toISOString()
+    function setEditorButtonsState(isBlocked) {
+      document.getElementById('editJson').disabled = isBlocked;
+      document.getElementById('cleanBtn').disabled = isBlocked;
+      document.getElementById('saveBtn').disabled = isBlocked;
+      document.getElementById('sendBlockBtn').disabled = isBlocked;
+      document.getElementById('copyBtn').disabled = false;
+      document.getElementById('blockedTag').classList.toggle('hidden', !isBlocked);
+    }
+
+    function selectArticle(id) {
+      selectedId = id;
+      const art = inboxArticles.find((x) => String(x.id) === String(id));
+      if (!art) return;
+
+      const isBlocked = getBlockedSet().has(String(art.id));
+      document.getElementById('editJson').value = JSON.stringify(art, null, 2);
+      setEditorButtonsState(isBlocked);
+      renderInboxList();
+
+      if (isBlocked) {
+        showStatus('ok', 'Bu xəbər bloklanıb — təkrar düzəliş və göndəriş bağlıdır.');
+      }
+    }
+
+    function cleanCurrentJson() {
+      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      const ed = document.getElementById('editJson');
+      try {
+        const cleaned = cleanArticleObject(JSON.parse(ed.value));
+        ed.value = JSON.stringify(cleaned, null, 2);
+        showStatus('ok', 'Mətn təmizləndi.');
+      } catch (e) {
+        showStatus('err', `JSON xətası: ${e.message}`);
+      }
+    }
+
+    async function copyEditorText() {
+      const val = document.getElementById('editJson').value;
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showStatus('ok', 'Mətn kopyalandı.');
+      } catch {
+        const ed = document.getElementById('editJson');
+        ed.select();
+        document.execCommand('copy');
+        showStatus('ok', 'Mətn kopyalandı.');
+      }
+    }
+
+    function saveCurrentEdits() {
+      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      const ed = document.getElementById('editJson');
+      try {
+        const parsed = JSON.parse(ed.value);
+        const id = parsed.id || selectedId;
+        const updated = { ...parsed, id };
+        inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+        selectedId = id;
+        ed.value = JSON.stringify(updated, null, 2);
+        renderInboxList();
+        showStatus('ok', 'Yadda saxlandı.');
+      } catch (e) {
+        showStatus('err', `Yadda saxlanmadı — JSON xətası: ${e.message}`);
+      }
+    }
+
+    function sendAndBlockCurrent() {
+      if (!selectedId) return;
+      if (getBlockedSet().has(String(selectedId))) {
+        showStatus('err', 'Bu xəbər artıq bloklanıb.');
+        return;
+      }
+
+      const ed = document.getElementById('editJson');
+      let updated;
+      try {
+        updated = JSON.parse(ed.value);
+      } catch (e) {
+        showStatus('err', `Göndərilə bilmədi — JSON xətası: ${e.message}`);
+        return;
+      }
+
+      if (!updated.id) updated.id = selectedId;
+      if (!updated.title || !updated.body) {
+        showStatus('err', '"title" və "body" boş ola bilməz.');
+        return;
+      }
+
+      saveApprovedArticle(updated);
+      addBlockedId(updated.id);
+
+      inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated });
+
+      selectArticle(updated.id);
+      showStatus('ok', 'Göndərildi və bloklandı.');
+    }
+
+    async function runScraperAndLoad() {
+      const btn = document.getElementById('runScraperBtn');
+      const icon = document.getElementById('scraperBtnIcon');
+      btn.disabled = true;
+      icon.className = 'fa-solid fa-spinner fa-spin mr-1';
+      showStatus('info', 'Scraper işə salındı, məlumatlar yığılır...');
+
+      try {
+        const res = await fetch(SCRAPER_RUNNER_URL, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        const rawList = Array.isArray(data.articles) ? data.articles : [];
+        const cleanedList = rawList.map(cleanArticleObject);
+        setInboxArticles(cleanedList);
+        bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
+        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə sol xanada görsənir.`);
+      } catch (err) {
+        await loadInboxFile();
+        showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
+      } finally {
+        btn.disabled = false;
+        icon.className = 'fa-solid fa-play mr-1';
+      }
+    }
+
+    async function loadInboxFile() {
+      try {
+        const res = await fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.articles || []);
+        const cleanedList = rawList.map(cleanArticleObject);
+        setInboxArticles(cleanedList);
+      } catch {}
+    }
+
+    function importJsonFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '[]'));
+          const rawList = Array.isArray(parsed) ? parsed : (parsed.articles || []);
+          const cleanedList = rawList.map(cleanArticleObject);
+          setInboxArticles(cleanedList);
+          showStatus('ok', `"${file.name}" yükləndi (${cleanedList.length} xəbər).`);
+        } catch (err) {
+          showStatus('err', `JSON xətası: ${err.message}`);
+        }
       };
+      reader.readAsText(file);
+    }
 
-      // 1. Qalıcı yaddaşa yaz (səhifə bağlı olsa belə index.html açanda oxuyacaq)
-      const updated = [newArticle, ...getArticles()];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    function downloadApprovedJson() {
+      const list = getApprovedList();
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'custom-articles.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-      // 2. Açıq duran index.html pəncərəsinə dərhal siqnal göndər
-      bus.postMessage({ type: 'NEW_ARTICLE', articles: updated });
+    bus.onmessage = (ev) => {
+      const data = ev.data?.payload || ev.data;
+      if (Array.isArray(data)) setInboxArticles(data.map(cleanArticleObject));
+      else if (Array.isArray(data?.articles)) setInboxArticles(data.articles.map(cleanArticleObject));
+    };
 
-      e.target.reset();
-      alert('Göndərildi!');
-    });
+    updateApprovedCount();
+    loadInboxFile();
   </script>
 </body>
 </html>
