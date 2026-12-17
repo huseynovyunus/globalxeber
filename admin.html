@@ -30,7 +30,7 @@
           24NEWS<span class="text-sky-600">GLOBAL</span> Admin
         </div>
         <div class="text-[11px] text-slate-500 mt-0.5">
-          İşçi sayt: <a id="siteDisplayLink" href="https://24newsglobal.com" target="_blank" class="font-semibold text-sky-700 hover:underline">https://24newsglobal.com</a>
+          İşçi sayt: <a id="siteDisplayLink" href="./index.html" target="_blank" class="font-semibold text-sky-700 hover:underline">./index.html</a>
         </div>
       </div>
     </div>
@@ -63,7 +63,7 @@
   <section id="addedFilesPanel" class="hidden bg-amber-50/60 border-b border-amber-200 px-4 py-3">
     <div class="flex items-center justify-between mb-2">
       <span class="text-xs font-bold uppercase tracking-wider text-amber-900">
-        Əlavə olunmuş fayllar (https://24newsglobal.com)
+        Əlavə olunmuş fayllar (index.html)
       </span>
       <button type="button" onclick="toggleAddedFilesDrawer()"
         class="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
@@ -79,7 +79,7 @@
       <label for="siteLinkInput" class="font-semibold text-slate-700 shrink-0">
         <i class="fa-solid fa-link mr-1 text-sky-600"></i> Göndəriləcək Sayt Linki:
       </label>
-      <input id="siteLinkInput" type="url" placeholder="https://24newsglobal.com"
+      <input id="siteLinkInput" type="text" placeholder="./index.html"
         class="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500 text-slate-900" />
       <button type="button" onclick="saveSiteLink()"
         class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition shrink-0">
@@ -97,7 +97,7 @@
         class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
       <input id="ghBranch" type="text" placeholder="Branch (məs: main)"
         class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
-      <input id="ghPath" type="text" placeholder="Fayl yolu (custom-articles.json)"
+      <input id="ghPath" type="text" placeholder="Fayl yolu (index.html və ya custom-articles.json)"
         class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
       <input id="ghToken" type="password" placeholder="GitHub Token (ghp_...)"
         class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-500" />
@@ -157,8 +157,8 @@
   </div>
 
   <script>
-    const DEFAULT_SITE_LINK = 'https://24newsglobal.com';
-    const TARGET_SITE = '24newsglobal.com';
+    const DEFAULT_SITE_LINK = './index.html';
+    const TARGET_SITE = 'index.html';
     const SITE_LINK_KEY = '24news_target_site_link_v1';
     const APPROVED_KEY = '24news_admin_approved_v1';
     const GH_CONFIG_KEY = '24news_github_file_config_v1';
@@ -171,7 +171,7 @@
     function normalizeSiteLink(raw) {
       const val = String(raw || '').trim();
       if (!val) return DEFAULT_SITE_LINK;
-      if (/^https?:\/\//i.test(val)) return val;
+      if (/^(https?:\/\/|\.{0,2}\/)/i.test(val)) return val;
       return 'https://' + val;
     }
 
@@ -549,17 +549,19 @@
       inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
       bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated, site: TARGET_SITE, targetLink: siteLink });
 
-      try {
-        await fetch(siteLink, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            site: TARGET_SITE,
-            targetLink: siteLink,
-            article: updated
-          })
-        });
-      } catch {}
+      if (/^https?:\/\//i.test(siteLink)) {
+        try {
+          await fetch(siteLink, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              site: TARGET_SITE,
+              targetLink: siteLink,
+              article: updated
+            })
+          });
+        } catch {}
+      }
 
       renderInboxList();
       showStatus('ok', `Fayl əlavə olundu (${siteLink}).`);
