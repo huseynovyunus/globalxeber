@@ -95,7 +95,7 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5">
-      <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-3 sm:gap-5 text-xs"></nav>
+      <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-4 sm:gap-6 text-sm"></nav>
     </div>
   </header>
 
@@ -243,7 +243,6 @@
     ];
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
-    const CACHED_ARTICLES_KEY = '24newsglobal_cached_articles_v2';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
@@ -253,6 +252,7 @@
     try {
       localStorage.removeItem('single_site_articles_v1');
       localStorage.removeItem('24newsglobal_cached_articles_v1');
+      localStorage.removeItem('24newsglobal_cached_articles_v2');
     } catch {}
 
     const CARDS_PER_ROW = 2;
@@ -846,7 +846,7 @@
       return result;
     }
 
-    function setArticlesList(rawList, saveCache = true) {
+    function setArticlesList(rawList) {
       if (!Array.isArray(rawList)) return false;
 
       const mergedRaw = window.__INITIAL_SEO_ARTICLE__
@@ -858,12 +858,6 @@
       );
 
       state.articles = normalized;
-
-      if (saveCache && normalized.length > 0) {
-        try {
-          localStorage.setItem(CACHED_ARTICLES_KEY, JSON.stringify(normalized.slice(0, 40)));
-        } catch {}
-      }
 
       renderCategories();
       if (state.currentArticleId) {
@@ -892,7 +886,7 @@
       const cleanUrl = String(url || '').trim();
       if (!cleanUrl) return [];
       try {
-        const cacheBuster = `${cleanUrl}${cleanUrl.includes('?') ? '&' : '?'}v=${Math.floor(Date.now() / 60000)}`;
+        const cacheBuster = `${cleanUrl}${cleanUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
         const res = await fetch(cacheBuster, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return [];
         const data = await res.json();
@@ -910,8 +904,11 @@
       ]);
       const combined = [...customList, ...categoryLists.flat()];
       if (combined.length > 0) {
-        return setArticlesList(combined, true);
+        return setArticlesList(combined);
       }
+      state.articles = [];
+      renderCategories();
+      renderPortal(true);
       return false;
     }
 
@@ -921,12 +918,12 @@
       const endpoint = API_ENDPOINT.startsWith('/') ? API_ENDPOINT : `/${API_ENDPOINT}`;
       const url = `${base}${endpoint}`;
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         const list = extractListFromPayload(data);
         if (Array.isArray(list)) {
-          return setArticlesList(list, true);
+          return setArticlesList(list);
         }
       } catch {}
       return false;
@@ -935,7 +932,7 @@
     function applyIncomingData(payload) {
       if (!payload) return false;
       const list = extractListFromPayload(payload);
-      if (Array.isArray(list)) return setArticlesList(list, true);
+      if (Array.isArray(list)) return setArticlesList(list);
       return false;
     }
 
@@ -962,10 +959,10 @@
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="shrink-0 px-1.5 py-2.5 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition ${
+            class="shrink-0 px-2 py-2.5 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
               active
-                ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-semibold'
-                : 'border-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
+                ? 'border-sky-500 text-sky-600 dark:text-sky-400'
+                : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
             }">
             <span>${esc(item.label)}</span>
           </button>
@@ -1242,20 +1239,14 @@
     applyTheme(initialDark);
     renderCategories();
 
-    try {
-      const cachedArticles = JSON.parse(localStorage.getItem(CACHED_ARTICLES_KEY) || '[]');
-      if (Array.isArray(cachedArticles) && cachedArticles.length > 0) {
-        setArticlesList(cachedArticles, false);
-      }
-    } catch {}
-
     syncRouteFromLocation(true);
 
     Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
       window.__INITIAL_DATA_FETCH_DONE__ = true;
       if (jsonOk || apiOk) {
         syncRouteFromLocation(false);
-      } else if (!state.articles.length) {
+      } else {
+        state.articles = [];
         renderPortal(true);
       }
     });
