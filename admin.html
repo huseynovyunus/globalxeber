@@ -99,6 +99,10 @@
             class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
             <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
           </button>
+          <button id="deleteBtn" type="button" onclick="deleteCurrentArticle()" disabled
+            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-trash-can mr-1"></i> Sil
+          </button>
           <button id="markReadyBtn" type="button" onclick="moveCurrentToReady()" disabled
             class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
             <i class="fa-solid fa-check mr-1"></i> Hazır
@@ -124,6 +128,7 @@
   <script>
     const READY_KEY = '24news_admin_approved_v1';
     const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
+    const DELETE_ARTICLE_URL = 'http://127.0.0.1:3099/delete-article';
     const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
     let inboxArticles = [];
@@ -294,6 +299,7 @@
       document.getElementById('cleanBtn').disabled = !hasSelection;
       document.getElementById('copyBtn').disabled = !hasSelection;
       document.getElementById('saveBtn').disabled = !hasSelection;
+      document.getElementById('deleteBtn').disabled = !hasSelection;
       document.getElementById('markReadyBtn').disabled = !hasSelection || isInReady;
       document.getElementById('readyTag').classList.toggle('hidden', !isInReady);
     }
@@ -359,6 +365,39 @@
       }
     }
 
+    async function deleteCurrentArticle() {
+      if (!selectedId) return;
+      const targetId = String(selectedId);
+      const sourceView = currentView;
+
+      if (sourceView === 'ready') {
+        const updatedReady = getReadyList().filter((x) => String(x.id) !== targetId);
+        setReadyList(updatedReady);
+      } else {
+        inboxArticles = inboxArticles.filter((x) => String(x.id) !== targetId);
+      }
+
+      selectedId = null;
+      document.getElementById('editJson').value = '';
+      setEditorButtonsState(false, false);
+      updateCounts();
+      renderList();
+
+      bus.postMessage({ type: 'ADMIN_ARTICLE_DELETED', id: targetId, view: sourceView });
+
+      if (sourceView === 'inbox') {
+        try {
+          await fetch(DELETE_ARTICLE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: targetId })
+          });
+        } catch {}
+      }
+
+      showStatus('ok', 'Seçilmiş fayl/məqalə tam silindi.');
+    }
+
     function moveCurrentToReady() {
       if (!selectedId || currentView === 'ready') return;
 
@@ -377,12 +416,10 @@
         return;
       }
 
-      // Hazır qutuya əlavə et
       const readyList = getReadyList().filter((x) => String(x.id) !== String(updated.id));
       readyList.unshift({ ...updated, sentAt: new Date().toISOString() });
       setReadyList(readyList);
 
-      // Gələnlər siyahısından çıxar
       inboxArticles = inboxArticles.filter((x) => String(x.id) !== String(selectedId));
       selectedId = null;
       ed.value = '';
