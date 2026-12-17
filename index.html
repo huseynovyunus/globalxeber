@@ -245,11 +245,11 @@
       'science.json'
     ];
 
-    function buildRecentDocUrls(daysBack = 2) {
+    function buildRecentDocUrls(daysBack = 3) {
       const urls = [];
       for (let i = 0; i < daysBack; i++) {
         const d = new Date(Date.now() - i * 86400000);
-        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 17dekabr, 16dekabr
+        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 17dekabr, 16dekabr, 15dekabr
         for (const file of CATEGORY_FILES) {
           urls.push(`./sənədlər/${folder}/${file}`);
         }
@@ -257,7 +257,7 @@
       return urls;
     }
 
-    const CATEGORY_JSON_URLS = buildRecentDocUrls(2);
+    const CATEGORY_JSON_URLS = buildRecentDocUrls(3);
     const CUSTOM_ARTICLES_JSON_URL = './custom-articles.json';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
