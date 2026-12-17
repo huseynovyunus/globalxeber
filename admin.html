@@ -1,127 +1,130 @@
 <!DOCTYPE html>
-<html lang="az" class="dark">
+<html lang="az">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24NEWSGLOBAL — GitHub JSON Redaktor & Blok Sistemi</title>
+  <title>24NEWSGLOBAL — Admin Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
-    body { font-family: system-ui, -apple-system, 'Inter', sans-serif; }
-    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #091124; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    body {
+      font-family: system-ui, -apple-system, 'Inter', sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
   </style>
 </head>
-<body class="bg-[#040814] text-slate-100 min-h-screen flex flex-col">
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
-  <header class="bg-[#070d1f] border-b border-blue-500/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Üst Panel -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center font-bold text-white">
-        <i class="fa-brands fa-github text-lg"></i>
+      <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-white">
+        <i class="fa-solid fa-spider text-base"></i>
       </div>
       <div>
-        <h1 class="font-bold text-base leading-none">24NEWS<span class="text-sky-400">GLOBAL</span> <span class="text-slate-400 font-normal text-xs">GitHub JSON Editor</span></h1>
-        <p class="text-[11px] text-slate-400 mt-0.5">Birbaşa GitHub-dan oxu, düzəlt, göndər və blokla</p>
+        <div class="font-bold text-base leading-none text-slate-900">
+          24NEWS<span class="text-sky-600">GLOBAL</span> Admin
+        </div>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2 text-xs">
-      <input id="ghOwner" type="text" placeholder="GitHub username"
-        class="w-32 bg-[#0c152b] border border-blue-500/30 focus:border-sky-400 rounded-lg px-2.5 py-1.5 outline-none" />
-      <input id="ghRepo" type="text" placeholder="Repo adı"
-        class="w-36 bg-[#0c152b] border border-blue-500/30 focus:border-sky-400 rounded-lg px-2.5 py-1.5 outline-none" />
-      <input id="ghBranch" type="text" placeholder="main" value="main"
-        class="w-20 bg-[#0c152b] border border-blue-500/30 focus:border-sky-400 rounded-lg px-2.5 py-1.5 outline-none" />
-      <input id="ghToken" type="password" placeholder="GitHub Token (ghp_...)"
-        class="w-48 bg-[#0c152b] border border-blue-500/30 focus:border-sky-400 rounded-lg px-2.5 py-1.5 outline-none" />
-      <button onclick="saveConfigAndLoad()"
-        class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3.5 py-1.5 rounded-lg cursor-pointer transition flex items-center gap-1.5">
-        <i class="fa-solid fa-rotate"></i> Bağlan və Yüklə
+      <button id="runScraperBtn" type="button" onclick="runScraperAndLoad()"
+        class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer transition">
+        <i id="scraperBtnIcon" class="fa-solid fa-play mr-1"></i> Scraper-i İşə Sal
+      </button>
+      <label class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium cursor-pointer transition">
+        <i class="fa-regular fa-folder-open mr-1"></i> JSON Seç
+        <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
+      </label>
+      <button type="button" onclick="downloadApprovedJson()"
+        class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition">
+        <i class="fa-solid fa-download mr-1"></i> Təsdiqlənmiş JSON (<span id="approvedCount">0</span>)
       </button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+  <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-slate-200"></div>
 
-    <!-- Left Sidebar: Folders & Files -->
-    <aside class="lg:col-span-3 bg-[#070d1f] border-r border-blue-500/20 flex flex-col max-h-[85vh]">
-      <div class="p-3 border-b border-blue-500/20 flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-          <i class="fa-regular fa-folder-open mr-1"></i> sənədlər/
-        </span>
-        <button onclick="loadFileList()" title="Yenilə"
-          class="text-xs text-sky-400 hover:text-sky-300 cursor-pointer">
-          <i class="fa-solid fa-arrows-rotate"></i>
-        </button>
+  <!-- Əsas Sahə -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 bg-white">
+
+    <!-- Sol Tərəf: Xəbərlər Birbaşa Burada Görsənir -->
+    <aside class="lg:col-span-4 bg-white border-r border-slate-200 p-3 space-y-2 max-h-[86vh] overflow-y-auto">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1 flex items-center justify-between">
+        <span>Gələn Məlumatlar (<span id="inboxCount">0</span>)</span>
       </div>
-      <div id="fileList" class="flex-1 overflow-y-auto p-2 space-y-2 text-xs">
-        <div class="text-slate-500 p-4 text-center">GitHub məlumatlarını yazıb <strong>"Bağlan və Yüklə"</strong> düyməsini bas.</div>
-      </div>
+      <div id="inboxList" class="space-y-2 text-xs"></div>
     </aside>
 
-    <!-- Right Editor Area -->
-    <main class="lg:col-span-9 flex flex-col max-h-[85vh]">
+    <!-- Sağ Tərəf: Düymələr və Yekə Mətn Xanası -->
+    <main class="lg:col-span-8 p-4 flex flex-col gap-3 bg-white max-h-[86vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        <span id="blockedTag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+          <i class="fa-solid fa-lock mr-1"></i> Göndərildi & Bloklandı
+        </span>
 
-      <!-- Editor Toolbar -->
-      <div class="bg-[#091124] border-b border-blue-500/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <i class="fa-regular fa-file-code text-sky-400"></i>
-          <span id="currentFilePath" class="text-xs sm:text-sm font-semibold truncate text-slate-200">Fayl seçilməyib</span>
-          <span id="lockBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <i class="fa-solid fa-lock mr-1"></i> Düzəldildi & Bloklandı
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button id="cleanBtn" onclick="autoCleanJson()" disabled
-            class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Avtomatik Təmizlə
+        <div class="flex flex-wrap items-center gap-2 text-xs ml-auto">
+          <button id="cleanBtn" type="button" onclick="cleanCurrentJson()" disabled
+            class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Təmizlə
           </button>
-          <button id="formatBtn" onclick="formatJson()" disabled
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-align-left mr-1"></i> Səliqəyə sal
+          <button id="copyBtn" type="button" onclick="copyEditorText()" disabled
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-medium disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-copy mr-1"></i> Kopyala
           </button>
-          <button id="pushBtn" onclick="pushAndLockFile()" disabled
-            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
-            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> GitHub-a Göndər və Blokla
+          <button id="saveBtn" type="button" onclick="saveCurrentEdits()" disabled
+            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-regular fa-floppy-disk mr-1"></i> Yadda saxla
+          </button>
+          <button id="sendBlockBtn" type="button" onclick="sendAndBlockCurrent()" disabled
+            class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-40 cursor-pointer transition">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Göndər və Blokla
           </button>
         </div>
       </div>
 
-      <!-- Status Banner -->
-      <div id="statusBar" class="hidden px-4 py-2 text-xs font-medium border-b border-blue-500/20"></div>
-
-      <!-- JSON Textarea -->
-      <div class="flex-1 p-3 bg-[#040814] relative">
-        <textarea id="jsonEditor" spellcheck="false" disabled
-          placeholder="Soldan bir JSON faylı seç..."
-          class="w-full h-full min-h-[60vh] bg-[#070d1f] text-sky-100 border border-blue-500/20 focus:border-sky-400 rounded-xl p-4 text-xs sm:text-sm leading-6 outline-none resize-none disabled:opacity-60"></textarea>
-      </div>
+      <textarea id="editJson" spellcheck="false" disabled
+        class="flex-1 w-full min-h-[66vh] bg-white border border-slate-300 focus:border-sky-500 rounded-xl p-4 text-xs sm:text-sm leading-6 text-slate-900 outline-none resize-none disabled:bg-slate-50 disabled:text-slate-600"></textarea>
     </main>
   </div>
 
   <script>
-    const CONFIG_KEY = '24news_gh_editor_cfg_v1';
-    const LOCKED_KEY = '24news_gh_locked_files_v1';
+    const BLOCKED_KEY = '24news_admin_blocked_ids_v1';
+    const APPROVED_KEY = '24news_admin_approved_v1';
+    const SCRAPER_RUNNER_URL = 'http://127.0.0.1:3099/run-scraper';
+    const bus = new BroadcastChannel('24newsglobal_live_sync_v1');
 
-    let currentFile = null; // { path, sha, name }
+    let inboxArticles = [];
+    let selectedId = null;
 
-    function getLockedMap() {
-      try { return JSON.parse(localStorage.getItem(LOCKED_KEY) || '{}'); } catch { return {}; }
+    function getBlockedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(BLOCKED_KEY) || '[]')); } catch { return new Set(); }
     }
 
-    function markFileLocked(path) {
-      const map = getLockedMap();
-      map[path] = { lockedAt: new Date().toISOString() };
-      localStorage.setItem(LOCKED_KEY, JSON.stringify(map));
+    function addBlockedId(id) {
+      const set = getBlockedSet();
+      set.add(String(id));
+      localStorage.setItem(BLOCKED_KEY, JSON.stringify([...set]));
     }
 
-    function isFileLocked(path) {
-      return Boolean(getLockedMap()[path]);
+    function getApprovedList() {
+      try { return JSON.parse(localStorage.getItem(APPROVED_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveApprovedArticle(art) {
+      const list = getApprovedList().filter((x) => x.id !== art.id);
+      list.unshift({ ...art, sentAt: new Date().toISOString() });
+      localStorage.setItem(APPROVED_KEY, JSON.stringify(list));
+      updateApprovedCount();
+    }
+
+    function updateApprovedCount() {
+      document.getElementById('approvedCount').textContent = getApprovedList().length;
     }
 
     function showStatus(type, msg) {
@@ -129,241 +132,247 @@
       el.textContent = msg;
       el.className = `px-4 py-2 text-xs font-medium border-b ${
         type === 'ok'
-          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-          : type === 'err'
-          ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          : 'bg-sky-500/10 border-sky-500/30 text-sky-300'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : type === 'info'
+          ? 'bg-sky-50 border-sky-200 text-sky-800'
+          : 'bg-rose-50 border-rose-200 text-rose-800'
       }`;
       el.classList.remove('hidden');
     }
 
-    function getCfg() {
-      return {
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
-        branch: document.getElementById('ghBranch').value.trim() || 'main',
-        token: document.getElementById('ghToken').value.trim()
-      };
+    function cleanArticleObject(obj) {
+      const copy = { ...obj };
+      if (typeof copy.title === 'string') {
+        copy.title = copy.title.replace(/\s+/g, ' ').trim();
+      }
+      if (typeof copy.body === 'string') {
+        copy.body = copy.body
+          .replace(/\r\n?/g, '\n')
+          .replace(/&ouml;/g, 'ö')
+          .replace(/&aacute;/g, 'á')
+          .replace(/&eacute;/g, 'é')
+          .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
+          .replace(/This video can not be played\.?/gi, '')
+          .replace(/Materials provided by.*$/gim, '')
+          .replace(/Sign up for our .*newsletter.*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+      return copy;
     }
 
-    function saveConfigAndLoad() {
-      const cfg = getCfg();
-      if (!cfg.owner || !cfg.repo || !cfg.token) {
-        showStatus('err', 'Zəhmət olmasa GitHub username, repo adı və token daxil et.');
+    function setInboxArticles(list) {
+      if (!Array.isArray(list)) return;
+      inboxArticles = list;
+      document.getElementById('inboxCount').textContent = inboxArticles.length;
+      renderInboxList();
+      if (!selectedId && inboxArticles.length > 0) {
+        selectArticle(inboxArticles[0].id);
+      }
+    }
+
+    function renderInboxList() {
+      const blocked = getBlockedSet();
+      const box = document.getElementById('inboxList');
+      if (!inboxArticles.length) {
+        box.innerHTML = '<div class="text-slate-400 p-4 text-center">Məlumat yoxdur.</div>';
         return;
       }
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
-      loadFileList();
-    }
 
-    function loadSavedConfig() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
-        if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
-        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
-        if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
-        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
-      } catch {}
-    }
-
-    async function ghFetch(endpoint, options = {}) {
-      const cfg = getCfg();
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${endpoint}`;
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          Authorization: `Bearer ${cfg.token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        }
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `GitHub xətası (${res.status})`);
-      }
-      return res.json();
-    }
-
-    async function loadFileList() {
-      const cfg = getCfg();
-      const listEl = document.getElementById('fileList');
-      listEl.innerHTML = '<div class="text-sky-400 p-4 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Qovluqlar yüklənir...</div>';
-      try {
-        const folders = await ghFetch(`sənədlər?ref=${encodeURIComponent(cfg.branch)}`);
-        const dirItems = folders.filter((x) => x.type === 'dir').reverse();
-        if (!dirItems.length) {
-          listEl.innerHTML = '<div class="text-slate-400 p-4 text-center">sənədlər/ qovluğu boşdur.</div>';
-          return;
-        }
-
-        let html = '';
-        for (const dir of dirItems) {
-          const files = await ghFetch(`${encodeURIComponent('sənədlər')}/${encodeURIComponent(dir.name)}?ref=${encodeURIComponent(cfg.branch)}`);
-          const jsonFiles = files.filter((f) => f.type === 'file' && f.name.endsWith('.json'));
-          html += `<div class="mb-2">
-            <div class="text-[11px] font-bold text-slate-300 px-2 py-1 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-regular fa-folder text-sky-400"></i> ${dir.name}
+      box.innerHTML = inboxArticles.map((art) => {
+        const isBlocked = blocked.has(String(art.id));
+        const isSel = String(art.id) === String(selectedId);
+        return `
+          <button type="button" onclick="selectArticle('${String(art.id).replace(/'/g, "\\'")}')"
+            class="w-full text-left p-2.5 rounded-lg border cursor-pointer transition ${
+              isSel ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+            } ${isBlocked ? 'opacity-65' : ''}">
+            <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
+              <span class="font-bold uppercase text-sky-700">${art.category || 'News'}</span>
+              ${isBlocked
+                ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-lock"></i> Bloklandı</span>'
+                : '<span class="text-slate-500">Aç</span>'}
             </div>
-            <div class="space-y-1 pl-2">`;
+            <div class="font-semibold text-slate-900 line-clamp-2">${art.title || 'Başlıqsız'}</div>
+          </button>
+        `;
+      }).join('');
+    }
 
-          for (const f of jsonFiles) {
-            const fullPath = f.path;
-            const locked = isFileLocked(fullPath);
-            html += `<button type="button" onclick="openFile('${fullPath.replace(/'/g, "\\'")}')"
-              class="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 cursor-pointer transition ${
-                locked
-                  ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 opacity-80'
-                  : 'bg-[#0c152b] hover:bg-[#132242] text-slate-200 border border-transparent hover:border-sky-500/30'
-              }">
-              <span class="truncate"><i class="fa-regular fa-file-code mr-1.5"></i>${f.name}</span>
-              ${locked ? '<span class="text-[10px] shrink-0"><i class="fa-solid fa-lock"></i> Blok</span>' : ''}
-            </button>`;
-          }
-          html += `</div></div>`;
-        }
-        listEl.innerHTML = html;
-        showStatus('ok', `${dirItems.length} tarix qovluğu uğurla yükləndi.`);
-      } catch (e) {
-        listEl.innerHTML = `<div class="text-rose-400 p-4 text-center">${e.message}</div>`;
-        showStatus('err', e.message);
+    function setEditorButtonsState(isBlocked) {
+      document.getElementById('editJson').disabled = isBlocked;
+      document.getElementById('cleanBtn').disabled = isBlocked;
+      document.getElementById('saveBtn').disabled = isBlocked;
+      document.getElementById('sendBlockBtn').disabled = isBlocked;
+      document.getElementById('copyBtn').disabled = false;
+      document.getElementById('blockedTag').classList.toggle('hidden', !isBlocked);
+    }
+
+    function selectArticle(id) {
+      selectedId = id;
+      const art = inboxArticles.find((x) => String(x.id) === String(id));
+      if (!art) return;
+
+      const isBlocked = getBlockedSet().has(String(art.id));
+      document.getElementById('editJson').value = JSON.stringify(art, null, 2);
+      setEditorButtonsState(isBlocked);
+      renderInboxList();
+
+      if (isBlocked) {
+        showStatus('ok', 'Bu xəbər bloklanıb — təkrar düzəliş və göndəriş bağlıdır.');
       }
     }
 
-    function decodeBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\s/g, ''));
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return new TextDecoder('utf-8').decode(bytes);
-    }
-
-    function encodeBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      return btoa(bin);
-    }
-
-    async function openFile(path) {
-      const cfg = getCfg();
-      const locked = isFileLocked(path);
-      showStatus('info', `Yüklənir: ${path}...`);
-
+    function cleanCurrentJson() {
+      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      const ed = document.getElementById('editJson');
       try {
-        const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-        const data = await ghFetch(`${encodedPath}?ref=${encodeURIComponent(cfg.branch)}`);
-        const text = decodeBase64Utf8(data.content);
-
-        currentFile = { path, sha: data.sha, name: data.name };
-        document.getElementById('currentFilePath').textContent = path;
-        document.getElementById('jsonEditor').value = text;
-
-        const isDisabled = locked;
-        document.getElementById('jsonEditor').disabled = isDisabled;
-        document.getElementById('cleanBtn').disabled = isDisabled;
-        document.getElementById('formatBtn').disabled = isDisabled;
-        document.getElementById('pushBtn').disabled = isDisabled;
-        document.getElementById('lockBadge').classList.toggle('hidden', !locked);
-
-        if (locked) {
-          showStatus('ok', 'Bu fayl artıq düzəldilib GitHub-a göndərilib və BLOKLANIB (təkrar dəyişiklik bağlıdır).');
-        } else {
-          showStatus('ok', `Açıldı: ${path}`);
-        }
-      } catch (e) {
-        showStatus('err', `Fayl açıla bilmədi: ${e.message}`);
-      }
-    }
-
-    function formatJson() {
-      const ed = document.getElementById('jsonEditor');
-      try {
-        ed.value = JSON.stringify(JSON.parse(ed.value), null, 2);
-        showStatus('ok', 'JSON səliqəyə salındı (xəta yoxdur).');
-      } catch (e) {
-        showStatus('err', `JSON sintaksis xətası: ${e.message}`);
-      }
-    }
-
-    function autoCleanJson() {
-      const ed = document.getElementById('jsonEditor');
-      try {
-        let arr = JSON.parse(ed.value);
-        if (!Array.isArray(arr)) {
-          showStatus('err', 'JSON massiv ([]) formatında olmalıdır.');
-          return;
-        }
-        const before = arr.length;
-        arr = arr
-          .filter((item) => {
-            const b = String(item.body || '');
-            return b.trim() && !/To play this video you need to enable JavaScript/i.test(b);
-          })
-          .map((item) => {
-            let body = String(item.body || '')
-              .replace(/&ouml;/g, 'ö').replace(/&aacute;/g, 'á').replace(/&eacute;/g, 'é')
-              .replace(/Materials provided by.*$/gim, '')
-              .replace(/Sign up for our .*newsletter.*$/gim, '')
-              .replace(/To play this video you need to enable JavaScript in your browser\.?/gi, '')
-              .replace(/This video can not be played\.?/gi, '')
-              .replace(/\n{3,}/g, '\n\n')
-              .trim();
-            return { ...item, body };
-          });
-
-        ed.value = JSON.stringify(arr, null, 2);
-        showStatus('ok', `Təmizləndi: ${before} → ${arr.length} məqalə qaldı.`);
+        const cleaned = cleanArticleObject(JSON.parse(ed.value));
+        ed.value = JSON.stringify(cleaned, null, 2);
+        showStatus('ok', 'Mətn təmizləndi.');
       } catch (e) {
         showStatus('err', `JSON xətası: ${e.message}`);
       }
     }
 
-    async function pushAndLockFile() {
-      if (!currentFile) return;
-      if (isFileLocked(currentFile.path)) {
-        showStatus('err', 'Bu fayl bloklanıb!');
-        return;
-      }
-
-      const cfg = getCfg();
-      const ed = document.getElementById('jsonEditor');
+    async function copyEditorText() {
+      const val = document.getElementById('editJson').value;
+      if (!val) return;
       try {
-        JSON.parse(ed.value);
-      } catch (e) {
-        showStatus('err', `Göndərmək olmaz — JSON xətası var: ${e.message}`);
-        return;
-      }
-
-      showStatus('info', `GitHub-a göndərilir: ${currentFile.path}...`);
-      try {
-        const encodedPath = currentFile.path.split('/').map(encodeURIComponent).join('/');
-        await ghFetch(encodedPath, {
-          method: 'PUT',
-          body: JSON.stringify({
-            message: `Clean & update ${currentFile.path}`,
-            content: encodeBase64Utf8(ed.value),
-            sha: currentFile.sha,
-            branch: cfg.branch
-          })
-        });
-
-        markFileLocked(currentFile.path);
-        document.getElementById('jsonEditor').disabled = true;
-        document.getElementById('cleanBtn').disabled = true;
-        document.getElementById('formatBtn').disabled = true;
-        document.getElementById('pushBtn').disabled = true;
-        document.getElementById('lockBadge').classList.remove('hidden');
-
-        showStatus('ok', `✅ ${currentFile.path} GitHub-a göndərildi və BLOKLANDI!`);
-        loadFileList();
-      } catch (e) {
-        showStatus('err', `Göndərmə xətası: ${e.message}`);
+        await navigator.clipboard.writeText(val);
+        showStatus('ok', 'Mətn kopyalandı.');
+      } catch {
+        const ed = document.getElementById('editJson');
+        ed.select();
+        document.execCommand('copy');
+        showStatus('ok', 'Mətn kopyalandı.');
       }
     }
 
-    loadSavedConfig();
-    if (getCfg().token && getCfg().owner && getCfg().repo) {
-      loadFileList();
+    function saveCurrentEdits() {
+      if (!selectedId || getBlockedSet().has(String(selectedId))) return;
+      const ed = document.getElementById('editJson');
+      try {
+        const parsed = JSON.parse(ed.value);
+        const id = parsed.id || selectedId;
+        const updated = { ...parsed, id };
+        inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+        selectedId = id;
+        ed.value = JSON.stringify(updated, null, 2);
+        renderInboxList();
+        showStatus('ok', 'Yadda saxlandı.');
+      } catch (e) {
+        showStatus('err', `Yadda saxlanmadı — JSON xətası: ${e.message}`);
+      }
     }
+
+    function sendAndBlockCurrent() {
+      if (!selectedId) return;
+      if (getBlockedSet().has(String(selectedId))) {
+        showStatus('err', 'Bu xəbər artıq bloklanıb.');
+        return;
+      }
+
+      const ed = document.getElementById('editJson');
+      let updated;
+      try {
+        updated = JSON.parse(ed.value);
+      } catch (e) {
+        showStatus('err', `Göndərilə bilmədi — JSON xətası: ${e.message}`);
+        return;
+      }
+
+      if (!updated.id) updated.id = selectedId;
+      if (!updated.title || !updated.body) {
+        showStatus('err', '"title" və "body" boş ola bilməz.');
+        return;
+      }
+
+      saveApprovedArticle(updated);
+      addBlockedId(updated.id);
+
+      inboxArticles = inboxArticles.map((x) => (String(x.id) === String(selectedId) ? updated : x));
+      bus.postMessage({ type: 'ADMIN_ARTICLE_SENT', article: updated });
+
+      selectArticle(updated.id);
+      showStatus('ok', 'Göndərildi və bloklandı.');
+    }
+
+    async function runScraperAndLoad() {
+      const btn = document.getElementById('runScraperBtn');
+      const icon = document.getElementById('scraperBtnIcon');
+      btn.disabled = true;
+      icon.className = 'fa-solid fa-spinner fa-spin mr-1';
+      showStatus('info', 'Scraper işə salındı, məlumatlar yığılır...');
+
+      try {
+        const res = await fetch(SCRAPER_RUNNER_URL, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        const rawList = Array.isArray(data.articles) ? data.articles : [];
+        const cleanedList = rawList.map(cleanArticleObject);
+        setInboxArticles(cleanedList);
+        bus.postMessage({ type: 'ADMIN_INBOX_SYNC', articles: cleanedList });
+        showStatus('ok', `Scraper tamamlandı: ${cleanedList.length} məqalə sol xanada görsənir.`);
+      } catch (err) {
+        await loadInboxFile();
+        showStatus('err', `Scraper körpüsünə qoşulmaq olmadı (${err.message}). "admin-server.js" işlədiyini yoxla.`);
+      } finally {
+        btn.disabled = false;
+        icon.className = 'fa-solid fa-play mr-1';
+      }
+    }
+
+    async function loadInboxFile() {
+      try {
+        const res = await fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.articles || []);
+        const cleanedList = rawList.map(cleanArticleObject);
+        setInboxArticles(cleanedList);
+      } catch {}
+    }
+
+    function importJsonFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '[]'));
+          const rawList = Array.isArray(parsed) ? parsed : (parsed.articles || []);
+          const cleanedList = rawList.map(cleanArticleObject);
+          setInboxArticles(cleanedList);
+          showStatus('ok', `"${file.name}" yükləndi (${cleanedList.length} xəbər).`);
+        } catch (err) {
+          showStatus('err', `JSON xətası: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadApprovedJson() {
+      const list = getApprovedList();
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'custom-articles.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    bus.onmessage = (ev) => {
+      const data = ev.data?.payload || ev.data;
+      if (Array.isArray(data)) setInboxArticles(data.map(cleanArticleObject));
+      else if (Array.isArray(data?.articles)) setInboxArticles(data.articles.map(cleanArticleObject));
+    };
+
+    updateApprovedCount();
+    loadInboxFile();
   </script>
 </body>
 </html>
