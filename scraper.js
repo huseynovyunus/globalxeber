@@ -173,7 +173,8 @@ function isWithinMaxAge(dateStr, cutoffMs) {
   if (!dateStr) return true;
   const parsedMs = Date.parse(dateStr);
   if (Number.isNaN(parsedMs)) return true;
-  return parsedMs >= cutoffMs;
+  const maxFutureMs = Date.now() + 2 * 60 * 60 * 1000; // maksimum 2 saat saat fərqi icazəsi
+  return parsedMs >= cutoffMs && parsedMs <= maxFutureMs;
 }
 
 async function fetchTextWithTimeout(url, timeoutMs = 15000) {
