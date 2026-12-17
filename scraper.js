@@ -5,6 +5,7 @@ const { execSync } = require('child_process');
 const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const CATEGORY_DIR = path.join(ROOT_DIR, 'categories');
+const ARCHIVE_ROOT_DIR = path.join(ROOT_DIR, 'globalxəbər');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
 const ROBOTS_PATH = path.join(ROOT_DIR, 'robots.txt');
@@ -20,6 +21,11 @@ const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
 const MAX_PER_CATEGORY = Number(process.env.MAX_PER_CATEGORY || 300);
 const AUTO_GIT_PUSH =
   process.env.AUTO_GIT_PUSH === 'true' || process.env.GITHUB_ACTIONS === 'true';
+
+const AZ_MONTHS = [
+  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+  'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
+];
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -118,6 +124,14 @@ function slugifyTitle(title = '', id = '') {
 function categoryToSlug(category = 'Top Stories') {
   const clean = String(category || 'Top Stories').trim().toLowerCase();
   return clean.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'top-stories';
+}
+
+function formatDateFolder(dateStr) {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
+  const monthName = AZ_MONTHS[validDate.getMonth()];
+  const day = validDate.getDate();
+  return `${monthName}${day}`; // Məs: dekabr16
 }
 
 function parseFeedItems(xmlText = '', feedUrl = '') {
@@ -283,6 +297,50 @@ function normalizeArticle(a, cutoffMs, fallbackCategory = 'Top Stories') {
   };
 }
 
+function saveDailyArchives(articles) {
+  if (!articles.length) return;
+  fs.mkdirSync(ARCHIVE_ROOT_DIR, { recursive: true });
+
+  // Xəbərləri gün -> kateqoriya üzrə qruplaşdır
+  const archiveBuckets = new Map(); // key: `${dateFolder}::${catSlug}`
+
+  for (const art of articles) {
+    const dateFolder = formatDateFolder(art.publishedAt || art.date);
+    const catSlug = categoryToSlug(art.category);
+    const bucketKey = `${dateFolder}::${catSlug}`;
+
+    if (!archiveBuckets.has(bucketKey)) {
+      archiveBuckets.set(bucketKey, { dateFolder, catSlug, items: [] });
+    }
+    archiveBuckets.get(bucketKey).items.push(art);
+  }
+
+  for (const { dateFolder, catSlug, items } of archiveBuckets.values()) {
+    const dayDir = path.join(ARCHIVE_ROOT_DIR, dateFolder);
+    fs.mkdirSync(dayDir, { recursive: true });
+
+    const archiveFilePath = path.join(dayDir, `${catSlug}.json`);
+    const existing = readJsonSafe(archiveFilePath, []);
+
+    const uniqueByKey = new Map();
+    for (const art of [...existing, ...items]) {
+      if (!art) continue;
+      const dedupKey = String(art.url || art.title || art.id).toLowerCase();
+      if (!uniqueByKey.has(dedupKey)) {
+        uniqueByKey.set(dedupKey, art);
+      }
+    }
+
+    const sorted = [...uniqueByKey.values()].sort(
+      (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
+    );
+
+    fs.writeFileSync(archiveFilePath, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+  }
+
+  console.log(`[ARCHIVE] Saved daily archives into "${ARCHIVE_ROOT_DIR}" (${archiveBuckets.size} day/category files updated).`);
+}
+
 function generateDynamicSitemap(allArticles) {
   const todayIso = new Date().toISOString().split('T')[0];
   const urlsXml = [
@@ -318,7 +376,7 @@ function autoPushToGitHub(addedCount) {
   try {
     execSync('git config user.name "github-actions[bot]"', { stdio: 'ignore' });
     execSync('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', { stdio: 'ignore' });
-    execSync('git add categories sitemap.xml robots.txt', { stdio: 'inherit' });
+    execSync('git add categories globalxəbər sitemap.xml robots.txt', { stdio: 'inherit' });
     execSync(`git commit -m "GitHub 2-day news update (+${addedCount} articles)"`, { stdio: 'inherit' });
     execSync('git push', { stdio: 'inherit' });
     console.log('[GIT] Changes pushed to GitHub successfully.');
@@ -332,6 +390,7 @@ async function run() {
   const cutoffMs = nowMs - MAX_AGE_MS;
 
   fs.mkdirSync(CATEGORY_DIR, { recursive: true });
+  fs.mkdirSync(ARCHIVE_ROOT_DIR, { recursive: true });
 
   const sites = readJsonSafe(SITES_PATH, []);
 
@@ -475,6 +534,9 @@ async function run() {
       }
     }
   }
+
+  // Hər günün xəbərlərini globalxəbər/<ay><gün>/<kateqoriya>.json qovluğuna arxivləşdir
+  saveDailyArchives(allCategoryArticles);
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
