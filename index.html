@@ -739,7 +739,8 @@
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
-          class="w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-4 group shadow-xs flex flex-col justify-between gap-2.5 transition">
+          onclick="event.preventDefault(); openArticle('${esc(item.id)}')"
+          class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-4 group shadow-xs flex flex-col justify-between gap-2.5 transition">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <span class="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
