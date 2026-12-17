@@ -93,7 +93,7 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5">
-      <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-4 sm:gap-6 text-sm"></nav>
+      <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
     </div>
   </header>
 
@@ -977,7 +977,7 @@
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="shrink-0 px-2 py-2.5 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
+            class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
               active
                 ? 'border-sky-500 text-sky-600 dark:text-sky-400'
                 : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
