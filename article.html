@@ -21,19 +21,53 @@
           return;
         }
 
-        const [articlesRes, customRes] = await Promise.all([
-          fetch('./articles.json', { cache: 'no-store' }).catch(() => null),
-          fetch('./custom-articles.json', { cache: 'no-store' }).catch(() => null)
-        ]);
+        let foundArticle = null;
 
-        const articles = articlesRes && articlesRes.ok ? await articlesRes.json() : [];
-        const customArticles = customRes && customRes.ok ? await customRes.json() : [];
-        const allArticles = [...customArticles, ...articles];
+        // 1. Əvvəlcə birbaşa ayrı JSON faylına bax: ./articles/<slug>.json
+        try {
+          const singleRes = await fetch(`./articles/${encodeURIComponent(targetSlug)}.json?v=${Date.now()}`, { cache: 'no-store' });
+          if (singleRes && singleRes.ok) {
+            foundArticle = await singleRes.json();
+          }
+        } catch {}
 
-        const foundArticle = allArticles.find((a) => {
-          const cleanSlug = String(a.slug || '').replace(/\.html$/i, '').trim();
-          return cleanSlug === targetSlug || String(a.id || '') === targetSlug;
-        });
+        // 2. Ehtiyat: tapılmasa custom-articles.json və admin-inbox.json-dan axtar
+        if (!foundArticle) {
+          const [inboxRes, customRes] = await Promise.all([
+            fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' }).catch(() => null),
+            fetch(`./custom-articles.json?v=${Date.now()}`, { cache: 'no-store' }).catch(() => null)
+          ]);
+
+          const customArticles = customRes && customRes.ok ? await customRes.json() : [];
+          let inboxArticles = [];
+
+          if (inboxRes && inboxRes.ok) {
+            const inboxData = await inboxRes.json();
+            if (Array.isArray(inboxData)) {
+              inboxArticles = inboxData;
+            } else if (Array.isArray(inboxData?.articles)) {
+              inboxArticles = inboxData.articles;
+            } else if (inboxData?.fayl && typeof inboxData.fayl === 'object') {
+              for (const cats of Object.values(inboxData.fayl)) {
+                if (!cats || typeof cats !== 'object') continue;
+                for (const list of Object.values(cats)) {
+                  if (Array.isArray(list)) inboxArticles.push(...list);
+                }
+              }
+            }
+          }
+
+          const allArticles = [
+            ...(Array.isArray(customArticles) ? customArticles : []),
+            ...inboxArticles
+          ];
+
+          foundArticle = allArticles.find((a) => {
+            if (!a) return false;
+            const cleanSlug = String(a.slug || '').replace(/\.html$/i, '').trim();
+            return cleanSlug === targetSlug || String(a.id || '') === targetSlug;
+          }) || null;
+        }
 
         if (!foundArticle) {
           window.location.replace('./index.html');
