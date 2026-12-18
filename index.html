@@ -249,7 +249,7 @@
       const urls = [];
       for (let i = 0; i < daysBack; i++) {
         const d = new Date(Date.now() - i * 86400000);
-        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`; // Məs: 18dekabr, 17dekabr, 16dekabr
+        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`;
         for (const file of CATEGORY_FILES) {
           urls.push(`./sənədlər/${folder}/${file}`);
         }
@@ -267,7 +267,6 @@
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
-    // Köhnə keşləri avtomatik sil
     try {
       localStorage.removeItem('single_site_articles_v1');
       localStorage.removeItem('24newsglobal_cached_articles_v1');
@@ -705,6 +704,36 @@
         .replace(/"/g, '&quot;');
     }
 
+    function updateSeoMeta({ title, description, url, type = 'website' }) {
+      if (title) document.title = title;
+
+      const setMeta = (selector, attr, value) => {
+        if (!value) return;
+        let el = document.querySelector(selector);
+        if (!el) {
+          el = document.createElement('meta');
+          const match = selector.match(/\[(name|property)="([^"]+)"\]/);
+          if (match) el.setAttribute(match[1], match[2]);
+          document.head.appendChild(el);
+        }
+        el.setAttribute(attr, value);
+      };
+
+      setMeta('meta[name="description"]', 'content', description);
+      setMeta('meta[property="og:title"]', 'content', title);
+      setMeta('meta[property="og:description"]', 'content', description);
+      setMeta('meta[property="og:url"]', 'content', url);
+      setMeta('meta[property="og:type"]', 'content', type);
+
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      if (url) canonical.setAttribute('href', url);
+    }
+
     function getArticleTimestamp(item) {
       if (item?.publishedAt) {
         const pubMs = Date.parse(item.publishedAt);
@@ -758,7 +787,6 @@
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
-          onclick="event.preventDefault(); openArticle('${esc(item.id)}');"
           class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-4 group shadow-xs flex flex-col justify-between gap-2.5 transition">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -905,7 +933,6 @@
 
         for (const [level2Key, level2Val] of Object.entries(level1Val)) {
           if (Array.isArray(level2Val)) {
-            // Format: fayl -> "18 dekabr" -> "Politics" -> [ ... ]
             for (const item of level2Val) {
               if (!isObjectRecord(item)) continue;
               collected.push({
@@ -915,7 +942,6 @@
               });
             }
           } else if (isObjectRecord(level2Val)) {
-            // Format: fayl -> "18" -> "dekabr" -> "Politics" -> [ ... ]
             const dayLabel = `${level1Key} ${level2Key}`.trim();
             for (const [level3Key, level3Val] of Object.entries(level2Val)) {
               if (!Array.isArray(level3Val)) continue;
@@ -939,7 +965,6 @@
       if (Array.isArray(data)) return data;
       if (!isObjectRecord(data)) return null;
 
-      // Yeni struktur: fayl / sənəd / sened -> gün/ay -> kateqoriya -> [məqalələr]
       const groupedRoot = data.fayl || data['sənəd'] || data.sened;
       if (isObjectRecord(groupedRoot)) {
         const flattened = flattenGroupedArticles(groupedRoot);
@@ -978,7 +1003,6 @@
 
       let combined = [...customList, ...inboxList];
 
-      // Ehtiyat: admin-inbox.json boşdursa və ya tapılmasa köhnə sənədlər/ qovluğunu yoxla
       if (inboxList.length === 0) {
         const fallbackLists = await Promise.all(CATEGORY_JSON_URLS.map((u) => fetchJsonList(u)));
         combined = [...combined, ...fallbackLists.flat()];
@@ -1054,10 +1078,10 @@
     window.selectCategory = (cat) => {
       if (isExcludedCategory(cat)) cat = 'All';
       const isAll = String(cat || 'All').toLowerCase() === 'all';
-      const hash = isAll ? '' : `#category=${encodeURIComponent(cat)}`;
+      const query = isAll ? '' : `?category=${encodeURIComponent(cat)}`;
 
       if (IS_STATIC_ARTICLE_PATH) {
-        window.location.href = `../index.html${hash}`;
+        window.location.href = `../index.html${query}`;
         return;
       }
 
@@ -1065,9 +1089,20 @@
       state.visibleCount = CARDS_BATCH_SIZE;
 
       try {
-        const targetUrl = `${window.location.pathname}${window.location.search}${hash}`;
+        const targetUrl = `${window.location.pathname}${query}`;
         window.history.pushState({ category: cat, articleId: null }, '', targetUrl);
       } catch {}
+
+      updateSeoMeta({
+        title: isAll
+          ? '24NEWSGLOBAL — Global News & Text Briefing'
+          : `${cat} News — 24NEWSGLOBAL`,
+        description: isAll
+          ? 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.'
+          : `Latest ${cat.toLowerCase()} news and briefings on 24NEWSGLOBAL.`,
+        url: `https://24newsglobal.com/${query}`,
+        type: 'website'
+      });
 
       showHomeView(false);
       renderCategories();
@@ -1197,6 +1232,14 @@
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
+      const canonicalUrl = `https://24newsglobal.com/article.html?slug=${encodeURIComponent(art.slug || art.id)}`;
+      updateSeoMeta({
+        title: `${art.title} — 24NEWSGLOBAL`,
+        description: getSnippetText(art),
+        url: canonicalUrl,
+        type: 'article'
+      });
+
       const visitBtn = document.getElementById('artVisitBtn');
       if (visitBtn) {
         if (art.siteUrl) {
@@ -1219,15 +1262,7 @@
     window.openArticle = (id, pushHistory = true) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
-
-      renderArticleView(art, true);
-
-      if (pushHistory) {
-        try {
-          const targetUrl = `${window.location.pathname}#article=${encodeURIComponent(art.id)}`;
-          window.history.pushState({ category: state.activeCategory, articleId: art.id }, '', targetUrl);
-        } catch {}
-      }
+      window.location.href = getArticleSeoHref(art);
     };
 
     function showHomeView(syncHistory = false) {
@@ -1243,8 +1278,8 @@
       if (syncHistory) {
         try {
           const isAll = String(state.activeCategory || 'All').toLowerCase() === 'all';
-          const hash = isAll ? '' : `#category=${encodeURIComponent(state.activeCategory)}`;
-          const cleanUrl = `${window.location.pathname}${hash}`;
+          const query = isAll ? '' : `?category=${encodeURIComponent(state.activeCategory)}`;
+          const cleanUrl = `${window.location.pathname}${query}`;
           window.history.pushState({ category: state.activeCategory, articleId: null }, '', cleanUrl);
         } catch {}
       }
@@ -1266,7 +1301,6 @@
         }
       }
 
-      const h = window.location.hash || '';
       const params = new URLSearchParams(window.location.search);
       const qParam = params.get('q');
       if (qParam !== null) {
@@ -1275,21 +1309,19 @@
         if (inputEl) inputEl.value = qParam;
       }
 
-      const artMatch = h.match(/^#article=(.+)$/);
-      if (artMatch && artMatch[1]) {
-        const id = decodeURIComponent(artMatch[1]);
-        const art = state.articles.find((x) => x.id === id);
+      const slugParam = params.get('slug');
+      if (slugParam) {
+        const art = state.articles.find((x) => x.slug === slugParam || x.id === slugParam);
         if (art) {
           renderArticleView(art, countView);
           return;
         }
       }
 
-      const catMatch = h.match(/^#category=(.+)$/);
-      if (catMatch && catMatch[1]) {
-        const decodedCat = decodeURIComponent(catMatch[1]);
-        state.activeCategory = isExcludedCategory(decodedCat) ? 'All' : decodedCat;
-      } else if (!h) {
+      const catParam = params.get('category');
+      if (catParam) {
+        state.activeCategory = isExcludedCategory(catParam) ? 'All' : catParam;
+      } else {
         state.activeCategory = 'All';
       }
 
@@ -1307,6 +1339,12 @@
       state.searchQuery = '';
       state.visibleCount = CARDS_BATCH_SIZE;
       document.getElementById('searchInput').value = '';
+      updateSeoMeta({
+        title: '24NEWSGLOBAL — Global News & Text Briefing',
+        description: 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.',
+        url: 'https://24newsglobal.com/',
+        type: 'website'
+      });
       showHomeView(true);
       renderCategories();
       renderPortal(true);
