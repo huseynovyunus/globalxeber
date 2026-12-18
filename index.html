@@ -363,7 +363,6 @@
         .slice(0, 90);
     }
 
-    // Statik HTML səhifə yolu: ./news/<slug>.html (köhnə linklər itməsin)
     function getArticleSeoHref(item) {
       if (!item) return './index.html';
 
@@ -371,9 +370,7 @@
         ? String(item.slug).replace(/\.html$/i, '')
         : (createCleanSlug(item.title) || String(item.id || 'article'));
 
-      const encodedSlug = encodeURIComponent(rawSlug);
-      const basePrefix = IS_STATIC_ARTICLE_PATH ? '.' : './news';
-      return `${basePrefix}/${encodedSlug}.html`;
+      return `./article.html?slug=${encodeURIComponent(rawSlug)}`;
     }
 
     function estimateReadTime(item) {
@@ -1233,7 +1230,7 @@
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
-      const canonicalUrl = `https://24newsglobal.com/news/${encodeURIComponent(art.slug || art.id)}.html`;
+      const canonicalUrl = `https://24newsglobal.com/article.html?slug=${encodeURIComponent(art.slug || art.id)}`;
       updateSeoMeta({
         title: `${art.title} — 24NEWSGLOBAL`,
         description: getSnippetText(art),
