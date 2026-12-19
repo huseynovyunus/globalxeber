@@ -230,13 +230,12 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
 
-    // Qovluq adı: articles (məqalələr)
+    // GitHub API vasitəsilə articles/ qovluğunu və bütün alt-qovluq / JSON fayllarını avtomatik oxuyur
+    const GITHUB_REPO = 'huseynovyunus/globalxeber';
     const ARTICLES_FOLDER = 'articles';
 
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
-    const ADMIN_INBOX_JSON_URL = `${BASE_PREFIX}/${ARTICLES_FOLDER}/admin-inbox.json`;
-    const CUSTOM_ARTICLES_JSON_URL = `${BASE_PREFIX}/${ARTICLES_FOLDER}/custom-articles.json`;
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
@@ -968,17 +967,45 @@
       }
     }
 
-    async function loadFromCategoryJsons() {
-      const [customList, inboxList] = await Promise.all([
-        fetchJsonList(CUSTOM_ARTICLES_JSON_URL),
-        fetchJsonList(ADMIN_INBOX_JSON_URL)
-      ]);
+    async function fetchGithubFolderJsonUrls(folderPath) {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${folderPath}`;
+      try {
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const items = await res.json();
+        if (!Array.isArray(items)) return [];
 
-      const combined = [...customList, ...inboxList];
+        const urls = [];
+        for (const item of items) {
+          if (item.type === 'dir') {
+            const subUrls = await fetchGithubFolderJsonUrls(item.path);
+            urls.push(...subUrls);
+          } else if (item.type === 'file' && item.name.toLowerCase().endsWith('.json')) {
+            urls.push(`${BASE_PREFIX}/${item.path}`);
+          }
+        }
+        return urls;
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadFromCategoryJsons() {
+      const jsonUrls = await fetchGithubFolderJsonUrls(ARTICLES_FOLDER);
+      if (!jsonUrls.length) {
+        state.articles = [];
+        renderCategories();
+        renderPortal(true);
+        return false;
+      }
+
+      const lists = await Promise.all(jsonUrls.map((u) => fetchJsonList(u)));
+      const combined = lists.flat();
 
       if (combined.length > 0) {
         return setArticlesList(combined);
       }
+
       state.articles = [];
       renderCategories();
       renderPortal(true);
