@@ -86,13 +86,13 @@
         </div>
 
         <button id="themeToggleBtn" type="button" title="Switch to Dark Mode" aria-label="Toggle theme"
-          class="w-9 h-9 rounded-full bg-slate-200 dark:bg-[#0d1832] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          class="w-9 h-9 rounded-full bg-white dark:bg-[#070d1f] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
           <i id="themeIcon" class="fa-solid fa-moon text-slate-700 text-sm"></i>
         </button>
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5 pb-1">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5">
       <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
     </div>
   </header>
@@ -741,14 +741,18 @@
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
       const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim().toLowerCase();
-      const filtered = state.articles.filter((a) => {
-        if (!a || !a.title || isExcludedCategory(a.category)) return false;
-        const catMatch =
-          activeCat === 'all' ||
-          isSameCategory(a.category, activeCat);
-        const qMatch = !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
-        return catMatch && qMatch;
-      });
+      const isDefault = isSameCategory(activeCat, DEFAULT_CATEGORY);
+
+      const matchesQuery = (a) => !q || `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''}`.toLowerCase().includes(q);
+      const validArticles = state.articles.filter((a) => a && a.title && !isExcludedCategory(a.category));
+
+      let filtered = validArticles.filter((a) => (activeCat === 'all' || isSameCategory(a.category, activeCat)) && matchesQuery(a));
+
+      // Əgər "Top Stories" seçilibsə amma bu adda xəbər yoxdursa, boş qalmaması üçün bütün xəbərləri göstər
+      if (isDefault && filtered.length === 0 && validArticles.length > 0 && !q) {
+        filtered = validArticles;
+      }
+
       return sortArticlesNewestFirst(filtered);
     }
 
@@ -1060,10 +1064,10 @@
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="shrink-0 px-3 py-1.5 rounded-t whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
+            class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
               active
-                ? 'bg-sky-500 text-white border-sky-500'
-                : 'bg-transparent border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
+                ? 'border-sky-500 text-sky-600 dark:text-sky-400'
+                : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
             }">
             <span>${esc(item.label)}</span>
           </button>
