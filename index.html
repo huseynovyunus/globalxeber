@@ -230,38 +230,13 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
 
-    // Ehtiyat qovluq strukturu: sənədlər/<gün><ay>/<kateqoriya>.json
-    const AZ_MONTHS = [
-      'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
-      'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
-    ];
-
-    const CATEGORY_FILES = [
-      'top-stories.json',
-      'world.json',
-      'politics.json',
-      'technology.json',
-      'economy.json',
-      'science.json'
-    ];
-
-    function buildRecentDocUrls(daysBack = 3) {
-      const urls = [];
-      for (let i = 0; i < daysBack; i++) {
-        const d = new Date(Date.now() - i * 86400000);
-        const folder = `${d.getDate()}${AZ_MONTHS[d.getMonth()]}`;
-        for (const file of CATEGORY_FILES) {
-          urls.push(`./sənədlər/${folder}/${file}`);
-        }
-      }
-      return urls;
-    }
+    // Qovluq adı: articles (məqalələr)
+    const ARTICLES_FOLDER = 'articles';
 
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
-    const CATEGORY_JSON_URLS = buildRecentDocUrls(3);
-    const ADMIN_INBOX_JSON_URL = `${BASE_PREFIX}/admin-inbox.json`;
-    const CUSTOM_ARTICLES_JSON_URL = `${BASE_PREFIX}/custom-articles.json`;
+    const ADMIN_INBOX_JSON_URL = `${BASE_PREFIX}/${ARTICLES_FOLDER}/admin-inbox.json`;
+    const CUSTOM_ARTICLES_JSON_URL = `${BASE_PREFIX}/${ARTICLES_FOLDER}/custom-articles.json`;
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
@@ -999,12 +974,7 @@
         fetchJsonList(ADMIN_INBOX_JSON_URL)
       ]);
 
-      let combined = [...customList, ...inboxList];
-
-      if (inboxList.length === 0) {
-        const fallbackLists = await Promise.all(CATEGORY_JSON_URLS.map((u) => fetchJsonList(u)));
-        combined = [...combined, ...fallbackLists.flat()];
-      }
+      const combined = [...customList, ...inboxList];
 
       if (combined.length > 0) {
         return setArticlesList(combined);
