@@ -69,17 +69,17 @@
           <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
         </svg>
         <div>
-          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-slate-900 dark:text-white">
-            24NEWS<span class="text-sky-400">GLOBAL</span>
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-400">
+            24NEWSGLOBAL
           </div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400 tracking-wider uppercase mt-0.5 hidden sm:block">
+          <div class="text-[10px] text-sky-400 tracking-wider uppercase mt-0.5 hidden sm:block">
             Text-First News Briefing
           </div>
         </div>
       </button>
 
       <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
-        <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+        <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-white dark:bg-[#070d1f] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
           <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
@@ -92,7 +92,7 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-0.5 pb-1">
       <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
     </div>
   </header>
@@ -190,8 +190,8 @@
   <!-- Footer -->
   <footer id="siteFooter" class="mt-auto w-full bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <a href="./index.html" translate="no" class="notranslate font-bold text-slate-900 dark:text-white">
-        24NEWS<span class="text-sky-400">GLOBAL</span>
+      <a href="./index.html" translate="no" class="notranslate font-bold text-sky-400">
+        24NEWSGLOBAL
       </a>
 
       <nav aria-label="Footer links" class="flex flex-wrap items-center justify-center gap-4 font-medium">
@@ -259,6 +259,8 @@
       { name: 'Economy', label: 'Economy' },
       { name: 'Science', label: 'Science' }
     ];
+
+    const DEFAULT_CATEGORY = 'Top Stories';
 
     const CATEGORY_ALIASES = {
       world: ['world', 'dünya', 'dunya', 'agenda', 'gündəm', 'gundem'],
@@ -614,7 +616,7 @@
       const title = String(raw.title || raw.name || raw.headline || '').trim();
       if (!title) return null;
 
-      let cleanCategory = String(raw.category || raw.section || raw.tag || 'Top Stories').trim();
+      let cleanCategory = String(raw.category || raw.section || raw.tag || DEFAULT_CATEGORY).trim();
       if (isExcludedCategory(cleanCategory)) return null;
 
       const cleanBody = cleanVideoPlaceholder(raw.body || raw.content || raw.text || '');
@@ -661,7 +663,7 @@
 
     let state = {
       articles: [],
-      activeCategory: 'All',
+      activeCategory: DEFAULT_CATEGORY,
       searchQuery: '',
       currentArticleId: null,
       visibleCount: CARDS_BATCH_SIZE
@@ -738,7 +740,7 @@
 
     function getFilteredArticles() {
       const q = state.searchQuery.trim().toLowerCase();
-      const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
+      const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim().toLowerCase();
       const filtered = state.articles.filter((a) => {
         if (!a || !a.title || isExcludedCategory(a.category)) return false;
         const catMatch =
@@ -812,7 +814,7 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       if (!relatedSection || !relatedCardsBox) return;
 
-      const activeCat = String(state.activeCategory || 'All').trim().toLowerCase();
+      const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim().toLowerCase();
       const targetCat = activeCat !== 'all' ? state.activeCategory : currentArt.category;
 
       let sameCategoryArticles = sortArticlesNewestFirst(
@@ -1058,10 +1060,10 @@
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
+            class="shrink-0 px-3 py-1.5 rounded-t whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
               active
-                ? 'border-sky-500 text-sky-600 dark:text-sky-400'
-                : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
+                ? 'bg-sky-500 text-white border-sky-500'
+                : 'bg-transparent border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
             }">
             <span>${esc(item.label)}</span>
           </button>
@@ -1070,9 +1072,9 @@
     }
 
     window.selectCategory = (cat) => {
-      if (isExcludedCategory(cat)) cat = 'All';
-      const isAll = String(cat || 'All').toLowerCase() === 'all';
-      const query = isAll ? '' : `?category=${encodeURIComponent(cat)}`;
+      if (isExcludedCategory(cat)) cat = DEFAULT_CATEGORY;
+      const isDefault = isSameCategory(cat, DEFAULT_CATEGORY);
+      const query = isDefault ? '' : `?category=${encodeURIComponent(cat)}`;
 
       if (IS_STATIC_ARTICLE_PATH) {
         window.location.href = `../index.html${query}`;
@@ -1088,10 +1090,10 @@
       } catch {}
 
       updateSeoMeta({
-        title: isAll
+        title: isDefault
           ? '24NEWSGLOBAL — Global News & Text Briefing'
           : `${cat} News — 24NEWSGLOBAL`,
-        description: isAll
+        description: isDefault
           ? 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.'
           : `Latest ${cat.toLowerCase()} news and briefings on 24NEWSGLOBAL.`,
         url: `https://24newsglobal.com/${query}`,
@@ -1111,10 +1113,10 @@
       const loadMoreWrap = document.getElementById('loadMoreWrapper');
 
       const list = getFilteredArticles();
-      const isHomeView = String(state.activeCategory).toLowerCase() === 'all';
+      const isDefaultView = isSameCategory(state.activeCategory, DEFAULT_CATEGORY);
 
       if (!list.length) {
-        const isDefaultEmpty = isHomeView && !state.searchQuery.trim();
+        const isDefaultEmpty = isDefaultView && !state.searchQuery.trim();
         emptyBox.classList.toggle('hidden', !isDefaultEmpty || !window.__INITIAL_DATA_FETCH_DONE__);
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
@@ -1271,8 +1273,8 @@
 
       if (syncHistory) {
         try {
-          const isAll = String(state.activeCategory || 'All').toLowerCase() === 'all';
-          const query = isAll ? '' : `?category=${encodeURIComponent(state.activeCategory)}`;
+          const isDefault = isSameCategory(state.activeCategory, DEFAULT_CATEGORY);
+          const query = isDefault ? '' : `?category=${encodeURIComponent(state.activeCategory)}`;
           const cleanUrl = `${window.location.pathname}${query}`;
           window.history.pushState({ category: state.activeCategory, articleId: null }, '', cleanUrl);
         } catch {}
@@ -1314,9 +1316,9 @@
 
       const catParam = params.get('category');
       if (catParam) {
-        state.activeCategory = isExcludedCategory(catParam) ? 'All' : catParam;
+        state.activeCategory = isExcludedCategory(catParam) ? DEFAULT_CATEGORY : catParam;
       } else {
-        state.activeCategory = 'All';
+        state.activeCategory = DEFAULT_CATEGORY;
       }
 
       showHomeView(false);
@@ -1329,7 +1331,7 @@
         window.location.href = '../index.html';
         return;
       }
-      state.activeCategory = 'All';
+      state.activeCategory = DEFAULT_CATEGORY;
       state.searchQuery = '';
       state.visibleCount = CARDS_BATCH_SIZE;
       document.getElementById('searchInput').value = '';
