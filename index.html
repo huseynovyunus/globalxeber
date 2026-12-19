@@ -104,7 +104,6 @@
         <i class="fa-regular fa-newspaper"></i>
       </div>
       <h2 class="text-base font-semibold text-slate-900 dark:text-white">No news articles listed yet</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Waiting for data from category feeds or API.</p>
     </section>
 
     <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
@@ -748,7 +747,6 @@
 
       let filtered = validArticles.filter((a) => (activeCat === 'all' || isSameCategory(a.category, activeCat)) && matchesQuery(a));
 
-      // Əgər "Top Stories" seçilibsə amma bu adda xəbər yoxdursa, boş qalmaması üçün bütün xəbərləri göstər
       if (isDefault && filtered.length === 0 && validArticles.length > 0 && !q) {
         filtered = validArticles;
       }
@@ -1064,7 +1062,7 @@
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
-            class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer transition font-semibold ${
+            class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer font-semibold ${
               active
                 ? 'border-sky-500 text-sky-600 dark:text-sky-400'
                 : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
@@ -1117,11 +1115,9 @@
       const loadMoreWrap = document.getElementById('loadMoreWrapper');
 
       const list = getFilteredArticles();
-      const isDefaultView = isSameCategory(state.activeCategory, DEFAULT_CATEGORY);
 
       if (!list.length) {
-        const isDefaultEmpty = isDefaultView && !state.searchQuery.trim();
-        emptyBox.classList.toggle('hidden', !isDefaultEmpty || !window.__INITIAL_DATA_FETCH_DONE__);
+        emptyBox.classList.toggle('hidden', !window.__INITIAL_DATA_FETCH_DONE__);
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         if (adHeroGridEl) {
