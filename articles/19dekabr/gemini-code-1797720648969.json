@@ -1,0 +1,101 @@
+[
+  {
+    "id": "art-1797703200000-p3i1",
+    "slug": "these-are-our-favorite-on-sale-gifts-you-can-still-grab-ahead-of-christmas-0000p3i1",
+    "sourceName": "The Verge",
+    "title": "Last-minute discounted tech and lifestyle gifts still available before Christmas",
+    "category": "Technology",
+    "url": "https://www.theverge.com/gadgets/1056581/best-christmas-gifts-on-sale-last-minute-holiday-deals-2026",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T18:00:00.000Z",
+    "body": "Shoppers searching for last-minute holiday presents can still find steep discounts on several popular gadgets and accessories ahead of December 25, including in-store pickup options. Highlights span Apple's latest AirPods Pro, the Nintendo Switch 2 Sports Resort bundle, Amazon's Alexa Photo Frame and Echo Time alarm clock, the third-generation Ember smart mug, the newest Kindle, and Sony's refreshed WH-1000XM4C headphones, alongside practical picks like Baseus travel adapters, Fanttik tire inflators, and smart pet trackers."
+  },
+  {
+    "id": "art-1797692400000-l6q8",
+    "slug": "the-verge-s-2026-holiday-gift-guide-for-kids-0000l6q8",
+    "sourceName": "The Verge",
+    "title": "2026 holiday gift guide highlights screen-free tech and toys for kids",
+    "category": "Technology",
+    "url": "https://www.theverge.com/gadgets/1056926/best-gifts-for-kids-2026",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T15:00:00.000Z",
+    "body": "The Verge's 2026 kids' gift roundup spotlights a mix of low-distraction gadgets, active play gear, and classic toys suited for toddlers through teens. Notable tech recommendations include the card-based Yoto Mini audio player, the screen-free Camp Snap 2 camera, the motion-controlled Nex Playground console, the Skylight Buddy routine tracker, the Tin Can Wi-Fi landline handset, and the Ayaneo Konkr Pocket Advance retro handheld, paired with non-digital picks like magnetic travel tiles, cooperative board games, and Lego sets."
+  },
+  {
+    "id": "art-1797692400000-o9a2",
+    "slug": "the-year-ai-got-better-and-the-backlash-got-worse-0000o9a2",
+    "sourceName": "The Verge",
+    "title": "Year-end AI review: Rapid agent advances collide with growing public backlash",
+    "category": "Technology",
+    "url": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T15:00:00.000Z",
+    "body": "In a year-end Decoder podcast episode, Verge senior AI reporter Hayden Field reviews how 2026 marked AI's shift from basic chatbots to autonomous agents—such as Meta's Muse, Anthropic's Claude Duet, and OpenAI's Skydive—while public anger, internal employee dissent, and congressional scrutiny intensified. With Anthropic now public, OpenAI weighing a 2027 IPO, and Nvidia CEO Jensen Huang facing heightened oversight from an incoming Democratic Congress, the discussion examines whether the industry can balance the race toward superintelligence with sustainable business fundamentals."
+  },
+  {
+    "id": "art-1797688800000-iawv",
+    "slug": "of-course-ai-can-t-make-gta-vi-0000iawv",
+    "sourceName": "The Verge",
+    "title": "Why AI shortcuts cannot replicate the craft behind hits like GTA VI",
+    "category": "Technology",
+    "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T14:00:00.000Z",
+    "body": "Following remarks from Epic Games COO Daniel Vogel suggesting small AI-assisted teams could build large open-world games like Grand Theft Auto VI in months, The Verge argues such claims overlook what makes landmark entertainment resonate. Drawing comparisons between Rockstar's decade-long, human-crafted world of Leonida and recent poorly received AI-generated attempts to recreate Christopher Nolan's The Odyssey, the commentary stresses that storytelling, character chemistry, and creative taste remain beyond generative AI's reach."
+  },
+  {
+    "id": "art-1797688800000-ik8h",
+    "slug": "it-sure-looks-like-lg-tried-to-cheat-on-tv-benchmarks-earlier-this-year-0000ik8h",
+    "sourceName": "The Verge",
+    "title": "Rtings finds TV firmware code referencing its tests, raising questions about LG",
+    "category": "Technology",
+    "url": "https://www.theverge.com/tech/1059729/tv-companies-naming-rtings-firmware",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T14:00:00.000Z",
+    "body": "After reverse-engineering television firmware from LG, Samsung, Hisense, and TCL, testing site Rtings uncovered multiple internal references to its own benchmark names. While most instances reflected harmless engineer notes aimed at fixing reported flaws, LG's G6 firmware notably contained a histogram detector that corrected 25fps-to-60Hz judder during Rtings' specific test pattern without fixing real-world video playback. LG said a December 1 firmware update resolved the underlying issue for regular content and maintained the references were part of broader technical development."
+  },
+  {
+    "id": "art-1797685200000-abn1",
+    "slug": "our-favorite-installer-things-of-2026-0000abn1",
+    "sourceName": "The Verge",
+    "title": "The Verge's Installer newsletter wraps 2026 with favorite apps, hardware, and media",
+    "category": "Technology",
+    "url": "https://www.theverge.com/tech/1059462/best-things-installer-2026",
+    "date": "December 19, 2026",
+    "publishedAt": "2026-12-19T13:00:00.000Z",
+    "body": "In the final Installer edition of 2026, The Verge highlights the everyday tools, gadgets, and entertainment picks that stood out across the year for both staff and readers. Personal favorites include daily AI assistants like Claude and Gemini, smart rings for quick voice notes, the Readwise Books and Lens browser apps, the iPad Mini, and productivity tools like Workflowy and Craft, alongside community recommendations spanning RSS readers, MCP-enabled wishlist apps, indie puzzle games, and Apple TV series."
+  },
+  {
+    "id": "art-1797637662000-71dh",
+    "slug": "linux-app-support-fixes-one-of-the-googlebooks-biggest-problems-200071dh",
+    "sourceName": "The Verge",
+    "title": "Google's new Apps Lab brings desktop Chrome and Linux apps to Googlebooks",
+    "category": "Technology",
+    "url": "https://www.theverge.com/gadgets/1059753/googlebooks-linux-chrome-apps-lab",
+    "date": "December 18, 2026",
+    "publishedAt": "2026-12-18T23:47:42.000Z",
+    "body": "Google's newly released Apps Lab preview feature addresses a major limitation of Googlebooks by enabling users to install full Linux desktop software—including desktop Chrome with multiple profiles and extensions, as well as Slack and Discord—directly alongside Android apps. While hands-on testing on the Asus Googlebook 14 praised the smoother daily workflow, some compatibility gaps remain: Firefox-based browsers crashed on new tabs and Steam failed to launch, showing the platform is still early in development."
+  },
+  {
+    "id": "art-1797635048000-tl8v",
+    "slug": "chatgpt-s-skydive-voice-control-is-now-on-windows-8000tl8v",
+    "sourceName": "The Verge",
+    "title": "OpenAI rolls out ChatGPT's Skydive voice-control feature on Windows",
+    "category": "Technology",
+    "url": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control",
+    "date": "December 18, 2026",
+    "publishedAt": "2026-12-18T23:04:08.000Z",
+    "body": "OpenAI is bringing its fast computer-use tool, Skydive, to Windows alongside a brief, limited rollout to additional ChatGPT subscription tiers. Designed to let users operate their desktop through spoken commands, the feature requires screen and audio permissions to function, though OpenAI states it does not store recordings or screenshots of user activity."
+  },
+  {
+    "id": "art-1797633453000-210h",
+    "slug": "ftc-and-doj-say-that-reverse-acquihires-need-to-go-through-antitrust-review-3000210h",
+    "sourceName": "The Verge",
+    "title": "FTC and DOJ warn 'reverse acquihires' must undergo federal antitrust review",
+    "category": "Technology",
+    "url": "https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust",
+    "date": "December 18, 2026",
+    "publishedAt": "2026-12-18T22:37:33.000Z",
+    "body": "US antitrust regulators at the Federal Trade Commission (FTC) and Department of Justice (DOJ) issued a policy warning stating that 'reverse acquihires'—deals where major tech firms hire away a startup's staff while paying to license its technology—must be reported under the Hart-Scott-Rodino Act. The guidance signals closer scrutiny of AI talent-and-licensing arrangements similar to Microsoft's 2024 deal with Inflection AI, cautioning that failing to file could trigger legal enforcement."
+  }
+]
