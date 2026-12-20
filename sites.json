@@ -1,0 +1,50 @@
+[
+  {
+    "id": "src-1",
+    "name": "BBC News",
+    "url": "https://www.bbc.com/news",
+    "rss": "https://feeds.bbci.co.uk/news/rss.xml",
+    "category": "Top Stories",
+    "enabled": true
+  },
+  {
+    "id": "src-2",
+    "name": "Al Jazeera",
+    "url": "https://www.aljazeera.com",
+    "rss": "https://www.aljazeera.com/xml/rss/all.xml",
+    "category": "World",
+    "enabled": true
+  },
+  {
+    "id": "src-3",
+    "name": "BBC Politics",
+    "url": "https://www.bbc.com/news/politics",
+    "rss": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+    "category": "Politics",
+    "enabled": true
+  },
+  {
+    "id": "src-4",
+    "name": "The Verge",
+    "url": "https://www.theverge.com",
+    "rss": "https://www.theverge.com/rss/index.xml",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-5",
+    "name": "BBC Business",
+    "url": "https://www.bbc.com/news/business",
+    "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "category": "Economy",
+    "enabled": true
+  },
+  {
+    "id": "src-6",
+    "name": "ScienceDaily",
+    "url": "https://www.sciencedaily.com",
+    "rss": "https://www.sciencedaily.com/rss/all.xml",
+    "category": "Science",
+    "enabled": true
+  }
+]
