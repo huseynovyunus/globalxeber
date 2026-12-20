@@ -16,8 +16,11 @@ const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
 const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 12);
-const TARGET_DAYS_COUNT = 1; // Yalnız 1 gün
-const DAY_OFFSET = Number(process.env.DAY_OFFSET ?? 1); // 1 = dünən (tam gün), 0 = bu gün
+
+// İlk işə salma: 10 dekabr 2026-dan bu yana (21 dekabr 2026).
+// Sonrakı daimi rejim üçün env-də BACKFILL_START_DATE="" və DAY_OFFSET=0/1 verə bilərsən.
+const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
+const DAY_OFFSET = Number(process.env.DAY_OFFSET ?? 0);
 
 const MONTHS_AZ = [
   'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
@@ -126,6 +129,14 @@ function slugifyTitle(title = '', id = '') {
   return `${replaced || 'news'}-${shortId}`;
 }
 
+function slugifyCategory(cat = '') {
+  return String(cat || 'top-stories')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'top-stories';
+}
+
 function getDayKey(dateInput) {
   const d = typeof dateInput === 'number' ? new Date(dateInput) : new Date(dateInput);
   if (Number.isNaN(d.getTime())) return '';
@@ -147,12 +158,32 @@ function formatAzDayLabel(dayKey) {
   return `${d} ${MONTHS_AZ[m - 1] || m}`;
 }
 
-// Yalnız 1 günün açarını qaytarır (DAY_OFFSET=1 -> dünən, 0 -> bu gün)
+// 10 dekabrdan bu günə qədər bütün günləri (və ya backfill bitəndə cari günü) qaytarır
 function getAllowedDayKeys() {
   const keys = new Set();
-  const d = new Date(Date.now() - DAY_OFFSET * 24 * 60 * 60 * 1000);
-  const key = getDayKey(d);
-  if (key) keys.add(key);
+  const endMs = Date.now() - DAY_OFFSET * 24 * 60 * 60 * 1000;
+  const endKey = getDayKey(endMs);
+
+  if (BACKFILL_START_DATE) {
+    const startMatch = BACKFILL_START_DATE.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (startMatch) {
+      const startMs = Date.UTC(
+        Number(startMatch[1]),
+        Number(startMatch[2]) - 1,
+        Number(startMatch[3]),
+        0, 0, 0
+      );
+      const safeEndMs = Math.max(startMs, endMs);
+      for (let t = startMs; t <= safeEndMs; t += 24 * 60 * 60 * 1000) {
+        const k = getDayKey(t);
+        if (k) keys.add(k);
+      }
+      if (endKey) keys.add(endKey);
+      return keys;
+    }
+  }
+
+  if (endKey) keys.add(endKey);
   return keys;
 }
 
@@ -321,86 +352,99 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
-function extractArticlesFromInbox(inboxData) {
-  if (Array.isArray(inboxData)) return inboxData;
-  if (!inboxData || typeof inboxData !== 'object') return [];
-  if (Array.isArray(inboxData.articles)) return inboxData.articles;
+// Mövcud articles/<gün>/news.json fayllarından tarix aralığına uyğun məqalələri oxuyur
+function loadExistingArticlesFromFolders(allowedDayKeys) {
+  const result = [];
+  if (!fs.existsSync(ARTICLES_DIR)) return result;
 
-  if (inboxData.fayl && typeof inboxData.fayl === 'object') {
-    const items = [];
-    for (const categoriesObj of Object.values(inboxData.fayl)) {
-      if (!categoriesObj || typeof categoriesObj !== 'object') continue;
-      for (const list of Object.values(categoriesObj)) {
-        if (Array.isArray(list)) items.push(...list);
+  const entries = fs.readdirSync(ARTICLES_DIR, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const newsJsonPath = path.join(ARTICLES_DIR, entry.name, 'news.json');
+    const data = readJsonSafe(newsJsonPath, null);
+    if (!data || typeof data !== 'object') continue;
+
+    if (data.categories && typeof data.categories === 'object') {
+      for (const list of Object.values(data.categories)) {
+        if (!Array.isArray(list)) continue;
+        for (const art of list) {
+          if (art && art.title && isAllowedDate(art.publishedAt || art.date, allowedDayKeys)) {
+            result.push(art);
+          }
+        }
       }
     }
-    return items;
   }
-
-  return [];
+  return result;
 }
 
-function buildGroupedFayl(articles, allowedDayKeys) {
-  const fayl = {};
-  const dayGroups = new Map();
+function removeAdminInboxIfExists() {
+  try {
+    if (fs.existsSync(ADMIN_INBOX_PATH)) {
+      fs.unlinkSync(ADMIN_INBOX_PATH);
+      console.log(`[CLEANUP] Köhnə "${ADMIN_INBOX_PATH}" silindi.`);
+    }
+  } catch (err) {
+    console.warn(`[WARN] admin-inbox.json silinə bilmədi: ${err.message}`);
+  }
+}
+
+function buildGroupedByDay(articles, allowedDayKeys) {
+  const dayMap = new Map();
 
   for (const art of articles) {
     const ts = parseTimestamp(art.publishedAt || art.date);
     const dayKey = ts ? getDayKey(ts) : '';
     if (!dayKey || !allowedDayKeys.has(dayKey)) continue;
 
-    if (!dayGroups.has(dayKey)) dayGroups.set(dayKey, {});
+    if (!dayMap.has(dayKey)) {
+      dayMap.set(dayKey, { dayKey, dayLabel: formatAzDayLabel(dayKey), categories: {} });
+    }
+    const group = dayMap.get(dayKey);
     const cat = decodeEntities(art.category || 'Top Stories') || 'Top Stories';
-    const dayBucket = dayGroups.get(dayKey);
-    if (!dayBucket[cat]) dayBucket[cat] = [];
-    if (dayBucket[cat].length < MAX_PER_DAY_CATEGORY) {
-      dayBucket[cat].push(art);
+    if (!group.categories[cat]) group.categories[cat] = [];
+    if (group.categories[cat].length < MAX_PER_DAY_CATEGORY) {
+      group.categories[cat].push(art);
     }
   }
 
-  const sortedDayKeys = [...dayGroups.keys()].sort((a, b) => b.localeCompare(a));
-  let totalCount = 0;
-
-  for (const dayKey of sortedDayKeys) {
-    const dayLabel = formatAzDayLabel(dayKey);
-    const categoriesObj = dayGroups.get(dayKey);
-    fayl[dayLabel] = categoriesObj;
-    for (const list of Object.values(categoriesObj)) {
-      totalCount += list.length;
-    }
-  }
-
-  return { fayl, totalCount, dayLabels: sortedDayKeys.map(formatAzDayLabel) };
+  return [...dayMap.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
 }
 
-// 1 qovluq açır və bütün məlumatları yalnız 1 JSON faylına yazır: articles/<gün>/news.json
-function saveSingleFolderJson(dayLabel, categoriesObj, totalCount) {
-  const dayFolder = path.join(ARTICLES_DIR, dayLabel);
+// Hər gün qovluğunun içində həm news.json, həm də kateqoriya JSON-ları açır
+function saveDayFolderFiles(dayGroup) {
+  const dayFolder = path.join(ARTICLES_DIR, dayGroup.dayLabel);
   fs.mkdirSync(dayFolder, { recursive: true });
 
-  const singleFilePath = path.join(dayFolder, 'news.json');
+  let totalCount = 0;
+  for (const [catName, list] of Object.entries(dayGroup.categories)) {
+    totalCount += list.length;
+    const catFilePath = path.join(dayFolder, `${slugifyCategory(catName)}.json`);
+    fs.writeFileSync(
+      catFilePath,
+      `${JSON.stringify({
+        date: dayGroup.dayKey,
+        dayLabel: dayGroup.dayLabel,
+        category: catName,
+        updatedAt: new Date().toISOString(),
+        count: list.length,
+        articles: list
+      }, null, 2)}\n`,
+      'utf8'
+    );
+  }
+
+  const newsJsonPath = path.join(dayFolder, 'news.json');
   const payload = {
-    date: dayLabel,
+    date: dayGroup.dayKey,
+    dayLabel: dayGroup.dayLabel,
     updatedAt: new Date().toISOString(),
     count: totalCount,
-    categories: categoriesObj
+    categories: dayGroup.categories
   };
 
-  fs.writeFileSync(singleFilePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  console.log(`[SINGLE JSON] ${totalCount} məqalə "${singleFilePath}" faylına yazıldı.`);
-}
-
-function saveAdminInbox(fayl, totalCount, dayLabels) {
-  const payload = {
-    updatedAt: new Date().toISOString(),
-    days: dayLabels,
-    maxPerDayCategory: MAX_PER_DAY_CATEGORY,
-    count: totalCount,
-    fayl
-  };
-
-  fs.writeFileSync(ADMIN_INBOX_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  console.log(`[INBOX] ${totalCount} məqalə (${dayLabels.join(', ')}) "${ADMIN_INBOX_PATH}" faylına yazıldı.`);
+  fs.writeFileSync(newsJsonPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  console.log(`[FOLDER JSON] ${totalCount} məqalə "${newsJsonPath}" və kateqoriya fayllarına yazıldı.`);
 }
 
 function generateDynamicSitemap(allArticles) {
@@ -441,16 +485,14 @@ function generateDynamicSitemap(allArticles) {
 }
 
 async function run() {
+  removeAdminInboxIfExists();
+
   const allowedDayKeys = getAllowedDayKeys();
   const allowedLabels = [...allowedDayKeys].sort().map(formatAzDayLabel);
-  const targetDayLabel = allowedLabels[0] || formatAzDayLabel(getDayKey(Date.now()));
-  console.log(`[RANGE] Yalnız 1 günün xəbərləri toplanır: ${allowedLabels.join(', ')} (Hər kateqoriya max ${MAX_PER_DAY_CATEGORY})`);
+  console.log(`[RANGE] Tarix aralığı: ${allowedLabels.join(', ')} (Hər kateqoriya max ${MAX_PER_DAY_CATEGORY})`);
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingInbox = readJsonSafe(ADMIN_INBOX_PATH, {});
-  const existingArticles = extractArticlesFromInbox(existingInbox).filter(
-    (art) => art && art.title && isAllowedDate(art.publishedAt || art.date, allowedDayKeys)
-  );
+  const existingArticles = loadExistingArticlesFromFolders(allowedDayKeys);
 
   const bucketCounts = new Map();
   const seenLinks = new Set();
@@ -550,11 +592,10 @@ async function run() {
     (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
   );
 
-  const { fayl, totalCount, dayLabels } = buildGroupedFayl(sortedArticles, allowedDayKeys);
-  const categoriesForDay = fayl[targetDayLabel] || {};
-
-  saveSingleFolderJson(targetDayLabel, categoriesForDay, totalCount);
-  saveAdminInbox(fayl, totalCount, dayLabels);
+  const dayGroups = buildGroupedByDay(sortedArticles, allowedDayKeys);
+  for (const group of dayGroups) {
+    saveDayFolderFiles(group);
+  }
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -576,7 +617,7 @@ async function run() {
     });
 
   generateDynamicSitemap([...customArticles, ...sortedArticles]);
-  console.log(`Added ${addedCount} new articles. Total in single JSON (${targetDayLabel}/news.json): ${totalCount}`);
+  console.log(`Added ${addedCount} new articles. Total day folders updated: ${dayGroups.length}`);
 }
 
 run();
