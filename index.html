@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>24NEWSGLOBAL — Global News &amp; Text Briefing</title>
   <meta name="description" content="Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -233,10 +233,6 @@
     const API_BASE_URL = String(EXTERNAL_CONFIG.apiBaseUrl || '').trim();
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
-
-    // GitHub API vasitəsilə articles/ qovluğunu və içindəki tək/alt-qovluq JSON fayllarını avtomatik oxuyur
-    const GITHUB_REPO = 'huseynovyunus/globalxeber';
-    const ARTICLES_FOLDER = 'articles';
 
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
@@ -607,7 +603,11 @@
       if (!cleanBody && !cleanSummary) return null;
 
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
-      const imageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
+      const rawImageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
+      const imageUrl = rawImageUrl
+        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&w=800&output=webp`
+        : '';
+
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
       const savedMap = getSavedViewsMap();
       const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
@@ -937,7 +937,6 @@
       if (Array.isArray(data)) return data;
       if (!isObjectRecord(data)) return null;
 
-      // Yeni tək JSON formatı: { date, count, categories: { "World": [...], ... } }
       if (isObjectRecord(data.categories)) {
         const collected = [];
         for (const [catName, list] of Object.entries(data.categories)) {
@@ -973,7 +972,8 @@
       const cleanUrl = String(url || '').trim();
       if (!cleanUrl) return [];
       try {
-        const cacheBuster = `${cleanUrl}${cleanUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
+        const encodedUrl = encodeURI(cleanUrl);
+        const cacheBuster = `${encodedUrl}${encodedUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
         const res = await fetch(cacheBuster, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return [];
         const data = await res.json();
@@ -984,43 +984,19 @@
       }
     }
 
-    async function fetchGithubFolderJsonUrls(folderPath) {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${folderPath}`;
-      try {
-        const res = await fetch(apiUrl, { cache: 'no-store' });
-        if (!res.ok) return [];
-        const items = await res.json();
-        if (!Array.isArray(items)) return [];
-
-        const urls = [];
-        for (const item of items) {
-          if (item.type === 'dir') {
-            const subUrls = await fetchGithubFolderJsonUrls(item.path);
-            urls.push(...subUrls);
-          } else if (item.type === 'file' && item.name.toLowerCase().endsWith('.json')) {
-            urls.push(`${BASE_PREFIX}/${item.path}`);
-          }
-        }
-        return urls;
-      } catch {
-        return [];
-      }
-    }
-
+    // Birbaşa tək JSON fayllarını oxuyur (GitHub API limitinə düşmür)
     async function loadFromCategoryJsons() {
-      const jsonUrls = await fetchGithubFolderJsonUrls(ARTICLES_FOLDER);
-      if (!jsonUrls.length) {
-        state.articles = [];
-        renderCategories();
-        renderPortal(true);
-        return false;
-      }
+      const directUrls = [
+        `${BASE_PREFIX}/admin-inbox.json`,
+        `${BASE_PREFIX}/articles/19 dekabr/news.json`,
+        `${BASE_PREFIX}/articles/news.json`
+      ];
 
-      const lists = await Promise.all(jsonUrls.map((u) => fetchJsonList(u)));
-      const combined = lists.flat();
-
-      if (combined.length > 0) {
-        return setArticlesList(combined);
+      for (const u of directUrls) {
+        const list = await fetchJsonList(u);
+        if (Array.isArray(list) && list.length > 0) {
+          return setArticlesList(list);
+        }
       }
 
       state.articles = [];
