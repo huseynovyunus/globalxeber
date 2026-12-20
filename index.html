@@ -221,6 +221,8 @@
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
+    const LOCAL_LIKES_KEY = '24newsglobal_likes_map_v1';
+    const USER_LIKED_KEY = '24newsglobal_user_liked_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -325,13 +327,17 @@
       return body.length > 180 ? `${body.slice(0, 177).trim()}...` : body;
     }
 
-    function getSavedViewsMap() {
+    function getMapFromStorage(key) {
       try {
-        const parsed = JSON.parse(localStorage.getItem(LOCAL_VIEWS_KEY) || '{}');
+        const parsed = JSON.parse(localStorage.getItem(key) || '{}');
         return parsed && typeof parsed === 'object' ? parsed : {};
       } catch {
         return {};
       }
+    }
+
+    function getSavedViewsMap() {
+      return getMapFromStorage(LOCAL_VIEWS_KEY);
     }
 
     function saveArticleViewCount(id, count) {
@@ -342,6 +348,35 @@
         localStorage.setItem(LOCAL_VIEWS_KEY, JSON.stringify(map));
       } catch {}
     }
+
+    window.toggleCardLike = (ev, id) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const art = state.articles.find((x) => x.id === id);
+      if (!art) return;
+
+      const userLikedMap = getMapFromStorage(USER_LIKED_KEY);
+      const likesCountMap = getMapFromStorage(LOCAL_LIKES_KEY);
+      const isLiked = Boolean(userLikedMap[id]);
+
+      if (isLiked) {
+        art.likes = Math.max(0, Number(art.likes || 0) - 1);
+        delete userLikedMap[id];
+      } else {
+        art.likes = Number(art.likes || 0) + 1;
+        userLikedMap[id] = true;
+      }
+
+      likesCountMap[id] = art.likes;
+
+      try {
+        localStorage.setItem(USER_LIKED_KEY, JSON.stringify(userLikedMap));
+        localStorage.setItem(LOCAL_LIKES_KEY, JSON.stringify(likesCountMap));
+      } catch {}
+
+      renderPortal(false);
+    };
 
     window.openInfoModal = (type) => {
       const modal = document.getElementById('infoModal');
@@ -593,11 +628,17 @@
 
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
       const savedMap = getSavedViewsMap();
+      const savedLikesMap = getMapFromStorage(LOCAL_LIKES_KEY);
       const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
       const mergedViews = Math.max(
         Number(raw.views || 0),
         Number(savedMap[id] || 0),
         Number(existingInState?.views || 0)
+      );
+      const mergedLikes = Math.max(
+        Number(raw.likes || 0),
+        Number(savedLikesMap[id] || 0),
+        Number(existingInState?.likes || 0)
       );
 
       const lowCat = cleanCategory.toLowerCase();
@@ -623,6 +664,7 @@
         body: cleanBody,
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
         views: mergedViews,
+        likes: mergedLikes,
         isHeadline: Boolean(raw.isHeadline),
         heroOrder: Number(raw.heroOrder || 0),
         keyTakeaways: Array.isArray(raw.keyTakeaways) ? raw.keyTakeaways : []
@@ -694,6 +736,10 @@
       if (!Array.isArray(list)) return [];
       const indexed = list.map((item, idx) => ({ item, idx }));
       indexed.sort((a, b) => {
+        const likesA = Number(a.item?.likes || 0);
+        const likesB = Number(b.item?.likes || 0);
+        if (likesB !== likesA) return likesB - likesA;
+
         const tsA = getArticleTimestamp(a.item);
         const tsB = getArticleTimestamp(b.item);
         if (tsB !== tsA) return tsB - tsA;
@@ -729,6 +775,8 @@
       const targetHref = item.siteUrl || getArticleSeoHref(item);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
+      const userLiked = Boolean(getMapFromStorage(USER_LIKED_KEY)[item.id]);
+      const likeCount = Number(item.likes || 0);
       const imgHtml = item.image ? `
         <div class="relative w-full aspect-video overflow-hidden bg-slate-100">
           <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
@@ -763,16 +811,27 @@
               ` : ''}
             </div>
 
-            <div class="flex items-center gap-2.5 text-[11px] text-slate-400 pt-1">
-              <span class="inline-flex items-center gap-1">
-                <i class="fa-regular fa-calendar text-[10px]"></i>
-                <span>${esc(item.date)}</span>
-              </span>
-              <span class="text-slate-300">|</span>
-              <span class="inline-flex items-center gap-1">
-                <i class="fa-regular fa-clock text-[10px]"></i>
-                <span>${esc(readTime)}</span>
-              </span>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="inline-flex items-center gap-1 truncate">
+                  <i class="fa-regular fa-calendar text-[10px]"></i>
+                  <span>${esc(item.date)}</span>
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="inline-flex items-center gap-1 shrink-0">
+                  <i class="fa-regular fa-clock text-[10px]"></i>
+                  <span>${esc(readTime)}</span>
+                </span>
+              </div>
+
+              <button type="button" onclick="toggleCardLike(event, '${esc(item.id)}')"
+                aria-label="Like article"
+                class="inline-flex items-center gap-1 shrink-0 cursor-pointer transition ${
+                  userLiked ? 'text-blue-600 font-semibold' : 'text-slate-400 hover:text-blue-600'
+                }">
+                <i class="${userLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-[10px]"></i>
+                <span class="tabular-nums">${likeCount}</span>
+              </button>
             </div>
           </div>
         </a>
