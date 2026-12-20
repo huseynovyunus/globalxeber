@@ -17,8 +17,8 @@ const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
 const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 12);
 
-// İlk işə salma: 10 dekabr 2026-dan bu yana (21 dekabr 2026).
-// Sonrakı daimi rejim üçün env-də BACKFILL_START_DATE="" və DAY_OFFSET=0/1 verə bilərsən.
+// 10 dekabr 2026-dan bu günə kimi (21 dekabr 2026).
+// Sonrakı daimi rejim üçün env-də BACKFILL_START_DATE="" və DAY_OFFSET=0 verə bilərsən.
 const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
 const DAY_OFFSET = Number(process.env.DAY_OFFSET ?? 0);
 
@@ -129,14 +129,6 @@ function slugifyTitle(title = '', id = '') {
   return `${replaced || 'news'}-${shortId}`;
 }
 
-function slugifyCategory(cat = '') {
-  return String(cat || 'top-stories')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'top-stories';
-}
-
 function getDayKey(dateInput) {
   const d = typeof dateInput === 'number' ? new Date(dateInput) : new Date(dateInput);
   if (Number.isNaN(d.getTime())) return '';
@@ -158,7 +150,6 @@ function formatAzDayLabel(dayKey) {
   return `${d} ${MONTHS_AZ[m - 1] || m}`;
 }
 
-// 10 dekabrdan bu günə qədər bütün günləri (və ya backfill bitəndə cari günü) qaytarır
 function getAllowedDayKeys() {
   const keys = new Set();
   const endMs = Date.now() - DAY_OFFSET * 24 * 60 * 60 * 1000;
@@ -352,7 +343,7 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
-// Mövcud articles/<gün>/news.json fayllarından tarix aralığına uyğun məqalələri oxuyur
+// Mövcud articles/<gün>/news.json fayllarından məqalələri oxuyur (həm yeni flat, həm köhnə categories formatını dəstəkləyir)
 function loadExistingArticlesFromFolders(allowedDayKeys) {
   const result = [];
   if (!fs.existsSync(ARTICLES_DIR)) return result;
@@ -364,7 +355,13 @@ function loadExistingArticlesFromFolders(allowedDayKeys) {
     const data = readJsonSafe(newsJsonPath, null);
     if (!data || typeof data !== 'object') continue;
 
-    if (data.categories && typeof data.categories === 'object') {
+    if (Array.isArray(data.articles)) {
+      for (const art of data.articles) {
+        if (art && art.title && isAllowedDate(art.publishedAt || art.date, allowedDayKeys)) {
+          result.push(art);
+        }
+      }
+    } else if (data.categories && typeof data.categories === 'object') {
       for (const list of Object.values(data.categories)) {
         if (!Array.isArray(list)) continue;
         for (const art of list) {
@@ -389,6 +386,7 @@ function removeAdminInboxIfExists() {
   }
 }
 
+// Hər gün üçün yalnız 1 flat siyahı (articles/<gün>/news.json) yaradır — kateqoriya qovluq/fayl bölgüsü olmadan
 function buildGroupedByDay(articles, allowedDayKeys) {
   const dayMap = new Map();
 
@@ -398,53 +396,29 @@ function buildGroupedByDay(articles, allowedDayKeys) {
     if (!dayKey || !allowedDayKeys.has(dayKey)) continue;
 
     if (!dayMap.has(dayKey)) {
-      dayMap.set(dayKey, { dayKey, dayLabel: formatAzDayLabel(dayKey), categories: {} });
+      dayMap.set(dayKey, { dayKey, dayLabel: formatAzDayLabel(dayKey), articles: [] });
     }
-    const group = dayMap.get(dayKey);
-    const cat = decodeEntities(art.category || 'Top Stories') || 'Top Stories';
-    if (!group.categories[cat]) group.categories[cat] = [];
-    if (group.categories[cat].length < MAX_PER_DAY_CATEGORY) {
-      group.categories[cat].push(art);
-    }
+    dayMap.get(dayKey).articles.push(art);
   }
 
   return [...dayMap.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
 }
 
-// Hər gün qovluğunun içində həm news.json, həm də kateqoriya JSON-ları açır
-function saveDayFolderFiles(dayGroup) {
+function saveDayFolderSingleJson(dayGroup) {
   const dayFolder = path.join(ARTICLES_DIR, dayGroup.dayLabel);
   fs.mkdirSync(dayFolder, { recursive: true });
-
-  let totalCount = 0;
-  for (const [catName, list] of Object.entries(dayGroup.categories)) {
-    totalCount += list.length;
-    const catFilePath = path.join(dayFolder, `${slugifyCategory(catName)}.json`);
-    fs.writeFileSync(
-      catFilePath,
-      `${JSON.stringify({
-        date: dayGroup.dayKey,
-        dayLabel: dayGroup.dayLabel,
-        category: catName,
-        updatedAt: new Date().toISOString(),
-        count: list.length,
-        articles: list
-      }, null, 2)}\n`,
-      'utf8'
-    );
-  }
 
   const newsJsonPath = path.join(dayFolder, 'news.json');
   const payload = {
     date: dayGroup.dayKey,
     dayLabel: dayGroup.dayLabel,
     updatedAt: new Date().toISOString(),
-    count: totalCount,
-    categories: dayGroup.categories
+    count: dayGroup.articles.length,
+    articles: dayGroup.articles
   };
 
   fs.writeFileSync(newsJsonPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  console.log(`[FOLDER JSON] ${totalCount} məqalə "${newsJsonPath}" və kateqoriya fayllarına yazıldı.`);
+  console.log(`[SINGLE JSON] ${dayGroup.articles.length} məqalə "${newsJsonPath}" faylına yazıldı.`);
 }
 
 function generateDynamicSitemap(allArticles) {
@@ -594,7 +568,7 @@ async function run() {
 
   const dayGroups = buildGroupedByDay(sortedArticles, allowedDayKeys);
   for (const group of dayGroups) {
-    saveDayFolderFiles(group);
+    saveDayFolderSingleJson(group);
   }
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
