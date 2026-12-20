@@ -47,7 +47,7 @@
 <body class="bg-[#f3f5f8] text-slate-900 min-h-screen flex flex-col">
 
   <!-- Main Header & Always-Visible Categories -->
-  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white border-b border-slate-200">
     <div class="max-w-[1150px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
         <svg viewBox="0 0 120 120" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" role="img" aria-label="24 news global">
@@ -68,7 +68,7 @@
       </button>
 
       <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
-        <div class="w-44 sm:w-60 md:w-72 max-w-full flex items-center bg-[#f3f5f8] focus-within:bg-white rounded-full px-3.5 py-1.5 ring-1 ring-slate-200/80 focus-within:ring-blue-500 transition">
+        <div class="w-44 sm:w-60 md:w-72 max-w-full flex items-center bg-white focus-within:bg-white rounded-full px-3.5 py-1.5 ring-1 ring-slate-200 focus-within:ring-blue-500 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
           <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 placeholder:text-slate-400 min-w-0" />
@@ -80,6 +80,9 @@
       <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
     </div>
   </header>
+
+  <!-- AdSense #0: Directly Below Categories (Hidden until filled) -->
+  <div id="adSlotBelowCategories" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4"></div>
 
   <!-- Home & Category Portal View -->
   <main id="homeView" class="flex-1 w-full bg-[#f3f5f8]">
@@ -200,6 +203,7 @@
       enabled: true,
       clientId: 'ca-pub-4967924735436455',
       slots: {
+        belowCategories: '',
         heroToGrid: '',
         inFeed: '',
         artTop: '',
@@ -850,8 +854,8 @@
             ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
           </div>
         `;
-        if (includeInFeedAd && rowIndex === 2 && rows.length > 3) {
-          return `${rowMarkup}<div id="adSlotInFeed" class="hidden w-full"></div>`;
+        if (includeInFeedAd && (rowIndex + 1) % 4 === 0 && rowIndex < rows.length - 1) {
+          return `${rowMarkup}<div id="adSlotInFeed-${rowIndex}" class="hidden w-full bg-white rounded-xl p-2"></div>`;
         }
         return rowMarkup;
       }).join('');
@@ -1136,8 +1140,13 @@
       const emptyBox = document.getElementById('emptyStateBox');
       const mostReadSection = document.getElementById('mostReadSection');
       const gridBox = document.getElementById('newsCardsGrid');
+      const adBelowCatEl = document.getElementById('adSlotBelowCategories');
       const adHeroGridEl = document.getElementById('adSlotHeroGrid');
       const loadMoreWrap = document.getElementById('loadMoreWrapper');
+
+      if (mountAds) {
+        mountAdSlot(adBelowCatEl, 'belowCategories', 'auto');
+      }
 
       const list = getFilteredArticles();
 
@@ -1168,10 +1177,10 @@
       }
 
       if (mountAds) {
-        const adInFeedEl = document.getElementById('adSlotInFeed');
-        if (adInFeedEl) {
-          mountAdSlot(adInFeedEl, 'inFeed', 'auto');
-        }
+        const inFeedSlots = gridBox.querySelectorAll('[id^="adSlotInFeed-"]');
+        inFeedSlots.forEach((slotEl) => {
+          mountAdSlot(slotEl, 'inFeed', 'auto');
+        });
       }
     }
 
