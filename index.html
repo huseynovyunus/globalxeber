@@ -4,25 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>24NEWSGLOBAL — Global News &amp; Text Briefing</title>
+  <title>24NEWSGLOBAL</title>
   <meta name="description" content="Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://24newsglobal.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="24NEWSGLOBAL" />
-  <meta property="og:title" content="24NEWSGLOBAL — Global News & Text Briefing" />
+  <meta property="og:title" content="24NEWSGLOBAL" />
   <meta property="og:description" content="Latest breaking world news, politics, technology, economy and science updates." />
   <meta property="og:url" content="https://24newsglobal.com/" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <script>
-    tailwind.config = { darkMode: 'class' };
-    try {
-      if (localStorage.getItem('24newsglobal_theme_v1') === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    } catch {}
-  </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4967924735436455" crossorigin="anonymous"></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KHM24JLBB"></script>
@@ -70,13 +62,8 @@
           <text x="60" y="67" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="60" font-weight="800" letter-spacing="-2.5">24</text>
           <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
         </svg>
-        <div>
-          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-500">
-            24NEWSGLOBAL
-          </div>
-          <div class="text-[10px] text-sky-500 tracking-wider uppercase mt-0.5 hidden sm:block">
-            Global News Briefing
-          </div>
+        <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-500">
+          24NEWSGLOBAL
         </div>
       </button>
 
@@ -86,11 +73,6 @@
           <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 placeholder:text-slate-400 min-w-0" />
         </div>
-
-        <button id="themeToggleBtn" type="button" title="Switch to Dark Mode" aria-label="Toggle theme"
-          class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
-          <i id="themeIcon" class="fa-solid fa-moon text-slate-700 text-sm"></i>
-        </button>
       </div>
     </div>
 
@@ -239,7 +221,6 @@
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
     const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
-    const THEME_STORAGE_KEY = '24newsglobal_theme_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -249,8 +230,8 @@
       localStorage.removeItem('24newsglobal_cached_articles_v2');
     } catch {}
 
-    const CARDS_PER_ROW = 2;
-    const CARDS_BATCH_SIZE = 20;
+    const CARDS_PER_ROW = 3;
+    const CARDS_BATCH_SIZE = 21;
     let adsenseScriptLoaded = false;
 
     const CATEGORY_META = [
@@ -794,7 +775,7 @@
       }
       return rows.map((rowCards, rowIndex) => {
         const rowMarkup = `
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
           </div>
         `;
@@ -837,22 +818,7 @@
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles.slice(0, 8), false);
-    }
-
-    function applyTheme(isDark) {
-      document.documentElement.classList.toggle('dark', isDark);
-      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
-      const btn = document.getElementById('themeToggleBtn');
-      const icon = document.getElementById('themeIcon');
-      if (icon) {
-        icon.className = isDark
-          ? 'fa-solid fa-sun text-amber-400 text-sm'
-          : 'fa-solid fa-moon text-slate-700 text-sm';
-      }
-      if (btn) {
-        btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
-      }
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles.slice(0, 9), false);
     }
 
     function deduplicateArticles(list) {
@@ -1081,7 +1047,7 @@
 
       updateSeoMeta({
         title: isDefault
-          ? '24NEWSGLOBAL — Global News & Text Briefing'
+          ? '24NEWSGLOBAL'
           : `${cat} News — 24NEWSGLOBAL`,
         description: isDefault
           ? 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.'
@@ -1342,7 +1308,7 @@
       state.visibleCount = CARDS_BATCH_SIZE;
       document.getElementById('searchInput').value = '';
       updateSeoMeta({
-        title: '24NEWSGLOBAL — Global News & Text Briefing',
+        title: '24NEWSGLOBAL',
         description: 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.',
         url: 'https://24newsglobal.com/',
         type: 'website'
@@ -1364,10 +1330,6 @@
       renderPortal(true);
     };
 
-    document.getElementById('themeToggleBtn').onclick = () => {
-      applyTheme(!document.documentElement.classList.contains('dark'));
-    };
-
     bus.onmessage = (ev) => {
       const data = ev.data?.payload || ev.data;
       applyIncomingData(data);
@@ -1378,9 +1340,6 @@
       applyIncomingData(data);
     });
 
-    let initialDark = false;
-    try { initialDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark'; } catch {}
-    applyTheme(initialDark);
     renderCategories();
 
     syncRouteFromLocation(true);
