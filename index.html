@@ -37,6 +37,8 @@
       margin: 0;
       font-family: system-ui, -apple-system, 'Inter', sans-serif;
       overflow-x: hidden;
+      background-color: #ffffff;
+      color: #0f172a;
     }
     #categoryNav {
       -ms-overflow-style: none;
@@ -50,10 +52,10 @@
     }
   </style>
 </head>
-<body class="bg-[#eff2f6] text-slate-900 dark:bg-[#040814] dark:text-white min-h-screen flex flex-col">
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
   <!-- Main Header & Always-Visible Categories -->
-  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#070d1f]/95 backdrop-blur border-b border-slate-200 dark:border-blue-500/20">
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
       <button id="logoHomeBtn" type="button" translate="no" class="notranslate flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer shrink-0 group">
         <svg viewBox="0 0 120 120" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" role="img" aria-label="24 news global">
@@ -69,24 +71,24 @@
           <text x="60" y="93" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.2">news global</text>
         </svg>
         <div>
-          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-400">
+          <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-500">
             24NEWSGLOBAL
           </div>
-          <div class="text-[10px] text-sky-400 tracking-wider uppercase mt-0.5 hidden sm:block">
+          <div class="text-[10px] text-sky-500 tracking-wider uppercase mt-0.5 hidden sm:block">
             Global News Briefing
           </div>
         </div>
       </button>
 
       <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
-        <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-white dark:bg-[#070d1f] border border-slate-300 dark:border-blue-500/30 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
+        <div class="w-40 sm:w-56 md:w-72 max-w-full flex items-center bg-white border border-slate-200 focus-within:border-sky-400 rounded-full px-3.5 py-1.5 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
           <input id="searchInput" type="search" placeholder="Search news..."
-            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 dark:text-white placeholder:text-slate-400 min-w-0" />
+            class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 placeholder:text-slate-400 min-w-0" />
         </div>
 
         <button id="themeToggleBtn" type="button" title="Switch to Dark Mode" aria-label="Toggle theme"
-          class="w-9 h-9 rounded-full bg-white dark:bg-[#070d1f] border border-slate-300 dark:border-blue-500/30 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
+          class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-sky-400 flex items-center justify-center cursor-pointer shrink-0 transition">
           <i id="themeIcon" class="fa-solid fa-moon text-slate-700 text-sm"></i>
         </button>
       </div>
@@ -98,12 +100,12 @@
   </header>
 
   <!-- Home & Category Portal View -->
-  <main id="homeView" class="flex-1 w-full">
-    <section id="emptyStateBox" class="hidden max-w-[1150px] mx-auto my-4 bg-white dark:bg-[#091124] border border-slate-200 dark:border-blue-500/25 p-10 text-center space-y-2">
-      <div class="w-12 h-12 rounded-full bg-blue-600/20 text-sky-400 flex items-center justify-center mx-auto text-lg">
+  <main id="homeView" class="flex-1 w-full bg-white">
+    <section id="emptyStateBox" class="hidden max-w-[1150px] mx-auto my-4 bg-white p-10 text-center space-y-2">
+      <div class="w-12 h-12 rounded-full bg-sky-50 text-sky-500 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
       </div>
-      <h2 class="text-base font-semibold text-slate-900 dark:text-white">No news articles listed yet</h2>
+      <h2 class="text-base font-semibold text-slate-900">No news articles listed yet</h2>
     </section>
 
     <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
@@ -122,47 +124,47 @@
   </main>
 
   <!-- Full Article View -->
-  <article id="articleView" class="hidden flex-1 w-full pt-4 pb-6 space-y-6">
+  <article id="articleView" class="hidden flex-1 w-full pt-4 pb-6 space-y-6 bg-white">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div class="w-full lg:w-8/12 xl:w-7/12 mx-auto">
         <div id="adSlotArtTop" class="hidden w-full pb-4">
           <div id="adSlotArtTopInner" class="w-full"></div>
         </div>
 
-        <div class="bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 px-4 sm:px-7 py-4 sm:py-6 space-y-4 shadow-sm">
+        <div class="bg-white px-4 sm:px-7 py-4 sm:py-6 space-y-4">
           <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-2.5 border-b border-slate-200 dark:border-blue-500/20">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-2.5 border-b border-slate-200/70">
               <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" onclick="showHomeView(true)" class="inline-flex items-center gap-1 text-slate-500 hover:text-sky-500 dark:text-slate-400 dark:hover:text-sky-400 cursor-pointer transition">
+                <button type="button" onclick="showHomeView(true)" class="inline-flex items-center gap-1 text-slate-500 hover:text-sky-500 cursor-pointer transition">
                   <i class="fa-solid fa-arrow-left text-[11px]"></i>
                   <span>Back</span>
                 </button>
-                <span class="text-slate-300 dark:text-slate-700">|</span>
-                <span id="artCategory" class="text-sky-600 dark:text-sky-400 font-semibold uppercase tracking-wide"></span>
-                <span id="artDate" class="text-slate-600 dark:text-slate-300 font-medium"></span>
-                <span id="artReadTime" class="text-slate-500 dark:text-slate-400"></span>
+                <span class="text-slate-300">|</span>
+                <span id="artCategory" class="text-sky-600 font-semibold uppercase tracking-wide"></span>
+                <span id="artDate" class="text-slate-600 font-medium"></span>
+                <span id="artReadTime" class="text-slate-500"></span>
               </div>
               <div class="flex items-center gap-3">
                 <a id="artVisitBtn" href="#" target="_blank" rel="nofollow noopener noreferrer"
-                  class="hidden inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white dark:bg-[#0d1832] dark:text-slate-200 dark:hover:bg-sky-600 text-xs font-medium border border-slate-200 dark:border-blue-500/30 transition">
+                  class="hidden inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-medium border border-slate-200 transition">
                   <span>Original Source</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
-                <div class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                <div class="inline-flex items-center gap-1 text-xs text-slate-500 font-medium tabular-nums">
                   <i class="fa-regular fa-eye text-[11px]"></i>
                   <strong id="artViews" class="font-semibold">0</strong>
                 </div>
               </div>
             </div>
-            <h1 id="artTitle" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+            <h1 id="artTitle" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug text-slate-900 break-words"></h1>
           </div>
 
           <!-- Article Image -->
-          <div id="artImageWrap" class="hidden w-full overflow-hidden rounded border border-slate-200 dark:border-blue-500/20 bg-slate-100 dark:bg-[#070d1f] flex items-center justify-center py-2">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-[90%] h-auto max-h-[504px] object-contain block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
+          <div id="artImageWrap" class="hidden w-full overflow-hidden bg-white">
+            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[504px] object-cover block hover:opacity-80 transition-opacity duration-200" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
-          <div id="artBody" class="text-sm sm:text-[15px] leading-6 sm:leading-7 text-slate-800 dark:text-slate-100 break-words space-y-2.5"></div>
+          <div id="artBody" class="text-sm sm:text-[15px] leading-6 sm:leading-7 text-slate-800 break-words space-y-2.5"></div>
         </div>
 
         <div id="adSlotArtBottom" class="hidden w-full pt-4">
@@ -171,38 +173,38 @@
       </div>
     </div>
 
-    <section id="relatedArticleSection" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200 dark:border-blue-500/20 space-y-4">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">More Stories</h2>
+    <section id="relatedArticleSection" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4 border-t border-slate-200/70 space-y-4">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">More Stories</h2>
       <div id="relatedArticleCards" class="space-y-3.5"></div>
     </section>
   </article>
 
   <!-- Info Modal (About Us / Privacy Policy / Terms / Contact Form) -->
-  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
-    <div class="w-full max-w-lg bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/30 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-blue-500/20 pb-3">
-        <h3 id="infoModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white"></h3>
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
+    <div class="w-full max-w-lg bg-white shadow-xl p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 id="infoModalTitle" class="text-base sm:text-lg font-bold text-slate-900"></h3>
         <button type="button" onclick="closeInfoModal()" aria-label="Close"
-          class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-blue-950/60 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer">
+          class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 dark:text-slate-300 space-y-3"></div>
+      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 space-y-3"></div>
     </div>
   </div>
 
   <!-- Footer -->
-  <footer id="siteFooter" class="mt-auto w-full bg-white dark:bg-[#060b18] border-t border-slate-200 dark:border-blue-500/20 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+  <footer id="siteFooter" class="mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <a href="./index.html" translate="no" class="notranslate font-bold text-sky-400">
+      <a href="./index.html" translate="no" class="notranslate font-bold text-sky-500">
         24NEWSGLOBAL
       </a>
 
       <nav aria-label="Footer links" class="flex flex-wrap items-center justify-center gap-4 font-medium">
-        <button type="button" onclick="openInfoModal('about')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">About Us</button>
-        <button type="button" onclick="openInfoModal('privacy')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Privacy Policy</button>
-        <button type="button" onclick="openInfoModal('terms')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Terms</button>
-        <button type="button" onclick="openInfoModal('contact')" class="hover:text-sky-500 dark:hover:text-sky-400 cursor-pointer transition">Contact</button>
+        <button type="button" onclick="openInfoModal('about')" class="hover:text-sky-500 cursor-pointer transition">About Us</button>
+        <button type="button" onclick="openInfoModal('privacy')" class="hover:text-sky-500 cursor-pointer transition">Privacy Policy</button>
+        <button type="button" onclick="openInfoModal('terms')" class="hover:text-sky-500 cursor-pointer transition">Terms</button>
+        <button type="button" onclick="openInfoModal('contact')" class="hover:text-sky-500 cursor-pointer transition">Contact</button>
       </nav>
 
       <div>© 2026 24NEWSGLOBAL</div>
@@ -386,30 +388,30 @@
       } else {
         titleEl.textContent = 'Contact / News Tip';
         contentEl.innerHTML = `
-          <p class="text-xs text-slate-600 dark:text-slate-300">
+          <p class="text-xs text-slate-600">
             Have a news tip, correction, or inquiry? Send us a message below.
           </p>
           <form id="contactModalForm" onsubmit="submitContactForm(event)" class="space-y-3 pt-1">
             <input type="checkbox" name="botcheck" class="hidden" style="display:none" />
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Your Name</label>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Your Name</label>
               <input type="text" name="name" required placeholder="Enter your name"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white" />
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 focus:border-sky-400 outline-none text-slate-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Your Email</label>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Your Email</label>
               <input type="email" name="email" required placeholder="Enter your email address"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white" />
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 focus:border-sky-400 outline-none text-slate-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Reference URL (Optional)</label>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Reference URL (Optional)</label>
               <input type="url" name="website_url" placeholder="https://..."
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white" />
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 focus:border-sky-400 outline-none text-slate-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Subject</label>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Subject</label>
               <select name="subject"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white">
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 focus:border-sky-400 outline-none text-slate-900">
                 <option value="News Tip">News Tip</option>
                 <option value="Editorial Correction">Editorial Correction</option>
                 <option value="Advertising & Partnership">Advertising & Partnership</option>
@@ -417,14 +419,14 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">Message</label>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Message</label>
               <textarea name="message" rows="4" required placeholder="Write your message..."
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-100 dark:bg-[#0c152b] border border-slate-300 dark:border-blue-500/30 focus:border-sky-400 outline-none text-slate-900 dark:text-white resize-y"></textarea>
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 focus:border-sky-400 outline-none text-slate-900 resize-y"></textarea>
             </div>
             <div id="contactFormStatus" class="hidden text-xs font-medium px-3 py-2"></div>
             <div class="flex items-center justify-end gap-2 pt-1">
               <button type="button" onclick="closeInfoModal()"
-                class="px-3.5 py-2 bg-slate-200 dark:bg-[#0c152b] text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer transition">
+                class="px-3.5 py-2 bg-slate-100 text-slate-800 text-xs font-medium cursor-pointer transition">
                 Cancel
               </button>
               <button id="contactSubmitBtn" type="submit"
@@ -456,8 +458,8 @@
         statusEl.textContent = msg;
         statusEl.className = `text-xs font-medium px-3 py-2 border ${
           ok
-            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-            : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
+            : 'bg-rose-500/10 border-rose-500/30 text-rose-600'
         }`;
       };
 
@@ -747,34 +749,34 @@
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
       const imgHtml = item.image ? `
-        <div class="w-full aspect-video overflow-hidden bg-slate-100 dark:bg-[#070d1f] mb-1.5 flex items-center justify-center">
+        <div class="w-full h-48 overflow-hidden bg-white">
           <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
-            class="w-[90%] h-[90%] object-contain group-hover:scale-[1.02] transition-transform duration-300"
+            class="w-full h-full object-cover block group-hover:opacity-80 transition-opacity duration-200"
             onerror="this.parentElement.style.display='none'" />
         </div>
       ` : '';
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}" rel="noopener noreferrer"
-          class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 overflow-hidden group shadow-xs flex flex-col justify-between transition">
+          class="relative z-10 cursor-pointer w-full bg-white overflow-hidden group flex flex-col justify-between">
           ${imgHtml}
-          <div class="p-3.5 pt-1.5 ${item.image ? '' : 'pt-3.5'} space-y-1 flex-1 flex flex-col justify-between">
+          <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between bg-white">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2 text-[10px]">
-                <span class="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                <span class="font-bold uppercase tracking-wider text-sky-600">
                   ${esc(item.category || 'News')}
                 </span>
-                <span class="text-slate-400 dark:text-slate-500 shrink-0">
+                <span class="text-slate-400 shrink-0">
                   ${esc(item.date)} · ${esc(readTime)}
                 </span>
               </div>
 
-              <h3 class="text-sm font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 line-clamp-2 transition">
+              <h3 class="text-sm font-bold leading-snug text-slate-900 group-hover:opacity-80 transition-opacity line-clamp-2">
                 ${esc(item.title)}
               </h3>
 
               ${snippet ? `
-                <p class="text-[11px] leading-4 text-slate-600 dark:text-slate-300 line-clamp-2">
+                <p class="text-[11px] leading-4 text-slate-600 line-clamp-2">
                   ${esc(snippet)}
                 </p>
               ` : ''}
@@ -1050,8 +1052,8 @@
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
             class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer font-semibold ${
               active
-                ? 'border-sky-500 text-sky-600 dark:text-sky-400'
-                : 'border-transparent text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500'
+                ? 'border-sky-500 text-sky-600'
+                : 'border-transparent text-slate-900 hover:border-slate-300'
             }">
             <span>${esc(item.label)}</span>
           </button>
