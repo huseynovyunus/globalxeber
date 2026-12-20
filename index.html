@@ -73,7 +73,7 @@
             24NEWSGLOBAL
           </div>
           <div class="text-[10px] text-sky-400 tracking-wider uppercase mt-0.5 hidden sm:block">
-            Text-First News Briefing
+            Global News Briefing
           </div>
         </div>
       </button>
@@ -109,7 +109,7 @@
     <!-- AdSense #1: Top of Cards Grid (Hidden until filled) -->
     <div id="adSlotHeroGrid" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4"></div>
 
-    <!-- Horizontal Text News Cards List -->
+    <!-- News Cards List -->
     <section id="mostReadSection" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
       <div id="newsCardsGrid" class="space-y-3.5"></div>
       <div id="loadMoreWrapper" class="hidden pt-2 text-center">
@@ -121,7 +121,7 @@
     </section>
   </main>
 
-  <!-- Full Text Article View -->
+  <!-- Full Article View -->
   <article id="articleView" class="hidden flex-1 w-full pt-4 pb-6 space-y-6">
     <div class="w-full max-w-7xl mx-auto px-3 sm:px-6">
       <div class="w-full lg:w-8/12 xl:w-7/12 mx-auto">
@@ -155,6 +155,11 @@
               </div>
             </div>
             <h1 id="artTitle" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug text-slate-900 dark:text-white break-words"></h1>
+          </div>
+
+          <!-- Article Image -->
+          <div id="artImageWrap" class="hidden w-full overflow-hidden rounded border border-slate-200 dark:border-blue-500/20 bg-slate-100 dark:bg-[#070d1f]">
+            <img id="artImage" src="" alt="" loading="lazy" class="w-full max-h-[420px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
           <div id="artBody" class="text-sm sm:text-[15px] leading-6 sm:leading-7 text-slate-800 dark:text-slate-100 break-words space-y-2.5"></div>
@@ -209,7 +214,7 @@
   <script>
     const ADSENSE_CONFIG = {
       enabled: true,
-      clientId: '',
+      clientId: 'ca-pub-4967924735436455',
       slots: {
         heroToGrid: '',
         inFeed: '',
@@ -229,7 +234,7 @@
     const API_ENDPOINT = String(EXTERNAL_CONFIG.apiEndpoint || '/api/articles').trim();
     const API_POLL_INTERVAL = 15 * 60 * 1000;
 
-    // GitHub API vasitəsilə articles/ qovluğunu və bütün alt-qovluq / JSON fayllarını avtomatik oxuyur
+    // GitHub API vasitəsilə articles/ qovluğunu və içindəki tək/alt-qovluq JSON fayllarını avtomatik oxuyur
     const GITHUB_REPO = 'huseynovyunus/globalxeber';
     const ARTICLES_FOLDER = 'articles';
 
@@ -271,29 +276,10 @@
     };
 
     const EXCLUDED_CATEGORY_KEYS = new Set([
-      'crypto',
-      'kripto',
-      'blockchain',
-      'sports',
-      'sport',
-      'idman',
-      'i̇dman',
-      'entertainment',
-      'mədəniyyət',
-      'şou',
-      'auto',
-      'avto',
-      'cars',
-      'travel',
-      'səyahət',
-      'seyahet',
-      'lifestyle',
-      'health',
-      'wellness',
-      'həyat tərzi',
-      'heyat terzi',
-      'sağlamlıq',
-      'saglamliq'
+      'crypto', 'kripto', 'blockchain', 'sports', 'sport', 'idman', 'i̇dman',
+      'entertainment', 'mədəniyyət', 'şou', 'auto', 'avto', 'cars',
+      'travel', 'səyahət', 'seyahet', 'lifestyle', 'health', 'wellness',
+      'həyat tərzi', 'heyat terzi', 'sağlamlıq', 'saglamliq'
     ]);
 
     function isExcludedCategory(val) {
@@ -339,11 +325,9 @@
 
     function getArticleSeoHref(item) {
       if (!item) return './index.html';
-
       const rawSlug = item.slug
         ? String(item.slug).replace(/\.html$/i, '')
         : (createCleanSlug(item.title) || String(item.id || 'article'));
-
       return `./article.html?slug=${encodeURIComponent(rawSlug)}`;
     }
 
@@ -389,8 +373,8 @@
       if (type === 'about') {
         titleEl.textContent = 'About Us';
         contentEl.innerHTML = `
-          <p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free, text-first news briefings across world affairs, technology, economy, and science.</p>
-          <p>Our goal is clarity, speed, and concise summaries without heavy media clutter.</p>
+          <p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free news briefings across world affairs, technology, economy, and science.</p>
+          <p>Our goal is clarity, speed, and concise summaries.</p>
         `;
       } else if (type === 'privacy') {
         titleEl.textContent = 'Privacy Policy';
@@ -483,7 +467,7 @@
 
       const accessKey = String(WEB3FORMS_ACCESS_KEY || '').trim();
       if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-        showStatus(false, 'Contact service is not configured yet. Please add your Web3Forms access key.');
+        showStatus(false, 'Contact service is not configured yet.');
         return;
       }
 
@@ -623,6 +607,7 @@
       if (!cleanBody && !cleanSummary) return null;
 
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
+      const imageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
       const savedMap = getSavedViewsMap();
       const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
@@ -648,6 +633,7 @@
         id,
         slug: cleanSlug,
         siteUrl,
+        image: imageUrl,
         category: cleanCategory,
         title,
         summary: cleanSummary,
@@ -676,7 +662,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    function updateSeoMeta({ title, description, url, type = 'website' }) {
+    function updateSeoMeta({ title, description, url, image, type = 'website' }) {
       if (title) document.title = title;
 
       const setMeta = (selector, attr, value) => {
@@ -696,6 +682,7 @@
       setMeta('meta[property="og:description"]', 'content', description);
       setMeta('meta[property="og:url"]', 'content', url);
       setMeta('meta[property="og:type"]', 'content', type);
+      if (image) setMeta('meta[property="og:image"]', 'content', image);
 
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
@@ -759,29 +746,39 @@
       const seoHref = getArticleSeoHref(item);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
+      const imgHtml = item.image ? `
+        <div class="w-full h-44 overflow-hidden bg-slate-100 dark:bg-[#070d1f] mb-2">
+          <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+            onerror="this.parentElement.style.display='none'" />
+        </div>
+      ` : '';
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
-          class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 p-4 group shadow-xs flex flex-col justify-between gap-2.5 transition">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span class="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                ${esc(item.category || 'News')}
-              </span>
-              <span class="text-slate-400 dark:text-slate-500 shrink-0">
-                ${esc(item.date)} · ${esc(readTime)}
-              </span>
+          class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 overflow-hidden group shadow-xs flex flex-col justify-between transition">
+          ${imgHtml}
+          <div class="p-4 pt-2 ${item.image ? '' : 'pt-4'} space-y-1.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                  ${esc(item.category || 'News')}
+                </span>
+                <span class="text-slate-400 dark:text-slate-500 shrink-0">
+                  ${esc(item.date)} · ${esc(readTime)}
+                </span>
+              </div>
+
+              <h3 class="text-sm sm:text-base font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 line-clamp-2 transition">
+                ${esc(item.title)}
+              </h3>
+
+              ${snippet ? `
+                <p class="text-xs leading-5 text-slate-600 dark:text-slate-300 line-clamp-2">
+                  ${esc(snippet)}
+                </p>
+              ` : ''}
             </div>
-
-            <h3 class="text-sm sm:text-base font-bold leading-snug text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 line-clamp-2 transition">
-              ${esc(item.title)}
-            </h3>
-
-            ${snippet ? `
-              <p class="text-xs leading-5 text-slate-600 dark:text-slate-300 line-clamp-2">
-                ${esc(snippet)}
-              </p>
-            ` : ''}
           </div>
         </a>
       `;
@@ -940,6 +937,23 @@
       if (Array.isArray(data)) return data;
       if (!isObjectRecord(data)) return null;
 
+      // Yeni tək JSON formatı: { date, count, categories: { "World": [...], ... } }
+      if (isObjectRecord(data.categories)) {
+        const collected = [];
+        for (const [catName, list] of Object.entries(data.categories)) {
+          if (!Array.isArray(list)) continue;
+          for (const item of list) {
+            if (!isObjectRecord(item)) continue;
+            collected.push({
+              ...item,
+              category: item.category || catName,
+              dayLabel: item.dayLabel || data.date || ''
+            });
+          }
+        }
+        return collected;
+      }
+
       const groupedRoot = data.fayl || data['sənəd'] || data.sened;
       if (isObjectRecord(groupedRoot)) {
         const flattened = flattenGroupedArticles(groupedRoot);
@@ -1053,10 +1067,7 @@
         uniqueExtra.push({ name: rawCat, label: rawCat });
       });
 
-      const items = [
-        ...CATEGORY_META,
-        ...uniqueExtra
-      ];
+      const items = [...CATEGORY_META, ...uniqueExtra];
 
       nav.innerHTML = items.map((item) => {
         const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
@@ -1228,11 +1239,25 @@
       document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
+      const imgWrap = document.getElementById('artImageWrap');
+      const imgEl = document.getElementById('artImage');
+      if (imgWrap && imgEl) {
+        if (art.image) {
+          imgEl.src = art.image;
+          imgEl.alt = art.title || '';
+          imgWrap.classList.remove('hidden');
+        } else {
+          imgEl.src = '';
+          imgWrap.classList.add('hidden');
+        }
+      }
+
       const canonicalUrl = `https://24newsglobal.com/article.html?slug=${encodeURIComponent(art.slug || art.id)}`;
       updateSeoMeta({
         title: `${art.title} — 24NEWSGLOBAL`,
         description: getSnippetText(art),
         url: canonicalUrl,
+        image: art.image || '',
         type: 'article'
       });
 
