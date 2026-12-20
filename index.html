@@ -962,28 +962,10 @@
     }
 
     async function loadFromCategoryJsons() {
-      const monthsAz = [
-        'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
-        'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'
-      ];
-
-      const directUrls = [];
-      for (let i = 0; i <= 11; i++) {
-        const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-        const label = `${d.getDate()} ${monthsAz[d.getMonth()]}`;
-        directUrls.push(`${BASE_PREFIX}/articles/${label}/news.json`);
-      }
-
-      directUrls.push(`${BASE_PREFIX}/articles/news.json`);
-      directUrls.push(`${BASE_PREFIX}/admin-inbox.json`);
-
-      const results = await Promise.all(directUrls.map((u) => fetchJsonList(u)));
-      const merged = results.flat().filter(Boolean);
-
+      const merged = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`);
       if (merged.length > 0) {
         return setArticlesList(merged);
       }
-
       state.articles = [];
       renderCategories();
       renderPortal(true);
