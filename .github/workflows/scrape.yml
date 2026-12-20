@@ -1,0 +1,64 @@
+name: Auto Scrape Articles
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'sites.json'
+      - 'scraper.js'
+      - 'custom-articles.json'
+      - '.github/workflows/scrape.yml'
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-scrape-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run scraper
+        env:
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://24newsglobal.com' }}
+          SCRAPER_API_URL: ${{ secrets.SCRAPER_API_URL }}
+          ADMIN_INBOX_API_URL: ${{ secrets.ADMIN_INBOX_API_URL }}
+          ADMIN_TEST_SECRET: ${{ secrets.ADMIN_TEST_SECRET }}
+          MAX_AGE_DAYS: '2'
+          TIMEZONE: 'Asia/Baku'
+        run: node scraper.js
+
+      - name: Check generated files
+        run: |
+          ls -lh admin-inbox.json sitemap.xml robots.txt || true
+          git status --short
+
+      - name: Commit updated articles and SEO files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Update articles and dynamic sitemap"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          else
+            echo "Dəyişiklik yoxdur — commit/push edilmədi."
+          fi
