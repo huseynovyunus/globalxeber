@@ -749,7 +749,7 @@
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
       const imgHtml = item.image ? `
-        <div class="w-full h-48 overflow-hidden bg-white">
+        <div class="w-full aspect-video overflow-hidden bg-white">
           <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
             class="w-full h-full object-cover block group-hover:opacity-80 transition-opacity duration-200"
             onerror="this.parentElement.style.display='none'" />
