@@ -158,8 +158,8 @@
           </div>
 
           <!-- Article Image -->
-          <div id="artImageWrap" class="hidden w-full overflow-hidden rounded border border-slate-200 dark:border-blue-500/20 bg-slate-100 dark:bg-[#070d1f] flex items-center justify-center">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[560px] object-contain block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
+          <div id="artImageWrap" class="hidden w-full overflow-hidden rounded border border-slate-200 dark:border-blue-500/20 bg-slate-100 dark:bg-[#070d1f] flex items-center justify-center py-2">
+            <img id="artImage" src="" alt="" loading="lazy" class="w-[90%] h-auto max-h-[504px] object-contain block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
           <div id="artBody" class="text-sm sm:text-[15px] leading-6 sm:leading-7 text-slate-800 dark:text-slate-100 break-words space-y-2.5"></div>
@@ -749,7 +749,7 @@
       const imgHtml = item.image ? `
         <div class="w-full aspect-video overflow-hidden bg-slate-100 dark:bg-[#070d1f] mb-2 flex items-center justify-center">
           <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
-            class="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
+            class="w-[90%] h-[90%] object-contain group-hover:scale-[1.02] transition-transform duration-300"
             onerror="this.parentElement.style.display='none'" />
         </div>
       ` : '';
