@@ -743,7 +743,7 @@
 
     function buildSmallCardHtml(item) {
       if (!item || !item.title) return '';
-      const seoHref = getArticleSeoHref(item);
+      const targetHref = item.siteUrl || getArticleSeoHref(item);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
       const imgHtml = item.image ? `
@@ -755,7 +755,7 @@
       ` : '';
 
       return `
-        <a data-news-card="${esc(item.id)}" href="${esc(seoHref)}"
+        <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}" rel="noopener noreferrer"
           class="relative z-10 cursor-pointer w-full bg-white dark:bg-[#091226] border border-slate-200 dark:border-blue-500/20 hover:border-sky-400 dark:hover:border-sky-500/60 overflow-hidden group shadow-xs flex flex-col justify-between transition">
           ${imgHtml}
           <div class="p-3.5 pt-1.5 ${item.image ? '' : 'pt-3.5'} space-y-1 flex-1 flex flex-col justify-between">
@@ -1258,6 +1258,10 @@
     window.openArticle = (id, pushHistory = true) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
+      if (art.siteUrl) {
+        window.location.href = art.siteUrl;
+        return;
+      }
       window.location.href = getArticleSeoHref(art);
     };
 
