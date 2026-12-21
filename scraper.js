@@ -16,7 +16,7 @@ const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
 const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
 const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
-const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 12);
+const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 25);
 
 // 10 dekabr 2026-dan bu günə kimi.
 const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
@@ -259,7 +259,7 @@ async function fetchTextWithTimeout(url, timeoutMs = 15000) {
 async function enrichWithRenderApi(articleUrl) {
   if (!SCRAPER_API_URL) return null;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (ADMIN_TEST_SECRET) {
@@ -284,7 +284,7 @@ async function enrichWithRenderApi(articleUrl) {
 
 async function extractDirectFromWebpage(articleUrl) {
   try {
-    const html = await fetchTextWithTimeout(articleUrl, 15000);
+    const html = await fetchTextWithTimeout(articleUrl, 12000);
 
     const ogImageMatch =
       html.match(/<meta\b[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) ||
@@ -351,7 +351,7 @@ function removeAdminInboxIfExists() {
   }
 }
 
-// Yalnız 1 fayla yazır: articles/news.json (heç bir alt-qovluq açılmır)
+// Yalnız 1 fayla yazır: articles/news.json
 function saveSingleNewsJson(articles) {
   fs.mkdirSync(ARTICLES_DIR, { recursive: true });
 
@@ -434,26 +434,42 @@ async function run() {
 
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
-      const recentItems = parseFeedItems(xml, site.rss)
+      const allFeedItems = parseFeedItems(xml, site.rss);
+      const recentItems = allFeedItems
         .filter((item) => isAllowedDate(item.pubDate, allowedDayKeys))
         .slice(0, MAX_ITEMS_PER_SITE);
+
+      console.log(`[FEED] ${site.name}: ${allFeedItems.length} toplam, ${recentItems.length} tarixə uyğun.`);
 
       for (const item of recentItems) {
         const dayKey = getDayKey(parseTimestamp(item.pubDate));
         const bKey = `${dayKey}__${categoryLabel.toLowerCase()}`;
         const currentCount = bucketCounts.get(bKey) || 0;
 
-        if (currentCount >= MAX_PER_DAY_CATEGORY) continue;
+        if (currentCount >= MAX_PER_DAY_CATEGORY) {
+          console.log(`[SKIP-LIMIT] ${site.name} (${dayKey} / ${categoryLabel}) limit dolub (${currentCount}/${MAX_PER_DAY_CATEGORY})`);
+          continue;
+        }
 
         const normTitle = item.title.toLowerCase();
         if (seenLinks.has(item.link) || seenTitles.has(normTitle)) continue;
 
         const apiData = await enrichWithRenderApi(item.link);
-        const rawDate = apiData?.head?.published_time || item.pubDate;
-        if (!isAllowedDate(rawDate, allowedDayKeys)) continue;
+        const apiTs = parseTimestamp(apiData?.head?.published_time);
+        const rawDate = apiTs ? apiData.head.published_time : item.pubDate;
 
-        const direct = await extractDirectFromWebpage(item.link);
+        if (!isAllowedDate(rawDate, allowedDayKeys)) {
+          console.log(`[SKIP-DATE] ${item.title} | ${rawDate}`);
+          continue;
+        }
+
         const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
+        let direct = { fullBody: '', image: '' };
+        // Əgər API artıq kifayət qədər mətn qaytarıbsa, təkrar direct fetch etmə
+        if (apiBody.length < 200) {
+          direct = await extractDirectFromWebpage(item.link);
+        }
+
         const directBody = decodeEntities(direct.fullBody || '');
         const feedFallback = decodeEntities(item.feedText || '');
 
@@ -468,7 +484,11 @@ async function run() {
 
         rawBody = normalizeNewlines(stripEmojis(rawBody));
         const finalTitle = decodeEntities(apiData?.name || item.title);
-        if (finalTitle.length < 5 || rawBody.trim().length <= 50) continue;
+
+        if (finalTitle.length < 5 || rawBody.trim().length <= 15) {
+          console.log(`[SKIP-SHORT] ${finalTitle} (len: ${rawBody.trim().length})`);
+          continue;
+        }
 
         const image =
           resolveUrl(apiData?.head?.image || apiData?.deep_data?.image || '', item.link) ||
