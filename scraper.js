@@ -15,8 +15,9 @@ const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
 const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
-const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 50);
-const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 25);
+const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 150);
+const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 200);
+const ENRICH_CONCURRENCY = Number(process.env.ENRICH_CONCURRENCY || 4);
 
 // 10 dekabr 2026-dan bu günə kimi.
 const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
@@ -307,7 +308,7 @@ async function extractDirectFromWebpage(articleUrl) {
 
     for (const pm of pMatches) {
       const text = stripHtml(pm[1]);
-      if (text.length < 25) continue;
+      if (text.length < 20) continue;
       if (/(cookie|abunə ol|bizi izləyin|bütün hüquqlar qorunur|all rights reserved|subscribe|native ad)/i.test(text)) continue;
 
       const key = text.toLowerCase();
@@ -351,7 +352,6 @@ function removeAdminInboxIfExists() {
   }
 }
 
-// Yalnız 1 fayla yazır: articles/news.json
 function saveSingleNewsJson(articles) {
   fs.mkdirSync(ARTICLES_DIR, { recursive: true });
 
@@ -402,6 +402,22 @@ function generateDynamicSitemap(allArticles) {
   console.log(`Generated dynamic sitemap.xml (${urlMap.size} total links) and robots.txt`);
 }
 
+async function mapWithConcurrency(items, concurrency, fn) {
+  const results = [];
+  let index = 0;
+
+  async function worker() {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await fn(items[current], current);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, worker);
+  await Promise.all(workers);
+  return results;
+}
+
 async function run() {
   removeAdminInboxIfExists();
 
@@ -425,7 +441,14 @@ async function run() {
   }
 
   const collectedArticles = [...existingArticles];
-  let addedCount = 0;
+  const stats = {
+    added: 0,
+    skippedLimit: 0,
+    skippedDate: 0,
+    skippedDup: 0,
+    skippedShort: 0,
+    warnings: 0
+  };
 
   for (const site of sites) {
     if (!site || site.enabled === false || !site.rss) continue;
@@ -441,31 +464,40 @@ async function run() {
 
       console.log(`[FEED] ${site.name}: ${allFeedItems.length} toplam, ${recentItems.length} tarixə uyğun.`);
 
+      const candidates = [];
       for (const item of recentItems) {
         const dayKey = getDayKey(parseTimestamp(item.pubDate));
         const bKey = `${dayKey}__${categoryLabel.toLowerCase()}`;
         const currentCount = bucketCounts.get(bKey) || 0;
 
         if (currentCount >= MAX_PER_DAY_CATEGORY) {
-          console.log(`[SKIP-LIMIT] ${site.name} (${dayKey} / ${categoryLabel}) limit dolub (${currentCount}/${MAX_PER_DAY_CATEGORY})`);
+          stats.skippedLimit++;
           continue;
         }
 
         const normTitle = item.title.toLowerCase();
-        if (seenLinks.has(item.link) || seenTitles.has(normTitle)) continue;
+        if (seenLinks.has(item.link) || seenTitles.has(normTitle)) {
+          stats.skippedDup++;
+          continue;
+        }
 
+        seenLinks.add(item.link);
+        seenTitles.add(normTitle);
+        candidates.push({ item, dayKey, bKey });
+      }
+
+      const enriched = await mapWithConcurrency(candidates, ENRICH_CONCURRENCY, async ({ item, dayKey, bKey }) => {
         const apiData = await enrichWithRenderApi(item.link);
         const apiTs = parseTimestamp(apiData?.head?.published_time);
         const rawDate = apiTs ? apiData.head.published_time : item.pubDate;
 
         if (!isAllowedDate(rawDate, allowedDayKeys)) {
-          console.log(`[SKIP-DATE] ${item.title} | ${rawDate}`);
-          continue;
+          stats.skippedDate++;
+          return null;
         }
 
         const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
         let direct = { fullBody: '', image: '' };
-        // Əgər API artıq kifayət qədər mətn qaytarıbsa, təkrar direct fetch etmə
         if (apiBody.length < 200) {
           direct = await extractDirectFromWebpage(item.link);
         }
@@ -474,20 +506,22 @@ async function run() {
         const feedFallback = decodeEntities(item.feedText || '');
 
         let rawBody = '';
-        if (apiBody.length >= directBody.length && apiBody.length > 0) {
+        if (apiBody.length >= directBody.length && apiBody.length >= 80) {
           rawBody = apiBody;
-        } else if (directBody.length > 0) {
+        } else if (directBody.length >= 80) {
           rawBody = directBody;
+        } else if (feedFallback.length > 0) {
+          rawBody = feedFallback;
         } else {
-          rawBody = feedFallback || `${item.title} — ${site.name}`;
+          rawBody = apiBody || directBody || `${item.title} — ${site.name}`;
         }
 
         rawBody = normalizeNewlines(stripEmojis(rawBody));
         const finalTitle = decodeEntities(apiData?.name || item.title);
 
         if (finalTitle.length < 5 || rawBody.trim().length <= 15) {
-          console.log(`[SKIP-SHORT] ${finalTitle} (len: ${rawBody.trim().length})`);
-          continue;
+          stats.skippedShort++;
+          return null;
         }
 
         const image =
@@ -496,31 +530,43 @@ async function run() {
           item.feedImage ||
           '';
 
-        seenLinks.add(item.link);
-        seenTitles.add(normTitle);
         seenTitles.add(finalTitle.toLowerCase());
-        bucketCounts.set(bKey, currentCount + 1);
-
-        const itemTs = parseTimestamp(rawDate);
+        const itemTs = parseTimestamp(rawDate) || Date.now();
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
-        collectedArticles.push({
-          id,
-          slug: slugifyTitle(finalTitle, id),
-          sourceName: site.name,
-          title: finalTitle,
-          category: categoryLabel,
-          url: item.link,
-          image,
-          date: formatDate(rawDate),
-          publishedAt: new Date(itemTs).toISOString(),
-          body: rawBody
-        });
-        addedCount++;
+        return {
+          dayKey,
+          bKey,
+          article: {
+            id,
+            slug: slugifyTitle(finalTitle, id),
+            sourceName: site.name,
+            title: finalTitle,
+            category: categoryLabel,
+            url: item.link,
+            image,
+            date: formatDate(rawDate),
+            publishedAt: new Date(itemTs).toISOString(),
+            body: rawBody
+          }
+        };
+      });
+
+      for (const entry of enriched) {
+        if (!entry) continue;
+        const currentCount = bucketCounts.get(entry.bKey) || 0;
+        if (currentCount >= MAX_PER_DAY_CATEGORY) {
+          stats.skippedLimit++;
+          continue;
+        }
+        bucketCounts.set(entry.bKey, currentCount + 1);
+        collectedArticles.push(entry.article);
+        stats.added++;
       }
 
       console.log(`[OK] ${site.name} (${categoryLabel})`);
     } catch (err) {
+      stats.warnings++;
       console.warn(`[WARN] ${site.name}: ${err.message}`);
     }
   }
@@ -551,7 +597,9 @@ async function run() {
     });
 
   generateDynamicSitemap([...customArticles, ...sortedArticles]);
-  console.log(`Added ${addedCount} new articles. Total in articles/news.json: ${sortedArticles.length}`);
+  console.log(
+    `Added ${stats.added} new articles (skippedLimit=${stats.skippedLimit}, skippedDate=${stats.skippedDate}, skippedDup=${stats.skippedDup}, skippedShort=${stats.skippedShort}, warnings=${stats.warnings}). Total in articles/news.json: ${sortedArticles.length}`
+  );
 }
 
 run();
