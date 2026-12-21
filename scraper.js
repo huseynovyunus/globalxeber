@@ -20,9 +20,10 @@ const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 200);
 const ENRICH_CONCURRENCY = Number(process.env.ENRICH_CONCURRENCY || 4);
 const STRICT_API_DATE = String(process.env.STRICT_API_DATE || 'false').toLowerCase() === 'true';
 
-// 10 dekabr 2026-dan bu günə kimi.
-const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
+// 15 dekabr 2026-dan bu günə kimi.
+const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-15').trim();
 const DAY_OFFSET = Number(process.env.DAY_OFFSET ?? 0);
+const PRUNE_OLDER_THAN_START = String(process.env.PRUNE_OLDER_THAN_START ?? 'true').toLowerCase() === 'true';
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -423,10 +424,26 @@ async function run() {
   removeAdminInboxIfExists();
 
   const allowedDayKeys = getAllowedDayKeys();
-  console.log(`[RANGE] Tarix aralığı: ${[...allowedDayKeys].sort().join(', ')} (Hər gün/kateqoriya max ${MAX_PER_DAY_CATEGORY})`);
+  const sortedAllowedDays = [...allowedDayKeys].sort();
+  const minAllowedDay = sortedAllowedDays[0] || '';
+  console.log(`[RANGE] Tarix aralığı: ${sortedAllowedDays.join(', ')} (Hər gün/kateqoriya max ${MAX_PER_DAY_CATEGORY})`);
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const existingArticles = loadExistingArticles();
+  const rawExistingArticles = loadExistingArticles();
+
+  let prunedCount = 0;
+  const existingArticles = PRUNE_OLDER_THAN_START && minAllowedDay
+    ? rawExistingArticles.filter((a) => {
+        const dk = getDayKey(parseTimestamp(a.publishedAt || a.date));
+        const keep = !dk || dk >= minAllowedDay;
+        if (!keep) prunedCount++;
+        return keep;
+      })
+    : rawExistingArticles;
+
+  if (prunedCount > 0) {
+    console.log(`[PRUNE] ${minAllowedDay} tarixindən əvvəlki ${prunedCount} köhnə məqalə silindi.`);
+  }
 
   const bucketCounts = new Map();
   const seenLinks = new Set();
