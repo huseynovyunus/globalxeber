@@ -9,6 +9,30 @@
   },
   {
     "id": "src-2",
+    "name": "The Guardian",
+    "url": "https://www.theguardian.com/international",
+    "rss": "https://www.theguardian.com/international/rss",
+    "category": "Top Stories",
+    "enabled": true
+  },
+  {
+    "id": "src-3",
+    "name": "NPR News",
+    "url": "https://www.npr.org/sections/news/",
+    "rss": "https://feeds.npr.org/1001/rss.xml",
+    "category": "Top Stories",
+    "enabled": true
+  },
+  {
+    "id": "src-4",
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com",
+    "rss": "https://www.cbsnews.com/latest/rss/main",
+    "category": "Top Stories",
+    "enabled": true
+  },
+  {
+    "id": "src-5",
     "name": "Al Jazeera",
     "url": "https://www.aljazeera.com",
     "rss": "https://www.aljazeera.com/xml/rss/all.xml",
@@ -16,7 +40,31 @@
     "enabled": true
   },
   {
-    "id": "src-3",
+    "id": "src-6",
+    "name": "BBC World",
+    "url": "https://www.bbc.com/news/world",
+    "rss": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "category": "World",
+    "enabled": true
+  },
+  {
+    "id": "src-7",
+    "name": "The Guardian World",
+    "url": "https://www.theguardian.com/world",
+    "rss": "https://www.theguardian.com/world/rss",
+    "category": "World",
+    "enabled": true
+  },
+  {
+    "id": "src-8",
+    "name": "Deutsche Welle",
+    "url": "https://www.dw.com/en/top-stories/s-9097",
+    "rss": "https://rss.dw.com/rdf/rss-en-all",
+    "category": "World",
+    "enabled": true
+  },
+  {
+    "id": "src-9",
     "name": "BBC Politics",
     "url": "https://www.bbc.com/news/politics",
     "rss": "https://feeds.bbci.co.uk/news/politics/rss.xml",
@@ -24,7 +72,31 @@
     "enabled": true
   },
   {
-    "id": "src-4",
+    "id": "src-10",
+    "name": "The Guardian Politics",
+    "url": "https://www.theguardian.com/politics",
+    "rss": "https://www.theguardian.com/politics/rss",
+    "category": "Politics",
+    "enabled": true
+  },
+  {
+    "id": "src-11",
+    "name": "Politico",
+    "url": "https://www.politico.com",
+    "rss": "https://rss.politico.com/politics-news.xml",
+    "category": "Politics",
+    "enabled": true
+  },
+  {
+    "id": "src-12",
+    "name": "The Hill",
+    "url": "https://thehill.com",
+    "rss": "https://thehill.com/feed/",
+    "category": "Politics",
+    "enabled": true
+  },
+  {
+    "id": "src-13",
     "name": "The Verge",
     "url": "https://www.theverge.com",
     "rss": "https://www.theverge.com/rss/index.xml",
@@ -32,7 +104,31 @@
     "enabled": true
   },
   {
-    "id": "src-5",
+    "id": "src-14",
+    "name": "BBC Technology",
+    "url": "https://www.bbc.com/news/technology",
+    "rss": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-15",
+    "name": "TechCrunch",
+    "url": "https://techcrunch.com",
+    "rss": "https://techcrunch.com/feed/",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-16",
+    "name": "Ars Technica",
+    "url": "https://arstechnica.com",
+    "rss": "https://feeds.arstechnica.com/arstechnica/index",
+    "category": "Technology",
+    "enabled": true
+  },
+  {
+    "id": "src-17",
     "name": "BBC Business",
     "url": "https://www.bbc.com/news/business",
     "rss": "https://feeds.bbci.co.uk/news/business/rss.xml",
@@ -40,10 +136,42 @@
     "enabled": true
   },
   {
-    "id": "src-6",
+    "id": "src-18",
+    "name": "CNBC",
+    "url": "https://www.cnbc.com",
+    "rss": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "category": "Economy",
+    "enabled": true
+  },
+  {
+    "id": "src-19",
+    "name": "MarketWatch",
+    "url": "https://www.marketwatch.com",
+    "rss": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    "category": "Economy",
+    "enabled": true
+  },
+  {
+    "id": "src-20",
     "name": "ScienceDaily",
     "url": "https://www.sciencedaily.com",
     "rss": "https://www.sciencedaily.com/rss/all.xml",
+    "category": "Science",
+    "enabled": true
+  },
+  {
+    "id": "src-21",
+    "name": "BBC Science",
+    "url": "https://www.bbc.com/news/science_and_environment",
+    "rss": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "category": "Science",
+    "enabled": true
+  },
+  {
+    "id": "src-22",
+    "name": "Space.com",
+    "url": "https://www.space.com",
+    "rss": "https://www.space.com/feeds/all",
     "category": "Science",
     "enabled": true
   }
