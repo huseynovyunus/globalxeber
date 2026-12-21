@@ -592,7 +592,7 @@
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const rawImageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
       const imageUrl = rawImageUrl
-        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&w=800&output=webp`
+        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&q=85&output=webp`
         : '';
 
       if (!imageUrl) return null;
@@ -732,12 +732,12 @@
 
     function buildSmallCardHtml(item) {
       if (!item || !item.title || !item.image) return '';
-      const targetHref = item.siteUrl || getArticleSeoHref(item);
+      const targetHref = getArticleSeoHref(item);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
 
       return `
-        <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}" rel="noopener noreferrer"
+        <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}"
           class="relative z-10 cursor-pointer w-full bg-white rounded-xl overflow-hidden group flex flex-col justify-between transition-opacity hover:opacity-95">
           <div class="relative w-full aspect-video overflow-hidden bg-slate-100">
             <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
@@ -1228,10 +1228,6 @@
     window.openArticle = (id, pushHistory = true) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
-      if (art.siteUrl) {
-        window.location.href = art.siteUrl;
-        return;
-      }
       window.location.href = getArticleSeoHref(art);
     };
 
