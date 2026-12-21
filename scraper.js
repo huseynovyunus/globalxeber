@@ -15,9 +15,10 @@ const SCRAPER_API_URL = (process.env.SCRAPER_API_URL || '').replace(/\/+$/, '');
 const ADMIN_TEST_SECRET = (process.env.ADMIN_TEST_SECRET || '').trim();
 
 const TIMEZONE = (process.env.TIMEZONE || 'Asia/Baku').trim();
-const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 150);
+const MAX_ITEMS_PER_SITE = Number(process.env.MAX_ITEMS_PER_SITE || 300);
 const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 200);
 const ENRICH_CONCURRENCY = Number(process.env.ENRICH_CONCURRENCY || 4);
+const STRICT_API_DATE = String(process.env.STRICT_API_DATE || 'false').toLowerCase() === 'true';
 
 // 10 dekabr 2026-dan bu günə kimi.
 const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-10').trim();
@@ -445,6 +446,7 @@ async function run() {
     added: 0,
     skippedLimit: 0,
     skippedDate: 0,
+    skippedApiDate: 0,
     skippedDup: 0,
     skippedShort: 0,
     warnings: 0
@@ -458,7 +460,19 @@ async function run() {
     try {
       const xml = await fetchTextWithTimeout(site.rss, 15000);
       const allFeedItems = parseFeedItems(xml, site.rss);
-      const recentItems = allFeedItems
+
+      const perDay = {};
+      for (const it of allFeedItems) {
+        const k = getDayKey(parseTimestamp(it.pubDate)) || 'NO_DATE';
+        perDay[k] = (perDay[k] || 0) + 1;
+      }
+      console.log(`[DAYS] ${site.name}:`, perDay);
+
+      const sortedFeedItems = [...allFeedItems].sort(
+        (a, b) => parseTimestamp(b.pubDate) - parseTimestamp(a.pubDate)
+      );
+
+      const recentItems = sortedFeedItems
         .filter((item) => isAllowedDate(item.pubDate, allowedDayKeys))
         .slice(0, MAX_ITEMS_PER_SITE);
 
@@ -488,8 +502,16 @@ async function run() {
 
       const enriched = await mapWithConcurrency(candidates, ENRICH_CONCURRENCY, async ({ item, dayKey, bKey }) => {
         const apiData = await enrichWithRenderApi(item.link);
-        const apiTs = parseTimestamp(apiData?.head?.published_time);
-        const rawDate = apiTs ? apiData.head.published_time : item.pubDate;
+        const apiDate = apiData?.head?.published_time;
+        const apiTs = parseTimestamp(apiDate);
+
+        let rawDate = item.pubDate;
+        if (apiTs && isAllowedDate(apiTs, allowedDayKeys)) {
+          rawDate = apiDate;
+        } else if (apiTs && STRICT_API_DATE) {
+          stats.skippedApiDate++;
+          return null;
+        }
 
         if (!isAllowedDate(rawDate, allowedDayKeys)) {
           stats.skippedDate++;
@@ -535,8 +557,8 @@ async function run() {
         const id = `art-${itemTs}-${Math.random().toString(36).slice(2, 6)}`;
 
         return {
-          dayKey,
-          bKey,
+          dayKey: getDayKey(itemTs) || dayKey,
+          bKey: `${getDayKey(itemTs) || dayKey}__${categoryLabel.toLowerCase()}`,
           article: {
             id,
             slug: slugifyTitle(finalTitle, id),
@@ -598,7 +620,7 @@ async function run() {
 
   generateDynamicSitemap([...customArticles, ...sortedArticles]);
   console.log(
-    `Added ${stats.added} new articles (skippedLimit=${stats.skippedLimit}, skippedDate=${stats.skippedDate}, skippedDup=${stats.skippedDup}, skippedShort=${stats.skippedShort}, warnings=${stats.warnings}). Total in articles/news.json: ${sortedArticles.length}`
+    `Added ${stats.added} new articles (skippedLimit=${stats.skippedLimit}, skippedDate=${stats.skippedDate}, skippedApiDate=${stats.skippedApiDate}, skippedDup=${stats.skippedDup}, skippedShort=${stats.skippedShort}, warnings=${stats.warnings}). Total in articles/news.json: ${sortedArticles.length}`
   );
 }
 
