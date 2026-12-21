@@ -536,8 +536,12 @@ async function run() {
         }
 
         const apiBody = decodeEntities(apiData?.deep_data?.pageContent || '');
+        const apiImage = resolveUrl(apiData?.head?.image || apiData?.deep_data?.image || '', item.link);
+        const isBrandedBbc = (u) => /bbci\.co\.uk/i.test(u || '') && /(branded|logo|watermark|bbc_news)/i.test(u || '');
+        const isBbc = /bbc\.(co\.uk|com)/i.test(item.link || '');
+
         let direct = { fullBody: '', image: '' };
-        if (apiBody.length < 200) {
+        if (apiBody.length < 200 || (isBbc && (!apiImage || isBrandedBbc(apiImage)))) {
           direct = await extractDirectFromWebpage(item.link);
         }
 
@@ -564,8 +568,10 @@ async function run() {
         }
 
         const image =
-          resolveUrl(apiData?.head?.image || apiData?.deep_data?.image || '', item.link) ||
-          direct.image ||
+          (direct.image && !isBrandedBbc(direct.image) ? direct.image : '') ||
+          (apiImage && !isBrandedBbc(apiImage) ? apiImage : '') ||
+          (item.feedImage && !isBrandedBbc(item.feedImage) ? item.feedImage : '') ||
+          apiImage ||
           item.feedImage ||
           '';
 
