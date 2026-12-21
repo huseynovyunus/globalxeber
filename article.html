@@ -21,33 +21,26 @@
           return;
         }
 
-        const [inboxRes, customRes] = await Promise.all([
-          fetch(`./admin-inbox.json?v=${Date.now()}`, { cache: 'no-store' }).catch(() => null),
+        const [newsRes, customRes] = await Promise.all([
+          fetch(`./articles/news.json?v=${Date.now()}`, { cache: 'no-store' }).catch(() => null),
           fetch(`./custom-articles.json?v=${Date.now()}`, { cache: 'no-store' }).catch(() => null)
         ]);
 
         const customArticles = customRes && customRes.ok ? await customRes.json() : [];
-        let inboxArticles = [];
+        let scrapedArticles = [];
 
-        if (inboxRes && inboxRes.ok) {
-          const inboxData = await inboxRes.json();
-          if (Array.isArray(inboxData)) {
-            inboxArticles = inboxData;
-          } else if (Array.isArray(inboxData?.articles)) {
-            inboxArticles = inboxData.articles;
-          } else if (inboxData?.fayl && typeof inboxData.fayl === 'object') {
-            for (const cats of Object.values(inboxData.fayl)) {
-              if (!cats || typeof cats !== 'object') continue;
-              for (const list of Object.values(cats)) {
-                if (Array.isArray(list)) inboxArticles.push(...list);
-              }
-            }
+        if (newsRes && newsRes.ok) {
+          const newsData = await newsRes.json();
+          if (Array.isArray(newsData)) {
+            scrapedArticles = newsData;
+          } else if (Array.isArray(newsData?.articles)) {
+            scrapedArticles = newsData.articles;
           }
         }
 
         const allArticles = [
           ...(Array.isArray(customArticles) ? customArticles : []),
-          ...inboxArticles
+          ...scrapedArticles
         ];
 
         const foundArticle = allArticles.find((a) => {
