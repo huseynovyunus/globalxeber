@@ -105,6 +105,13 @@ function resolveUrl(rawUrl, baseUrl) {
   }
 }
 
+function upgradeImageQuality(url = '') {
+  return String(url || '').replace(
+    /(ichef\.bbci\.co\.uk\/(?:ace\/standard|news)\/)(?:240|320|480)\//i,
+    '$1800/'
+  );
+}
+
 function slugifyTitle(title = '', id = '') {
   const azMap = {
     'ə': 'e', 'Ə': 'e', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o',
@@ -567,13 +574,15 @@ async function run() {
           return null;
         }
 
-        const image =
+        const rawPickedImage =
           (direct.image && !isBrandedBbc(direct.image) ? direct.image : '') ||
           (apiImage && !isBrandedBbc(apiImage) ? apiImage : '') ||
           (item.feedImage && !isBrandedBbc(item.feedImage) ? item.feedImage : '') ||
           apiImage ||
           item.feedImage ||
           '';
+
+        const image = upgradeImageQuality(rawPickedImage);
 
         seenTitles.add(finalTitle.toLowerCase());
         const itemTs = parseTimestamp(rawDate) || Date.now();
