@@ -78,11 +78,21 @@
     </div>
   </header>
 
+  <!-- Initial Loading Placeholder (prevents footer jump on reload) -->
+  <div id="loadingView" class="flex-1 w-full bg-[#f3f5f8] max-w-[1150px] mx-auto px-3 sm:px-6 py-6 space-y-4">
+    <div class="bg-white rounded-xl p-6 space-y-4 animate-pulse">
+      <div class="h-64 w-full rounded-xl bg-slate-200"></div>
+      <div class="h-5 w-2/3 rounded bg-slate-200"></div>
+      <div class="h-4 w-full rounded bg-slate-200"></div>
+      <div class="h-4 w-5/6 rounded bg-slate-200"></div>
+    </div>
+  </div>
+
   <!-- AdSense #0: Directly Below Categories (Hidden until filled) -->
   <div id="adSlotBelowCategories" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4"></div>
 
   <!-- Home & Category Portal View -->
-  <main id="homeView" class="flex-1 w-full bg-[#f3f5f8]">
+  <main id="homeView" class="hidden flex-1 w-full bg-[#f3f5f8]">
     <section id="emptyStateBox" class="hidden max-w-[1150px] mx-auto my-4 bg-white rounded-xl p-10 text-center space-y-2">
       <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-lg">
         <i class="fa-regular fa-newspaper"></i>
@@ -114,12 +124,12 @@
         </div>
 
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
-          <!-- Article Image (Slightly smaller so date/read-time/link show right below on first open) -->
+          <!-- Article Image -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
             <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
-          <!-- Meta Bar (Date, Read time, Original Source link) -->
+          <!-- Meta Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
               <span id="artDate" class="text-slate-500 font-medium"></span>
@@ -616,6 +626,11 @@
       relatedVisibleCount: CARDS_BATCH_SIZE
     };
 
+    function hideLoadingView() {
+      const loadingEl = document.getElementById('loadingView');
+      if (loadingEl) loadingEl.classList.add('hidden');
+    }
+
     function esc(s) {
       return String(s || '')
         .replace(/&/g, '&amp;')
@@ -783,6 +798,13 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       const relatedLoadMoreWrap = document.getElementById('relatedLoadMoreWrapper');
       if (!relatedSection || !relatedCardsBox) return;
+
+      if (!window.__INITIAL_DATA_FETCH_DONE__ && state.articles.length <= 1) {
+        relatedSection.classList.add('hidden');
+        relatedCardsBox.innerHTML = '';
+        if (relatedLoadMoreWrap) relatedLoadMoreWrap.classList.add('hidden');
+        return;
+      }
 
       const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim();
       const targetCat = (!isSameCategory(activeCat, DEFAULT_CATEGORY) && activeCat.toLowerCase() !== 'all')
@@ -1061,6 +1083,12 @@
       const adHeroGridEl = document.getElementById('adSlotHeroGrid');
       const loadMoreWrap = document.getElementById('loadMoreWrapper');
 
+      if (!window.__INITIAL_DATA_FETCH_DONE__ && state.articles.length === 0) {
+        return;
+      }
+
+      hideLoadingView();
+
       if (mountAds) {
         mountAdSlot(adBelowCatEl, 'belowCategories', 'auto');
       }
@@ -1068,7 +1096,7 @@
       const list = getFilteredArticles();
 
       if (!list.length) {
-        emptyBox.classList.toggle('hidden', !window.__INITIAL_DATA_FETCH_DONE__);
+        emptyBox.classList.remove('hidden');
         mostReadSection.classList.add('hidden');
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         if (adHeroGridEl) {
@@ -1137,6 +1165,7 @@
     function renderArticleView(art) {
       if (!art) return;
 
+      hideLoadingView();
       state.currentArticleId = art.id;
       state.relatedVisibleCount = CARDS_BATCH_SIZE;
       if (!state.activeCategory || isSameCategory(state.activeCategory, DEFAULT_CATEGORY)) {
@@ -1206,7 +1235,10 @@
 
       state.currentArticleId = null;
       document.getElementById('articleView').classList.add('hidden');
-      document.getElementById('homeView').classList.remove('hidden');
+      if (window.__INITIAL_DATA_FETCH_DONE__ || state.articles.length > 0) {
+        hideLoadingView();
+        document.getElementById('homeView').classList.remove('hidden');
+      }
 
       if (syncHistory) {
         try {
@@ -1256,6 +1288,10 @@
         if (art) {
           if (!catParam) state.activeCategory = art.category || DEFAULT_CATEGORY;
           renderArticleView(art);
+          return;
+        }
+        if (!window.__INITIAL_DATA_FETCH_DONE__) {
+          renderCategories();
           return;
         }
       }
