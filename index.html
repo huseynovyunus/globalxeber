@@ -114,15 +114,14 @@
         </div>
 
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
-          <!-- Article Image (Hover opacity removed) -->
+          <!-- Article Image -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
             <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[504px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
-          <!-- Meta Bar (Below image, Back button removed) -->
+          <!-- Meta Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span id="artCategory" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-semibold text-[11px]"></span>
               <span id="artDate" class="text-slate-500 font-medium"></span>
               <span id="artReadTime" class="text-slate-500"></span>
             </div>
@@ -295,12 +294,16 @@
         .slice(0, 90);
     }
 
-    function getArticleSeoHref(item) {
+    function getArticleSeoHref(item, categoryContext = '') {
       if (!item) return './index.html';
       const rawSlug = item.slug
         ? String(item.slug).replace(/\.html$/i, '')
         : (createCleanSlug(item.title) || String(item.id || 'article'));
-      return `./article.html?slug=${encodeURIComponent(rawSlug)}`;
+      const cat = String(categoryContext || state.activeCategory || item.category || DEFAULT_CATEGORY).trim();
+      const catQuery = (cat && !isSameCategory(cat, DEFAULT_CATEGORY))
+        ? `&category=${encodeURIComponent(cat)}`
+        : '';
+      return `./article.html?slug=${encodeURIComponent(rawSlug)}${catQuery}`;
     }
 
     function estimateReadTime(item) {
@@ -693,9 +696,9 @@
       return sortArticlesNewestFirst(filtered);
     }
 
-    function buildSmallCardHtml(item) {
+    function buildSmallCardHtml(item, categoryContext = '') {
       if (!item || !item.title || !item.image) return '';
-      const targetHref = getArticleSeoHref(item);
+      const targetHref = getArticleSeoHref(item, categoryContext);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
 
@@ -736,7 +739,7 @@
       `;
     }
 
-    function buildCardsRowsHtml(cards, includeInFeedAd = false) {
+    function buildCardsRowsHtml(cards, includeInFeedAd = false, categoryContext = '') {
       const validCards = cards.filter((c) => c && c.title && c.image);
       const rows = [];
       for (let i = 0; i < validCards.length; i += CARDS_PER_ROW) {
@@ -745,7 +748,7 @@
       return rows.map((rowCards, rowIndex) => {
         const rowMarkup = `
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${rowCards.map((card) => buildSmallCardHtml(card)).join('')}
+            ${rowCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
           </div>
         `;
         if (includeInFeedAd && (rowIndex + 1) % 4 === 0 && rowIndex < rows.length - 1) {
@@ -765,29 +768,31 @@
       const relatedCardsBox = document.getElementById('relatedArticleCards');
       if (!relatedSection || !relatedCardsBox) return;
 
-      const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim().toLowerCase();
-      const targetCat = activeCat !== 'all' ? state.activeCategory : currentArt.category;
+      const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim();
+      const targetCat = (!isSameCategory(activeCat, DEFAULT_CATEGORY) && activeCat.toLowerCase() !== 'all')
+        ? activeCat
+        : (currentArt.category || DEFAULT_CATEGORY);
 
-      let sameCategoryArticles = sortArticlesNewestFirst(
+      let categoryArticles = sortArticlesNewestFirst(
         state.articles.filter(
           (a) => a && a.id !== currentArt.id && a.title && a.image && !isExcludedCategory(a.category) && isSameCategory(a.category, targetCat)
         )
       );
 
-      if (!sameCategoryArticles.length) {
-        sameCategoryArticles = sortArticlesNewestFirst(
+      if (!categoryArticles.length && isSameCategory(targetCat, DEFAULT_CATEGORY)) {
+        categoryArticles = sortArticlesNewestFirst(
           state.articles.filter((a) => a && a.id !== currentArt.id && a.title && a.image && !isExcludedCategory(a.category))
         );
       }
 
-      if (!sameCategoryArticles.length) {
+      if (!categoryArticles.length) {
         relatedSection.classList.add('hidden');
         relatedCardsBox.innerHTML = '';
         return;
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(sameCategoryArticles.slice(0, 9), false);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(categoryArticles, false, targetCat);
     }
 
     function deduplicateArticles(list) {
@@ -970,9 +975,15 @@
       });
 
       const items = [...CATEGORY_META, ...uniqueExtra];
+      const currentArt = state.currentArticleId
+        ? state.articles.find((x) => x.id === state.currentArticleId)
+        : null;
+      const selectedCat = currentArt
+        ? (state.activeCategory || currentArt.category || DEFAULT_CATEGORY)
+        : state.activeCategory;
 
       nav.innerHTML = items.map((item) => {
-        const active = !state.currentArticleId && isSameCategory(state.activeCategory, item.name);
+        const active = isSameCategory(selectedCat, item.name);
         return `
           <button type="button" onclick="selectCategory('${esc(item.name)}')"
             class="shrink-0 px-2 py-2 whitespace-nowrap inline-flex items-center border-b-2 cursor-pointer font-semibold ${
@@ -1054,7 +1065,7 @@
 
       mostReadSection.classList.remove('hidden');
       const visibleSlice = list.slice(0, state.visibleCount);
-      gridBox.innerHTML = buildCardsRowsHtml(visibleSlice, true);
+      gridBox.innerHTML = buildCardsRowsHtml(visibleSlice, true, state.activeCategory);
 
       if (loadMoreWrap) {
         loadMoreWrap.classList.toggle('hidden', state.visibleCount >= list.length);
@@ -1105,12 +1116,14 @@
       if (!art) return;
 
       state.currentArticleId = art.id;
+      if (!state.activeCategory || isSameCategory(state.activeCategory, DEFAULT_CATEGORY)) {
+        state.activeCategory = art.category || DEFAULT_CATEGORY;
+      }
       renderCategories();
 
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('articleView').classList.remove('hidden');
 
-      document.getElementById('artCategory').textContent = art.category || '';
       document.getElementById('artDate').textContent = art.date || '';
       document.getElementById('artReadTime').textContent = `· ${estimateReadTime(art)}`;
       document.getElementById('artTitle').textContent = art.title || '';
@@ -1159,7 +1172,7 @@
     window.openArticle = (id) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
-      window.location.href = getArticleSeoHref(art);
+      window.location.href = getArticleSeoHref(art, state.activeCategory);
     };
 
     function showHomeView(syncHistory = false) {
@@ -1187,17 +1200,6 @@
     });
 
     function syncRouteFromLocation() {
-      if (window.__INITIAL_SEO_ARTICLE__) {
-        const norm = normalizeArticle(window.__INITIAL_SEO_ARTICLE__);
-        if (norm) {
-          if (!state.articles.some((x) => x.id === norm.id)) {
-            state.articles.unshift(norm);
-          }
-          renderArticleView(norm);
-          return;
-        }
-      }
-
       const params = new URLSearchParams(window.location.search);
       const qParam = params.get('q');
       if (qParam !== null) {
@@ -1206,20 +1208,33 @@
         if (inputEl) inputEl.value = qParam;
       }
 
-      const slugParam = params.get('slug');
-      if (slugParam) {
-        const art = state.articles.find((x) => x.slug === slugParam || x.id === slugParam);
-        if (art) {
-          renderArticleView(art);
-          return;
-        }
-      }
-
       const catParam = params.get('category');
       if (catParam) {
         state.activeCategory = isExcludedCategory(catParam) ? DEFAULT_CATEGORY : catParam;
       } else {
         state.activeCategory = DEFAULT_CATEGORY;
+      }
+
+      if (window.__INITIAL_SEO_ARTICLE__) {
+        const norm = normalizeArticle(window.__INITIAL_SEO_ARTICLE__);
+        if (norm) {
+          if (!state.articles.some((x) => x.id === norm.id)) {
+            state.articles.unshift(norm);
+          }
+          if (!catParam) state.activeCategory = norm.category || DEFAULT_CATEGORY;
+          renderArticleView(norm);
+          return;
+        }
+      }
+
+      const slugParam = params.get('slug');
+      if (slugParam) {
+        const art = state.articles.find((x) => x.slug === slugParam || x.id === slugParam);
+        if (art) {
+          if (!catParam) state.activeCategory = art.category || DEFAULT_CATEGORY;
+          renderArticleView(art);
+          return;
+        }
       }
 
       showHomeView(false);
