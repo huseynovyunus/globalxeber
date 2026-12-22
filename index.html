@@ -78,15 +78,8 @@
     </div>
   </header>
 
-  <!-- Initial Loading Placeholder (prevents footer jump on reload) -->
-  <div id="loadingView" class="flex-1 w-full bg-[#f3f5f8] max-w-[1150px] mx-auto px-3 sm:px-6 py-6 space-y-4">
-    <div class="bg-white rounded-xl p-6 space-y-4 animate-pulse">
-      <div class="h-64 w-full rounded-xl bg-slate-200"></div>
-      <div class="h-5 w-2/3 rounded bg-slate-200"></div>
-      <div class="h-4 w-full rounded bg-slate-200"></div>
-      <div class="h-4 w-5/6 rounded bg-slate-200"></div>
-    </div>
-  </div>
+  <!-- Clean Empty Spacer while data loads (no gray skeleton boxes) -->
+  <div id="loadingView" class="flex-1 w-full bg-[#f3f5f8]"></div>
 
   <!-- AdSense #0: Directly Below Categories (Hidden until filled) -->
   <div id="adSlotBelowCategories" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4"></div>
@@ -182,8 +175,8 @@
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer id="siteFooter" class="mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
+  <!-- Footer (Hidden until content is ready) -->
+  <footer id="siteFooter" class="hidden mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
     <div class="max-w-[1150px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <a href="./index.html" translate="no" class="notranslate font-bold text-blue-600">
         24NEWSGLOBAL
@@ -626,9 +619,11 @@
       relatedVisibleCount: CARDS_BATCH_SIZE
     };
 
-    function hideLoadingView() {
+    function revealReadyShell() {
       const loadingEl = document.getElementById('loadingView');
+      const footerEl = document.getElementById('siteFooter');
       if (loadingEl) loadingEl.classList.add('hidden');
+      if (footerEl) footerEl.classList.remove('hidden');
     }
 
     function esc(s) {
@@ -1087,7 +1082,8 @@
         return;
       }
 
-      hideLoadingView();
+      revealReadyShell();
+      document.getElementById('homeView').classList.remove('hidden');
 
       if (mountAds) {
         mountAdSlot(adBelowCatEl, 'belowCategories', 'auto');
@@ -1165,7 +1161,7 @@
     function renderArticleView(art) {
       if (!art) return;
 
-      hideLoadingView();
+      revealReadyShell();
       state.currentArticleId = art.id;
       state.relatedVisibleCount = CARDS_BATCH_SIZE;
       if (!state.activeCategory || isSameCategory(state.activeCategory, DEFAULT_CATEGORY)) {
@@ -1236,7 +1232,7 @@
       state.currentArticleId = null;
       document.getElementById('articleView').classList.add('hidden');
       if (window.__INITIAL_DATA_FETCH_DONE__ || state.articles.length > 0) {
-        hideLoadingView();
+        revealReadyShell();
         document.getElementById('homeView').classList.remove('hidden');
       }
 
