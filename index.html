@@ -135,10 +135,6 @@
                   <span>Original Source</span>
                   <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
-                <div class="inline-flex items-center gap-1 text-xs text-slate-500 font-medium tabular-nums">
-                  <i class="fa-regular fa-eye text-[11px]"></i>
-                  <strong id="artViews" class="font-semibold">0</strong>
-                </div>
               </div>
             </div>
             <h1 id="artTitle" class="text-lg sm:text-xl lg:text-2xl font-bold leading-snug text-slate-900 break-words"></h1>
@@ -224,7 +220,6 @@
 
     const IS_STATIC_ARTICLE_PATH = /\/news\/[^/]+\.html$/i.test(window.location.pathname);
     const BASE_PREFIX = IS_STATIC_ARTICLE_PATH ? '..' : '.';
-    const LOCAL_VIEWS_KEY = '24newsglobal_views_map_v1';
     const CHANNEL_NAME = '24newsglobal_live_sync_v1';
     const bus = new BroadcastChannel(CHANNEL_NAME);
 
@@ -232,6 +227,7 @@
       localStorage.removeItem('single_site_articles_v1');
       localStorage.removeItem('24newsglobal_cached_articles_v1');
       localStorage.removeItem('24newsglobal_cached_articles_v2');
+      localStorage.removeItem('24newsglobal_views_map_v1');
     } catch {}
 
     const CARDS_PER_ROW = 3;
@@ -327,24 +323,6 @@
       const body = String(item?.body || '').replace(/\s+/g, ' ').trim();
       if (!body) return '';
       return body.length > 180 ? `${body.slice(0, 177).trim()}...` : body;
-    }
-
-    function getSavedViewsMap() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(LOCAL_VIEWS_KEY) || '{}');
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveArticleViewCount(id, count) {
-      if (!id) return;
-      try {
-        const map = getSavedViewsMap();
-        map[id] = Number(count || 0);
-        localStorage.setItem(LOCAL_VIEWS_KEY, JSON.stringify(map));
-      } catch {}
     }
 
     window.openInfoModal = (type) => {
@@ -598,13 +576,6 @@
       if (!imageUrl) return null;
 
       const id = String(raw.id || `site-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-      const savedMap = getSavedViewsMap();
-      const existingInState = Array.isArray(state?.articles) ? state.articles.find((x) => x.id === id) : null;
-      const mergedViews = Math.max(
-        Number(raw.views || 0),
-        Number(savedMap[id] || 0),
-        Number(existingInState?.views || 0)
-      );
 
       const lowCat = cleanCategory.toLowerCase();
       if (['agenda', 'gündəm', 'gundem'].includes(lowCat)) {
@@ -628,7 +599,6 @@
         summary: cleanSummary,
         body: cleanBody,
         date: String(raw.date || raw.createdAt || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })),
-        views: mergedViews,
         isHeadline: Boolean(raw.isHeadline),
         heroOrder: Number(raw.heroOrder || 0),
         keyTakeaways: Array.isArray(raw.keyTakeaways) ? raw.keyTakeaways : []
@@ -857,7 +827,6 @@
       if (state.currentArticleId) {
         const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
         if (currentArt) {
-          document.getElementById('artViews').textContent = currentArt.views || 0;
           renderRelatedCardsForArticle(currentArt);
         }
       } else {
@@ -1146,31 +1115,8 @@
       }
     }
 
-    function incrementArticleViews(art) {
-      if (!art) return art;
-      const idx = state.articles.findIndex((x) => x.id === art.id);
-      if (idx === -1) return art;
-
-      const nextViews = Number(state.articles[idx].views || 0) + 1;
-      state.articles[idx].views = nextViews;
-      saveArticleViewCount(art.id, nextViews);
-
-      const base = String(API_BASE_URL || '').replace(/\/+$/, '');
-      if (base) {
-        fetch(`${base}/api/articles/${encodeURIComponent(art.id)}/view`, {
-          method: 'POST'
-        }).catch(() => {});
-      }
-
-      return state.articles[idx];
-    }
-
-    function renderArticleView(art, incrementView = false) {
+    function renderArticleView(art) {
       if (!art) return;
-
-      if (incrementView) {
-        art = incrementArticleViews(art);
-      }
 
       state.currentArticleId = art.id;
       renderCategories();
@@ -1181,7 +1127,6 @@
       document.getElementById('artCategory').textContent = art.category || '';
       document.getElementById('artDate').textContent = art.date || '';
       document.getElementById('artReadTime').textContent = `· ${estimateReadTime(art)}`;
-      document.getElementById('artViews').textContent = art.views || 0;
       document.getElementById('artTitle').textContent = art.title || '';
 
       const imgWrap = document.getElementById('artImageWrap');
@@ -1225,7 +1170,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    window.openArticle = (id, pushHistory = true) => {
+    window.openArticle = (id) => {
       const art = state.articles.find((x) => x.id === id);
       if (!art) return;
       window.location.href = getArticleSeoHref(art);
@@ -1252,17 +1197,17 @@
     }
 
     window.addEventListener('popstate', () => {
-      syncRouteFromLocation(false);
+      syncRouteFromLocation();
     });
 
-    function syncRouteFromLocation(countView = false) {
+    function syncRouteFromLocation() {
       if (window.__INITIAL_SEO_ARTICLE__) {
         const norm = normalizeArticle(window.__INITIAL_SEO_ARTICLE__);
         if (norm) {
           if (!state.articles.some((x) => x.id === norm.id)) {
             state.articles.unshift(norm);
           }
-          renderArticleView(norm, countView);
+          renderArticleView(norm);
           return;
         }
       }
@@ -1279,7 +1224,7 @@
       if (slugParam) {
         const art = state.articles.find((x) => x.slug === slugParam || x.id === slugParam);
         if (art) {
-          renderArticleView(art, countView);
+          renderArticleView(art);
           return;
         }
       }
@@ -1340,12 +1285,12 @@
 
     renderCategories();
 
-    syncRouteFromLocation(true);
+    syncRouteFromLocation();
 
     Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
       window.__INITIAL_DATA_FETCH_DONE__ = true;
       if (jsonOk || apiOk) {
-        syncRouteFromLocation(false);
+        syncRouteFromLocation();
       } else {
         state.articles = [];
         renderPortal(true);
@@ -1355,7 +1300,7 @@
     setInterval(() => {
       if (document.hidden || state.currentArticleId) return;
       Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
-        if (jsonOk || apiOk) syncRouteFromLocation(false);
+        if (jsonOk || apiOk) syncRouteFromLocation();
       });
     }, API_POLL_INTERVAL);
   </script>
