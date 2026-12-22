@@ -55,17 +55,21 @@
           alt="24NEWSGLOBAL"
           class="h-11 sm:h-12 w-auto object-contain shrink-0"
         />
-        <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-sky-500">
+        <div class="font-bold text-base sm:text-xl tracking-tight leading-none text-blue-600">
           24NEWSGLOBAL
         </div>
       </button>
 
       <div class="flex-1 flex items-center justify-end gap-2.5 min-w-0">
-        <div class="w-44 sm:w-60 md:w-72 max-w-full flex items-center bg-white focus-within:bg-white rounded-full px-3.5 py-1.5 ring-1 ring-slate-200 focus-within:ring-blue-500 transition">
+        <form id="searchForm" class="w-44 sm:w-64 md:w-80 max-w-full flex items-center bg-white rounded-full pl-3.5 pr-1 py-1 ring-1 ring-slate-200 focus-within:ring-blue-500 transition">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2 shrink-0"></i>
           <input id="searchInput" type="search" placeholder="Search news..."
             class="bg-transparent text-xs sm:text-sm w-full outline-none text-slate-900 placeholder:text-slate-400 min-w-0" />
-        </div>
+          <button type="submit" aria-label="Search"
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 ml-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+          </button>
+        </form>
       </div>
     </div>
 
@@ -166,7 +170,7 @@
   <!-- Footer -->
   <footer id="siteFooter" class="mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
     <div class="max-w-[1150px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <a href="./index.html" translate="no" class="notranslate font-bold text-sky-500">
+      <a href="./index.html" translate="no" class="notranslate font-bold text-blue-600">
         24NEWSGLOBAL
       </a>
 
@@ -1250,16 +1254,25 @@
       renderPortal(true);
     };
 
-    document.getElementById('searchInput').oninput = (e) => {
+    function runSearchAction(val) {
       if (IS_STATIC_ARTICLE_PATH) {
-        const qVal = encodeURIComponent(e.target.value || '');
+        const qVal = encodeURIComponent(val || '');
         window.location.href = `../index.html?q=${qVal}`;
         return;
       }
-      state.searchQuery = e.target.value;
+      state.searchQuery = val || '';
       state.visibleCount = CARDS_BATCH_SIZE;
       if (state.currentArticleId) showHomeView(true);
       renderPortal(true);
+    }
+
+    document.getElementById('searchInput').oninput = (e) => {
+      runSearchAction(e.target.value);
+    };
+
+    document.getElementById('searchForm').onsubmit = (e) => {
+      e.preventDefault();
+      runSearchAction(document.getElementById('searchInput').value);
     };
 
     bus.onmessage = (ev) => {
