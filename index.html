@@ -191,30 +191,25 @@
   <script src="./config.js" onerror="void(0)"></script>
 
   <script>
-    // =========================================================================
-    // ADSTERRA NATIVE BANNER KONFİQURASİYASI
-    // Adsterra panelindən GET CODE götürüb aşağıdakı scriptSrc və containerId
-    // sahələrini doldurduqda reklamlar avtomatik görünəcək.
-    // =========================================================================
     const ADSTERRA_CONFIG = {
       enabled: true,
       nativeBanners: {
-        // 1. Kateqoriyaların düz altında (ən yuxarıda)
+        // 1. Կատեգորիաների անմիջապես տակ (լրացված է ձեր կոդով)
         belowCategories: {
-          scriptSrc: '',   // Məs: '//pl12345678.effectivegatecpm.com/xxxx/invoke.js'
-          containerId: ''  // Məs: 'container-xxxx'
+          scriptSrc: 'https://bauval.org/21/c49429ff5585942e3a054b21844c8c93',
+          containerId: 'container-c49429ff5585942e3a054b21844c8c93'
         },
-        // 2. Əsas səhifədə hər 4 cərgədən (12 kartdan) bir
+        // 2. Գլխավոր էջում յուրաքանչյուր 4 շարքից մեկ (ավելացրեք նոր Native Banner Adsterra-ից)
         inFeed: {
           scriptSrc: '',
           containerId: ''
         },
-        // 3. Məqalə səhifəsində mətnin düz altında
+        // 3. Հոդվածի տեքստի տակ (ավելացրեք նոր Native Banner Adsterra-ից)
         artBottom: {
           scriptSrc: '',
           containerId: ''
         },
-        // 4. Məqalə səhifəsində "More Stories" kiçik kartların arasında hər 4 cərgədən bir
+        // 4. Հոդվածի տակ «More Stories» քարտերի մեջ (ավելացրեք նոր Native Banner Adsterra-ից)
         relatedInFeed: {
           scriptSrc: '',
           containerId: ''
@@ -269,7 +264,7 @@
     } catch {}
 
     const CARDS_PER_ROW = 3;
-    const AD_EVERY_N_ROWS = 4; // Hər 4 cərgədən bir reklam çıxsın
+    const AD_EVERY_N_ROWS = 4;
     const CARDS_BATCH_SIZE = 21;
 
     const CATEGORY_META = [
@@ -721,7 +716,6 @@
             ${rowCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
           </div>
         `;
-        // Hər 4 cərgədən bir reklam yuvası yarat
         if (adSlotPrefix && (rowIndex + 1) % AD_EVERY_N_ROWS === 0 && rowIndex < rows.length - 1) {
           return `${rowMarkup}<div id="${adSlotPrefix}-${rowIndex}" class="hidden w-full"></div>`;
         }
@@ -783,7 +777,6 @@
       const visibleSlice = categoryArticles.slice(0, state.relatedVisibleCount);
       relatedCardsBox.innerHTML = buildCardsRowsHtml(visibleSlice, 'adSlotRelatedInFeed', targetCat);
 
-      // Məqalə altındakı kiçik kartlar arasında reklamları yerləşdir
       const relAdSlots = relatedCardsBox.querySelectorAll('[id^="adSlotRelatedInFeed-"]');
       if (relAdSlots.length > 0) {
         mountAdsterraNative(relAdSlots[0], 'relatedInFeed');
@@ -1148,7 +1141,6 @@
         }
       }
 
-      // Məqalə mətni və düz altındakı reklam
       renderArticleBody(art.body || art.summary || '');
       const artBottomEl = document.getElementById('adSlotArtBottom');
       const artBottomInner = document.getElementById('adSlotArtBottomInner');
@@ -1159,7 +1151,6 @@
         }
       }
 
-      // Məqalə altındakı kiçik kartlar və aralarındakı reklam
       renderRelatedCardsForArticle(art);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
