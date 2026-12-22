@@ -114,12 +114,12 @@
         </div>
 
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
-          <!-- Article Image -->
+          <!-- Article Image (Slightly smaller so date/read-time/link show right below on first open) -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[504px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
+            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
-          <!-- Meta Bar -->
+          <!-- Meta Bar (Date, Read time, Original Source link) -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
               <span id="artDate" class="text-slate-500 font-medium"></span>
@@ -149,6 +149,12 @@
     <section id="relatedArticleSection" class="hidden max-w-[1150px] w-full mx-auto px-3 sm:px-6 pt-4 space-y-4">
       <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">More Stories</h2>
       <div id="relatedArticleCards" class="space-y-4"></div>
+      <div id="relatedLoadMoreWrapper" class="hidden pt-2 text-center">
+        <button id="relatedLoadMoreBtn" type="button" onclick="loadMoreRelatedCards()"
+          class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium rounded-full cursor-pointer transition">
+          Load More
+        </button>
+      </div>
     </section>
   </article>
 
@@ -606,7 +612,8 @@
       activeCategory: DEFAULT_CATEGORY,
       searchQuery: '',
       currentArticleId: null,
-      visibleCount: CARDS_BATCH_SIZE
+      visibleCount: CARDS_BATCH_SIZE,
+      relatedVisibleCount: CARDS_BATCH_SIZE
     };
 
     function esc(s) {
@@ -763,9 +770,18 @@
       renderPortal(false);
     };
 
+    window.loadMoreRelatedCards = () => {
+      state.relatedVisibleCount += CARDS_BATCH_SIZE;
+      const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
+      if (currentArt) {
+        renderRelatedCardsForArticle(currentArt);
+      }
+    };
+
     function renderRelatedCardsForArticle(currentArt) {
       const relatedSection = document.getElementById('relatedArticleSection');
       const relatedCardsBox = document.getElementById('relatedArticleCards');
+      const relatedLoadMoreWrap = document.getElementById('relatedLoadMoreWrapper');
       if (!relatedSection || !relatedCardsBox) return;
 
       const activeCat = String(state.activeCategory || DEFAULT_CATEGORY).trim();
@@ -788,11 +804,17 @@
       if (!categoryArticles.length) {
         relatedSection.classList.add('hidden');
         relatedCardsBox.innerHTML = '';
+        if (relatedLoadMoreWrap) relatedLoadMoreWrap.classList.add('hidden');
         return;
       }
 
       relatedSection.classList.remove('hidden');
-      relatedCardsBox.innerHTML = buildCardsRowsHtml(categoryArticles, false, targetCat);
+      const visibleSlice = categoryArticles.slice(0, state.relatedVisibleCount);
+      relatedCardsBox.innerHTML = buildCardsRowsHtml(visibleSlice, false, targetCat);
+
+      if (relatedLoadMoreWrap) {
+        relatedLoadMoreWrap.classList.toggle('hidden', state.relatedVisibleCount >= categoryArticles.length);
+      }
     }
 
     function deduplicateArticles(list) {
@@ -1116,6 +1138,7 @@
       if (!art) return;
 
       state.currentArticleId = art.id;
+      state.relatedVisibleCount = CARDS_BATCH_SIZE;
       if (!state.activeCategory || isSameCategory(state.activeCategory, DEFAULT_CATEGORY)) {
         state.activeCategory = art.category || DEFAULT_CATEGORY;
       }
