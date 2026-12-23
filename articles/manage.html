@@ -188,16 +188,19 @@
     document.getElementById('searchInput').oninput = renderCards;
 
     async function init() {
-      try {
-        const res = await fetch(`./articles/news.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Fayl tapılmadı');
-        const data = await res.json();
-        originalStructure = data;
-        allArticles = extractList(data);
-        renderCards();
-      } catch (e) {
-        document.getElementById('statusMsg').textContent = 'articles/news.json yüklənə bilmədi. Faylın eyni qovluqda olduğuna əmin ol.';
+      const candidates = [`./news.json?v=${Date.now()}`, `./articles/news.json?v=${Date.now()}`];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          originalStructure = data;
+          allArticles = extractList(data);
+          renderCards();
+          return;
+        } catch {}
       }
+      document.getElementById('statusMsg').textContent = 'news.json yüklənə bilmədi. Fayl yolunu yoxla.';
     }
 
     init();
