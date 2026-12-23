@@ -114,7 +114,7 @@
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
           <!-- Article Image -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
+            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="handleArticleImgError(this)" />
           </div>
 
           <!-- Meta Bar -->
@@ -351,6 +351,28 @@
       return body.length > 180 ? `${body.slice(0, 177).trim()}...` : body;
     }
 
+    window.handleCardImgError = (img) => {
+      const raw = img.dataset.rawImg;
+      if (raw && !img.dataset.fallbackTried) {
+        img.dataset.fallbackTried = '1';
+        img.src = raw;
+        return;
+      }
+      const card = img.closest('[data-news-card]');
+      if (card) card.remove();
+    };
+
+    window.handleArticleImgError = (img) => {
+      const raw = img.dataset.rawImg;
+      if (raw && !img.dataset.fallbackTried) {
+        img.dataset.fallbackTried = '1';
+        img.src = raw;
+        return;
+      }
+      const wrap = document.getElementById('artImageWrap');
+      if (wrap) wrap.classList.add('hidden');
+    };
+
     window.openInfoModal = (type) => {
       const modal = document.getElementById('infoModal');
       const titleEl = document.getElementById('infoModalTitle');
@@ -455,6 +477,7 @@
         id,
         slug: cleanSlug,
         siteUrl,
+        rawImage: rawImageUrl,
         image: imageUrl,
         category: cleanCategory,
         title,
@@ -564,14 +587,15 @@
       const targetHref = getArticleSeoHref(item, categoryContext);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
+      const rawImgAttr = item.rawImage ? ` data-raw-img="${esc(item.rawImage)}"` : '';
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}"
           class="relative z-10 cursor-pointer w-full bg-white rounded-xl overflow-hidden group flex flex-col justify-between transition-opacity hover:opacity-95">
           <div class="relative w-full aspect-video overflow-hidden bg-slate-100">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
+            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"${rawImgAttr}
               class="w-full h-full object-cover block group-hover:opacity-80 transition-opacity duration-200"
-              onerror="const c=this.closest('[data-news-card]'); if(c) c.remove();" />
+              onerror="handleCardImgError(this)" />
           </div>
           <div class="p-4 flex-1 flex flex-col justify-between gap-2.5 bg-white">
             <div class="space-y-1.5">
@@ -983,6 +1007,8 @@
       const imgEl = document.getElementById('artImage');
       if (imgWrap && imgEl) {
         if (art.image) {
+          delete imgEl.dataset.fallbackTried;
+          imgEl.dataset.rawImg = art.rawImage || '';
           imgEl.src = art.image;
           imgEl.alt = art.title || '';
           imgWrap.classList.remove('hidden');
