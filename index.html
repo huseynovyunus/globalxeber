@@ -114,7 +114,10 @@
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
           <!-- Article Image -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
+            <img id="artImage" src="" alt="" loading="eager" referrerpolicy="no-referrer"
+              class="w-full h-auto max-h-[400px] object-cover block"
+              onload="if(this.naturalWidth===0) document.getElementById('artImageWrap').classList.add('hidden')"
+              onerror="document.getElementById('artImageWrap').classList.add('hidden')" />
           </div>
 
           <!-- Meta Bar -->
@@ -158,20 +161,6 @@
     </section>
   </article>
 
-  <!-- Info Modal (About Us / Privacy Policy / Terms / Contact Form) -->
-  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
-    <div class="w-full max-w-lg bg-white rounded-xl shadow-xl p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 id="infoModalTitle" class="text-base sm:text-lg font-bold text-slate-900"></h3>
-        <button type="button" onclick="closeInfoModal()" aria-label="Close"
-          class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 space-y-3"></div>
-    </div>
-  </div>
-
   <!-- Footer (Hidden until content is ready) -->
   <footer id="siteFooter" class="hidden mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
     <div class="max-w-[1150px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -196,26 +185,13 @@
     const ADSTERRA_CONFIG = {
       enabled: true,
       nativeBanners: {
-        // 1. Kateqoriyaların düz altında (aktiv)
         belowCategories: {
           scriptSrc: 'https://bauval.org/21/c49429ff5585942e3a054b21844c8c93',
           containerId: 'container-c49429ff5585942e3a054b21844c8c93'
         },
-        // 2. Əsas səhifədə hər 4 cərgədən bir
-        inFeed: {
-          scriptSrc: '',
-          containerId: ''
-        },
-        // 3. Məqalə səhifəsində mətnin düz altında
-        artBottom: {
-          scriptSrc: '',
-          containerId: ''
-        },
-        // 4. Məqalə səhifəsində "More Stories" kiçik kartların arasında
-        relatedInFeed: {
-          scriptSrc: '',
-          containerId: ''
-        }
+        inFeed: { scriptSrc: '', containerId: '' },
+        artBottom: { scriptSrc: '', containerId: '' },
+        relatedInFeed: { scriptSrc: '', containerId: '' }
       }
     };
 
@@ -243,8 +219,6 @@
       wrapperEl.classList.remove('hidden');
     }
 
-    const WEB3FORMS_ACCESS_KEY = '7cf60812-2137-48ba-b511-a4e2cf45f584';
-
     const EXTERNAL_CONFIG = (window.PORTAL_CONFIG && typeof window.PORTAL_CONFIG === 'object')
       ? window.PORTAL_CONFIG
       : {};
@@ -267,7 +241,7 @@
 
     const CARDS_PER_ROW = 3;
     const AD_EVERY_N_ROWS = 4;
-    const CARDS_BATCH_SIZE = 21;
+    const CARDS_BATCH_SIZE = 12;
 
     const CATEGORY_META = [
       { name: 'Top Stories', label: 'Top Stories' },
@@ -364,144 +338,6 @@
       return body.length > 180 ? `${body.slice(0, 177).trim()}...` : body;
     }
 
-    window.openInfoModal = (type) => {
-      const modal = document.getElementById('infoModal');
-      const titleEl = document.getElementById('infoModalTitle');
-      const contentEl = document.getElementById('infoModalContent');
-      if (!modal || !titleEl || !contentEl) return;
-
-      if (type === 'about') {
-        titleEl.textContent = 'About Us';
-        contentEl.innerHTML = `
-          <p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free news briefings across world affairs, technology, economy, and science.</p>
-          <p>Our goal is clarity, speed, and concise summaries.</p>
-        `;
-      } else if (type === 'privacy') {
-        titleEl.textContent = 'Privacy Policy';
-        contentEl.innerHTML = `
-          <p>24NEWSGLOBAL uses basic browser storage and technical logs to load articles and save display preferences.</p>
-          <p>Third-party advertising partners may use cookies to serve relevant ads based on visits to this site and other websites.</p>
-        `;
-      } else if (type === 'terms') {
-        titleEl.textContent = 'Terms of Service';
-        contentEl.innerHTML = `
-          <p>All summaries and briefings on 24NEWSGLOBAL are provided for informational purposes only. Original external sources remain the property of their respective publishers.</p>
-        `;
-      } else {
-        titleEl.textContent = 'Contact / News Tip';
-        contentEl.innerHTML = `
-          <p class="text-xs text-slate-600">
-            Have a news tip, correction, or inquiry? Send us a message below.
-          </p>
-          <form id="contactModalForm" onsubmit="submitContactForm(event)" class="space-y-3 pt-1">
-            <input type="checkbox" name="botcheck" class="hidden" style="display:none" />
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Your Name</label>
-              <input type="text" name="name" required placeholder="Enter your name"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg focus:bg-white outline-none text-slate-900" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Your Email</label>
-              <input type="email" name="email" required placeholder="Enter your email address"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg focus:bg-white outline-none text-slate-900" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Reference URL (Optional)</label>
-              <input type="url" name="website_url" placeholder="https://..."
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg focus:bg-white outline-none text-slate-900" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Subject</label>
-              <select name="subject"
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg focus:bg-white outline-none text-slate-900">
-                <option value="News Tip">News Tip</option>
-                <option value="Editorial Correction">Editorial Correction</option>
-                <option value="Advertising & Partnership">Advertising & Partnership</option>
-                <option value="General Inquiry">General Inquiry</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">Message</label>
-              <textarea name="message" rows="4" required placeholder="Write your message..."
-                class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg focus:bg-white outline-none text-slate-900 resize-y"></textarea>
-            </div>
-            <div id="contactFormStatus" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button type="button" onclick="closeInfoModal()"
-                class="px-3.5 py-2 bg-slate-100 text-slate-800 text-xs font-medium rounded-full cursor-pointer transition">
-                Cancel
-              </button>
-              <button id="contactSubmitBtn" type="submit"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-full cursor-pointer transition">
-                <i class="fa-regular fa-paper-plane"></i>
-                <span>Send Message</span>
-              </button>
-            </div>
-          </form>
-        `;
-      }
-
-      modal.classList.remove('hidden');
-    };
-
-    window.closeInfoModal = () => {
-      const modal = document.getElementById('infoModal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.submitContactForm = async (ev) => {
-      ev.preventDefault();
-      const form = ev.target;
-      const statusEl = document.getElementById('contactFormStatus');
-      const submitBtn = document.getElementById('contactSubmitBtn');
-
-      const showStatus = (ok, msg) => {
-        if (!statusEl) return;
-        statusEl.textContent = msg;
-        statusEl.className = `text-xs font-medium px-3 py-2 rounded-lg ${
-          ok
-            ? 'bg-emerald-50 text-emerald-700'
-            : 'bg-rose-50 text-rose-700'
-        }`;
-      };
-
-      const accessKey = String(WEB3FORMS_ACCESS_KEY || '').trim();
-      if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-        showStatus(false, 'Contact service is not configured yet.');
-        return;
-      }
-
-      const formData = new FormData(form);
-      formData.append('access_key', accessKey);
-      formData.append('from_name', '24NEWSGLOBAL Portal');
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-60');
-      }
-
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (data && data.success) {
-          showStatus(true, 'Thank you! Your message has been delivered.');
-          form.reset();
-        } else {
-          showStatus(false, 'Unable to send message right now. Please try again later.');
-        }
-      } catch {
-        showStatus(false, 'Network error. Please check your connection and try again.');
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove('opacity-60');
-        }
-      }
-    };
-
     function cleanVideoPlaceholder(text) {
       return String(text || '')
         .replace(/To play this video you need to enable JavaScript in your browser\.?\s*/gi, '')
@@ -525,7 +361,7 @@
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const rawImageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
       const imageUrl = rawImageUrl
-        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&q=85&output=webp`
+        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&w=600&q=75&output=webp`
         : '';
 
       if (!imageUrl) return null;
@@ -549,6 +385,7 @@
         slug: cleanSlug,
         siteUrl,
         image: imageUrl,
+        rawImageUrl,
         category: cleanCategory,
         title,
         summary: cleanSummary,
@@ -663,33 +500,63 @@
       return sortArticlesNewestFirst(filtered);
     }
 
-    function buildSmallCardHtml(item, categoryContext = '') {
+    window.handleCardImgLoad = (imgEl) => {
+      const card = imgEl.closest('[data-news-card]');
+      if (!card) return;
+      if (imgEl.naturalWidth > 0) {
+        card.classList.remove('hidden');
+      } else {
+        card.remove();
+      }
+    };
+
+    window.handleCardImgError = (imgEl) => {
+      const fallback = imgEl.dataset.fallbackSrc;
+      if (fallback && !imgEl.dataset.fallbackTried) {
+        imgEl.dataset.fallbackTried = '1';
+        imgEl.src = fallback;
+        return;
+      }
+      const card = imgEl.closest('[data-news-card]');
+      if (card) card.remove();
+    };
+
+    function pruneUnloadedCards(containerEl, delayMs = 4500) {
+      if (!containerEl) return;
+      setTimeout(() => {
+        containerEl.querySelectorAll('[data-news-card].hidden').forEach((card) => {
+          const img = card.querySelector('img');
+          if (!img || !img.complete || img.naturalWidth === 0) {
+            card.remove();
+          }
+        });
+      }, delayMs);
+    }
+
+    function buildSmallCardHtml(item, categoryContext = '', index = 0) {
       if (!item || !item.title || !item.image) return '';
       const targetHref = getArticleSeoHref(item, categoryContext);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
+      const loadingAttr = index < 6 ? 'eager' : 'lazy';
+      const fallbackAttr = item.rawImageUrl ? ` data-fallback-src="${esc(item.rawImageUrl)}"` : '';
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}"
-          class="relative z-10 cursor-pointer w-full bg-white rounded-xl overflow-hidden group flex flex-col justify-between transition-opacity hover:opacity-95">
+          class="hidden relative z-10 cursor-pointer w-full bg-white rounded-xl overflow-hidden group flex flex-col justify-between transition-opacity hover:opacity-95">
           <div class="relative w-full aspect-video overflow-hidden bg-slate-100">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"
+            <img src="${esc(item.image)}"${fallbackAttr} alt="${esc(item.title)}" loading="${loadingAttr}" referrerpolicy="no-referrer"
               class="w-full h-full object-cover block group-hover:opacity-80 transition-opacity duration-200"
-              onerror="const c=this.closest('[data-news-card]'); if(c) c.remove();" />
+              onload="handleCardImgLoad(this)"
+              onerror="handleCardImgError(this)" />
           </div>
           <div class="p-4 flex-1 flex flex-col justify-between gap-2.5 bg-white">
             <div class="space-y-1.5">
               <h3 class="text-[15px] font-bold leading-snug text-slate-900 line-clamp-2">
                 ${esc(item.title)}
               </h3>
-
-              ${snippet ? `
-                <p class="text-xs leading-5 text-slate-500 line-clamp-2">
-                  ${esc(snippet)}
-                </p>
-              ` : ''}
+              ${snippet ? `<p class="text-xs leading-5 text-slate-500 line-clamp-2">${esc(snippet)}</p>` : ''}
             </div>
-
             <div class="flex items-center gap-2.5 text-[11px] text-slate-400 pt-1">
               <span class="inline-flex items-center gap-1 truncate">
                 <i class="fa-regular fa-calendar text-[10px]"></i>
@@ -712,10 +579,11 @@
       for (let i = 0; i < validCards.length; i += CARDS_PER_ROW) {
         rows.push(validCards.slice(i, i + CARDS_PER_ROW));
       }
+      let globalIdx = 0;
       return rows.map((rowCards, rowIndex) => {
         const rowMarkup = `
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${rowCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
+            ${rowCards.map((card) => buildSmallCardHtml(card, categoryContext, globalIdx++)).join('')}
           </div>
         `;
         if (adSlotPrefix && (rowIndex + 1) % AD_EVERY_N_ROWS === 0 && rowIndex < rows.length - 1) {
@@ -733,9 +601,7 @@
     window.loadMoreRelatedCards = () => {
       state.relatedVisibleCount += CARDS_BATCH_SIZE;
       const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
-      if (currentArt) {
-        renderRelatedCardsForArticle(currentArt);
-      }
+      if (currentArt) renderRelatedCardsForArticle(currentArt);
     };
 
     function renderRelatedCardsForArticle(currentArt) {
@@ -778,11 +644,10 @@
       relatedSection.classList.remove('hidden');
       const visibleSlice = categoryArticles.slice(0, state.relatedVisibleCount);
       relatedCardsBox.innerHTML = buildCardsRowsHtml(visibleSlice, 'adSlotRelatedInFeed', targetCat);
+      pruneUnloadedCards(relatedCardsBox, 4500);
 
       const relAdSlots = relatedCardsBox.querySelectorAll('[id^="adSlotRelatedInFeed-"]');
-      if (relAdSlots.length > 0) {
-        mountAdsterraNative(relAdSlots[0], 'relatedInFeed');
-      }
+      if (relAdSlots.length > 0) mountAdsterraNative(relAdSlots[0], 'relatedInFeed');
 
       if (relatedLoadMoreWrap) {
         relatedLoadMoreWrap.classList.toggle('hidden', state.relatedVisibleCount >= categoryArticles.length);
@@ -818,9 +683,7 @@
       renderCategories();
       if (state.currentArticleId) {
         const currentArt = state.articles.find((x) => x.id === state.currentArticleId);
-        if (currentArt) {
-          renderRelatedCardsForArticle(currentArt);
-        }
+        if (currentArt) renderRelatedCardsForArticle(currentArt);
       } else {
         renderPortal(true);
       }
@@ -837,16 +700,11 @@
 
       for (const [level1Key, level1Val] of Object.entries(rootObj)) {
         if (!isObjectRecord(level1Val)) continue;
-
         for (const [level2Key, level2Val] of Object.entries(level1Val)) {
           if (Array.isArray(level2Val)) {
             for (const item of level2Val) {
               if (!isObjectRecord(item)) continue;
-              collected.push({
-                ...item,
-                category: item.category || level2Key,
-                dayLabel: item.dayLabel || level1Key
-              });
+              collected.push({ ...item, category: item.category || level2Key, dayLabel: item.dayLabel || level1Key });
             }
           } else if (isObjectRecord(level2Val)) {
             const dayLabel = `${level1Key} ${level2Key}`.trim();
@@ -854,17 +712,12 @@
               if (!Array.isArray(level3Val)) continue;
               for (const item of level3Val) {
                 if (!isObjectRecord(item)) continue;
-                collected.push({
-                  ...item,
-                  category: item.category || level3Key,
-                  dayLabel: item.dayLabel || dayLabel
-                });
+                collected.push({ ...item, category: item.category || level3Key, dayLabel: item.dayLabel || dayLabel });
               }
             }
           }
         }
       }
-
       return collected;
     }
 
@@ -878,11 +731,7 @@
           if (!Array.isArray(list)) continue;
           for (const item of list) {
             if (!isObjectRecord(item)) continue;
-            collected.push({
-              ...item,
-              category: item.category || catName,
-              dayLabel: item.dayLabel || data.date || ''
-            });
+            collected.push({ ...item, category: item.category || catName, dayLabel: item.dayLabel || data.date || '' });
           }
         }
         return collected;
@@ -921,12 +770,7 @@
 
     async function loadFromCategoryJsons() {
       const merged = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`);
-      if (merged.length > 0) {
-        return setArticlesList(merged);
-      }
-      state.articles = [];
-      renderCategories();
-      renderPortal(true);
+      if (merged.length > 0) return setArticlesList(merged);
       return false;
     }
 
@@ -940,9 +784,7 @@
         if (!res.ok) return false;
         const data = await res.json();
         const list = extractListFromPayload(data);
-        if (Array.isArray(list)) {
-          return setArticlesList(list);
-        }
+        if (Array.isArray(list)) return setArticlesList(list);
       } catch {}
       return false;
     }
@@ -1010,9 +852,7 @@
       } catch {}
 
       updateSeoMeta({
-        title: isDefault
-          ? '24NEWSGLOBAL'
-          : `${cat} News — 24NEWSGLOBAL`,
+        title: isDefault ? '24NEWSGLOBAL' : `${cat} News — 24NEWSGLOBAL`,
         description: isDefault
           ? 'Latest breaking world news, politics, technology, economy and science updates on 24NEWSGLOBAL.'
           : `Latest ${cat.toLowerCase()} news and briefings on 24NEWSGLOBAL.`,
@@ -1058,6 +898,7 @@
 
       const visibleSlice = list.slice(0, state.visibleCount);
       gridBox.innerHTML = buildCardsRowsHtml(visibleSlice, 'adSlotInFeed', state.activeCategory);
+      pruneUnloadedCards(gridBox, 4500);
 
       if (loadMoreWrap) {
         loadMoreWrap.classList.toggle('hidden', state.visibleCount >= list.length);
@@ -1065,9 +906,7 @@
 
       if (mountAds) {
         const inFeedSlots = gridBox.querySelectorAll('[id^="adSlotInFeed-"]');
-        if (inFeedSlots.length > 0) {
-          mountAdsterraNative(inFeedSlots[0], 'inFeed');
-        }
+        if (inFeedSlots.length > 0) mountAdsterraNative(inFeedSlots[0], 'inFeed');
       }
     }
 
@@ -1186,9 +1025,7 @@
       }
     }
 
-    window.addEventListener('popstate', () => {
-      syncRouteFromLocation();
-    });
+    window.addEventListener('popstate', () => syncRouteFromLocation());
 
     function syncRouteFromLocation() {
       const params = new URLSearchParams(window.location.search);
@@ -1209,9 +1046,7 @@
       if (window.__INITIAL_SEO_ARTICLE__) {
         const norm = normalizeArticle(window.__INITIAL_SEO_ARTICLE__);
         if (norm) {
-          if (!state.articles.some((x) => x.id === norm.id)) {
-            state.articles.unshift(norm);
-          }
+          if (!state.articles.some((x) => x.id === norm.id)) state.articles.unshift(norm);
           if (!catParam) state.activeCategory = norm.category || DEFAULT_CATEGORY;
           renderArticleView(norm);
           return;
@@ -1259,8 +1094,7 @@
 
     function runSearchAction(val) {
       if (IS_STATIC_ARTICLE_PATH) {
-        const qVal = encodeURIComponent(val || '');
-        window.location.href = `../index.html?q=${qVal}`;
+        window.location.href = `../index.html?q=${encodeURIComponent(val || '')}`;
         return;
       }
       state.searchQuery = val || '';
@@ -1269,36 +1103,45 @@
       renderPortal(true);
     }
 
-    document.getElementById('searchInput').oninput = (e) => {
-      runSearchAction(e.target.value);
-    };
-
+    document.getElementById('searchInput').oninput = (e) => runSearchAction(e.target.value);
     document.getElementById('searchForm').onsubmit = (e) => {
       e.preventDefault();
       runSearchAction(document.getElementById('searchInput').value);
     };
 
-    bus.onmessage = (ev) => {
-      const data = ev.data?.payload || ev.data;
-      applyIncomingData(data);
-    };
-
-    window.addEventListener('message', (ev) => {
-      const data = ev.data?.payload || ev.data;
-      applyIncomingData(data);
-    });
+    bus.onmessage = (ev) => applyIncomingData(ev.data?.payload || ev.data);
+    window.addEventListener('message', (ev) => applyIncomingData(ev.data?.payload || ev.data));
 
     renderCategories();
-
     syncRouteFromLocation();
 
-    Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
-      window.__INITIAL_DATA_FETCH_DONE__ = true;
-      if (jsonOk || apiOk) {
+    let jsonDone = false;
+    let apiDone = false;
+
+    const finalizeIfBothDone = () => {
+      if (jsonDone && apiDone) {
+        window.__INITIAL_DATA_FETCH_DONE__ = true;
+        syncRouteFromLocation();
+      }
+    };
+
+    loadFromCategoryJsons().then((ok) => {
+      jsonDone = true;
+      if (ok) {
+        window.__INITIAL_DATA_FETCH_DONE__ = true;
         syncRouteFromLocation();
       } else {
-        state.articles = [];
-        renderPortal(true);
+        finalizeIfBothDone();
+      }
+    });
+
+    loadFromApi().then((ok) => {
+      apiDone = true;
+      if (ok) {
+        window.__INITIAL_DATA_FETCH_DONE__ = true;
+        syncRouteFromLocation();
+      } else {
+        finalizeIfBothDone();
       }
     });
 
