@@ -598,20 +598,36 @@
 
     function buildCardsRowsHtml(cards, adSlotPrefix = '', categoryContext = '') {
       const validCards = cards.filter((c) => c && c.title && c.image);
-      const rows = [];
-      for (let i = 0; i < validCards.length; i += CARDS_PER_ROW) {
-        rows.push(validCards.slice(i, i + CARDS_PER_ROW));
-      }
-      return rows.map((rowCards, rowIndex) => {
-        const rowMarkup = `
+      if (!validCards.length) return '';
+
+      const bannerKey = adSlotPrefix === 'adSlotRelatedInFeed' ? 'relatedInFeed' : 'inFeed';
+      const adUnit = adSlotPrefix ? ADSTERRA_CONFIG.nativeBanners?.[bannerKey] : null;
+      const hasActiveAd = Boolean(adUnit && adUnit.scriptSrc && adUnit.containerId);
+
+      if (!hasActiveAd) {
+        return `
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${rowCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
+            ${validCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
           </div>
         `;
-        if (adSlotPrefix && (rowIndex + 1) % AD_EVERY_N_ROWS === 0 && rowIndex < rows.length - 1) {
-          return `${rowMarkup}<div id="${adSlotPrefix}-${rowIndex}" class="hidden w-full"></div>`;
+      }
+
+      const chunkSize = CARDS_PER_ROW * AD_EVERY_N_ROWS;
+      const chunks = [];
+      for (let i = 0; i < validCards.length; i += chunkSize) {
+        chunks.push(validCards.slice(i, i + chunkSize));
+      }
+
+      return chunks.map((chunkCards, idx) => {
+        const gridMarkup = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${chunkCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
+          </div>
+        `;
+        if (idx < chunks.length - 1) {
+          return `${gridMarkup}<div id="${adSlotPrefix}-${idx}" class="hidden w-full"></div>`;
         }
-        return rowMarkup;
+        return gridMarkup;
       }).join('');
     }
 
