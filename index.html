@@ -73,8 +73,10 @@
       </div>
     </div>
 
-    <div class="max-w-[1150px] mx-auto px-3 sm:px-6 pt-0.5">
-      <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
+    <div class="w-full border-t border-slate-200">
+      <div class="max-w-[1150px] mx-auto px-3 sm:px-6 pt-0.5">
+        <nav id="categoryNav" class="w-full sm:w-fit max-w-full mx-auto flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center overflow-x-auto sm:overflow-visible gap-[5px] text-sm"></nav>
+      </div>
     </div>
   </header>
 
@@ -194,22 +196,22 @@
     const ADSTERRA_CONFIG = {
       enabled: true,
       nativeBanners: {
-        // 1. Կատեգորիաների անմիջապես տակ (լրացված է ձեր կոդով)
+        // 1. Kateqoriyaların düz altında (aktiv)
         belowCategories: {
           scriptSrc: 'https://bauval.org/21/c49429ff5585942e3a054b21844c8c93',
           containerId: 'container-c49429ff5585942e3a054b21844c8c93'
         },
-        // 2. Գլխավոր էջում յուրաքանչյուր 4 շարքից մեկ (ավելացրեք նոր Native Banner Adsterra-ից)
+        // 2. Əsas səhifədə hər 4 cərgədən bir
         inFeed: {
           scriptSrc: '',
           containerId: ''
         },
-        // 3. Հոդվածի տեքստի տակ (ավելացրեք նոր Native Banner Adsterra-ից)
+        // 3. Məqalə səhifəsində mətnin düz altında
         artBottom: {
           scriptSrc: '',
           containerId: ''
         },
-        // 4. Հոդվածի տակ «More Stories» քարտերի մեջ (ավելացրեք նոր Native Banner Adsterra-ից)
+        // 4. Məqalə səhifəsində "More Stories" kiçik kartların arasında
         relatedInFeed: {
           scriptSrc: '',
           containerId: ''
