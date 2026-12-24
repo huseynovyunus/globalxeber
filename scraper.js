@@ -5,6 +5,7 @@ const ROOT_DIR = process.cwd();
 const SITES_PATH = path.join(ROOT_DIR, 'sites.json');
 const ADMIN_INBOX_PATH = path.join(ROOT_DIR, 'admin-inbox.json');
 const ARTICLES_DIR = path.join(ROOT_DIR, 'articles');
+const WEEKS_DIR = path.join(ARTICLES_DIR, 'weeks');
 const SINGLE_NEWS_JSON_PATH = path.join(ARTICLES_DIR, 'news.json');
 const CUSTOM_ARTICLES_PATH = path.join(ROOT_DIR, 'custom-articles.json');
 const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
@@ -20,10 +21,14 @@ const MAX_PER_DAY_CATEGORY = Number(process.env.MAX_PER_DAY_CATEGORY || 200);
 const ENRICH_CONCURRENCY = Number(process.env.ENRICH_CONCURRENCY || 4);
 const STRICT_API_DATE = String(process.env.STRICT_API_DATE || 'false').toLowerCase() === 'true';
 
+// 28 gün = 672 saat; maksimum 5 həftəlik fayl (1.json .. 5.json)
+const MAX_AGE_HOURS = Number(process.env.MAX_AGE_HOURS || 672);
+const MAX_WEEK_FILES = Number(process.env.MAX_WEEK_FILES || 5);
+
 // 15 dekabr 2026-dan bu günə kimi.
 const BACKFILL_START_DATE = (process.env.BACKFILL_START_DATE ?? '2026-12-15').trim();
 const DAY_OFFSET = Number(process.env.DAY_OFFSET ?? 0);
-const PRUNE_OLDER_THAN_START = String(process.env.PRUNE_OLDER_THAN_START ?? 'true').toLowerCase() === 'true';
+const PRUNE_OLDER_THAN_START = String(process.env.PRUNE_OLDER_THAN_START ?? 'false').toLowerCase() === 'true';
 
 const BOT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
@@ -342,12 +347,112 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
+function writeFileAtomic(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, content, 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+function getWeekKey(dateInput) {
+  const ts = parseTimestamp(dateInput) || Date.now();
+  const d = new Date(ts);
+  const utc = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
 function loadExistingArticles() {
   const data = readJsonSafe(SINGLE_NEWS_JSON_PATH, null);
   if (!data) return [];
   if (Array.isArray(data)) return data.filter((a) => a && a.title);
   if (Array.isArray(data.articles)) return data.articles.filter((a) => a && a.title);
   return [];
+}
+
+function loadExistingFromWeeklyOrNews() {
+  if (fs.existsSync(WEEKS_DIR)) {
+    const numFiles = fs.readdirSync(WEEKS_DIR)
+      .filter((f) => /^[1-9]\d*\.json$/i.test(f))
+      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+    if (numFiles.length > 0) {
+      const merged = [];
+      for (const f of numFiles) {
+        const data = readJsonSafe(path.join(WEEKS_DIR, f), { articles: [] });
+        if (Array.isArray(data.articles)) merged.push(...data.articles);
+      }
+      return merged;
+    }
+  }
+  return loadExistingArticles();
+}
+
+function saveAndRotateNumberedWeeks(allArticles) {
+  fs.mkdirSync(WEEKS_DIR, { recursive: true });
+  const cutoffMs = Date.now() - MAX_AGE_HOURS * 60 * 60 * 1000;
+
+  let prunedCount = 0;
+  const uniqueMap = new Map();
+
+  for (const art of allArticles) {
+    if (!art || !art.title) continue;
+    const ts = parseTimestamp(art.publishedAt || art.date);
+    if (ts && ts < cutoffMs) {
+      prunedCount++;
+      continue;
+    }
+    const key = art.id || art.url || art.slug || art.title;
+    if (!uniqueMap.has(key)) uniqueMap.set(key, art);
+  }
+
+  if (prunedCount > 0) {
+    console.log(`[PRUNE] ${MAX_AGE_HOURS} saatdan (28 gündən) köhnə ${prunedCount} məqalə silindi.`);
+  }
+
+  const grouped = new Map();
+  for (const art of uniqueMap.values()) {
+    const wk = getWeekKey(art.publishedAt || art.date);
+    if (!grouped.has(wk)) grouped.set(wk, []);
+    grouped.get(wk).push(art);
+  }
+
+  const sortedWeekKeys = [...grouped.keys()].sort();
+
+  while (sortedWeekKeys.length > MAX_WEEK_FILES) {
+    const droppedWeek = sortedWeekKeys.shift();
+    console.log(`[ROTATE] Maksimum ${MAX_WEEK_FILES} fayl limiti: ${droppedWeek} həftəsi çıxarıldı.`);
+  }
+
+  const oldFiles = fs.readdirSync(WEEKS_DIR).filter((f) => /^[1-9]\d*\.json$/i.test(f));
+  for (const f of oldFiles) {
+    fs.unlinkSync(path.join(WEEKS_DIR, f));
+  }
+
+  const activeArticles = [];
+  sortedWeekKeys.forEach((wk, idx) => {
+    const fileNumber = idx + 1;
+    const items = grouped.get(wk).sort(
+      (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
+    );
+    const filePath = path.join(WEEKS_DIR, `${fileNumber}.json`);
+    writeFileAtomic(filePath, `${JSON.stringify({
+      index: fileNumber,
+      week: wk,
+      updatedAt: new Date().toISOString(),
+      count: items.length,
+      articles: items
+    }, null, 2)}\n`);
+    activeArticles.push(...items);
+  });
+
+  console.log(`[WEEKS] Qovluqda ${sortedWeekKeys.length} aktiv fayl var (1.json–${sortedWeekKeys.length || 1}.json).`);
+  return activeArticles.sort(
+    (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
+  );
 }
 
 function removeAdminInboxIfExists() {
@@ -370,7 +475,7 @@ function saveSingleNewsJson(articles) {
     articles
   };
 
-  fs.writeFileSync(SINGLE_NEWS_JSON_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  writeFileAtomic(SINGLE_NEWS_JSON_PATH, `${JSON.stringify(payload, null, 2)}\n`);
   console.log(`[SINGLE JSON] ${articles.length} məqalə "${SINGLE_NEWS_JSON_PATH}" faylına yazıldı.`);
 }
 
@@ -388,7 +493,7 @@ function generateDynamicSitemap(allArticles) {
     const cleanSlug = String(art.slug || slugifyTitle(art.title, art.id)).replace(/\.html$/i, '');
     if (!cleanSlug) continue;
 
-    const lastMod = (art.publishedAt || new Date().toISOString()).split('T')[0];
+    const lastMod = (art.updatedAt || art.publishedAt || new Date().toISOString()).split('T')[0];
     const dynamicLoc = `${SITE_BASE_URL}/article.html?slug=${encodeURIComponent(cleanSlug)}`;
 
     urlMap.set(dynamicLoc, {
@@ -403,10 +508,10 @@ function generateDynamicSitemap(allArticles) {
   );
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml.join('\n')}\n</urlset>\n`;
-  fs.writeFileSync(SITEMAP_PATH, sitemapXml, 'utf8');
+  writeFileAtomic(SITEMAP_PATH, sitemapXml);
 
   const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE_URL}/sitemap.xml\n`;
-  fs.writeFileSync(ROBOTS_PATH, robotsTxt, 'utf8');
+  writeFileAtomic(ROBOTS_PATH, robotsTxt);
 
   console.log(`Generated dynamic sitemap.xml (${urlMap.size} total links) and robots.txt`);
 }
@@ -436,7 +541,7 @@ async function run() {
   console.log(`[RANGE] Tarix aralığı: ${sortedAllowedDays.join(', ')} (Hər gün/kateqoriya max ${MAX_PER_DAY_CATEGORY})`);
 
   const sites = readJsonSafe(SITES_PATH, []);
-  const rawExistingArticles = loadExistingArticles();
+  const rawExistingArticles = loadExistingFromWeeklyOrNews();
 
   let prunedCount = 0;
   const existingArticles = PRUNE_OLDER_THAN_START && minAllowedDay
@@ -629,7 +734,8 @@ async function run() {
     (a, b) => parseTimestamp(b.publishedAt || b.date) - parseTimestamp(a.publishedAt || a.date)
   );
 
-  saveSingleNewsJson(sortedArticles);
+  const activeArticles = saveAndRotateNumberedWeeks(sortedArticles);
+  saveSingleNewsJson(activeArticles);
 
   const customArticles = readJsonSafe(CUSTOM_ARTICLES_PATH, [])
     .filter((a) => a && a.title)
@@ -650,9 +756,9 @@ async function run() {
       };
     });
 
-  generateDynamicSitemap([...customArticles, ...sortedArticles]);
+  generateDynamicSitemap([...customArticles, ...activeArticles]);
   console.log(
-    `Added ${stats.added} new articles (skippedLimit=${stats.skippedLimit}, skippedDate=${stats.skippedDate}, skippedApiDate=${stats.skippedApiDate}, skippedDup=${stats.skippedDup}, skippedShort=${stats.skippedShort}, warnings=${stats.warnings}). Total in articles/news.json: ${sortedArticles.length}`
+    `Added ${stats.added} new articles (skippedLimit=${stats.skippedLimit}, skippedDate=${stats.skippedDate}, skippedApiDate=${stats.skippedApiDate}, skippedDup=${stats.skippedDup}, skippedShort=${stats.skippedShort}, warnings=${stats.warnings}). Total active: ${activeArticles.length}`
   );
 }
 
