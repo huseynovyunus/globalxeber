@@ -179,6 +179,30 @@
   <script src="./config.js" onerror="void(0)"></script>
 
   <script>
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeDomId(id) {
+      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function sanitizeExternalUrl(val) {
+      const raw = String(val || '').trim();
+      if (!raw) return '';
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch {}
+      return '';
+    }
+
     const ADSTERRA_CONFIG = {
       enabled: true,
       nativeBanners: {
@@ -191,10 +215,6 @@
         relatedInFeed: { scriptSrc: '', containerId: '' }
       }
     };
-
-    function sanitizeDomId(id) {
-      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
-    }
 
     function mountAdsterraNative(wrapperEl, unitKey) {
       if (!wrapperEl || !ADSTERRA_CONFIG.enabled) return;
@@ -288,18 +308,6 @@
 
     function isSameCategory(catA, catB) {
       return normalizeCategoryKey(catA) === normalizeCategoryKey(catB);
-    }
-
-    function sanitizeExternalUrl(val) {
-      const raw = String(val || '').trim();
-      if (!raw) return '';
-      try {
-        const parsed = new URL(raw);
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-          return parsed.href;
-        }
-      } catch {}
-      return '';
     }
 
     function createCleanSlug(text) {
@@ -436,14 +444,6 @@
       const footerEl = document.getElementById('siteFooter');
       if (loadingEl) loadingEl.classList.add('hidden');
       if (footerEl) footerEl.classList.remove('hidden');
-    }
-
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     function updateSeoMeta({ title, description, url, image, type = 'website' }) {
@@ -767,8 +767,14 @@
 
     async function loadFromCategoryJsons(forceFresh = false) {
       const bucket = forceFresh ? String(Date.now()) : getQuarterHourBucket();
-      const merged = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`, bucket);
-      if (merged.length > 0) return setArticlesList(merged);
+      const newsList = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`, bucket);
+      if (newsList.length > 0) return setArticlesList(newsList);
+
+      const weekPaths = [1, 2, 3, 4, 5].map((n) => `${BASE_PREFIX}/articles/weeks/${n}.json`);
+      const weekResults = await Promise.all(weekPaths.map((p) => fetchJsonList(p, bucket)));
+      const mergedWeeks = weekResults.flat();
+      if (mergedWeeks.length > 0) return setArticlesList(mergedWeeks);
+
       state.articles = [];
       renderCategories();
       renderPortal(true);
@@ -1117,6 +1123,8 @@
         syncRouteFromLocation();
       } else {
         state.articles = [];
+        revealReadyShell();
+        document.getElementById('homeView').classList.remove('hidden');
         renderPortal(true);
       }
     });
