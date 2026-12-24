@@ -114,7 +114,7 @@
         <div class="bg-white rounded-xl px-4 sm:px-7 py-4 sm:py-6 space-y-4">
           <!-- Article Image -->
           <div id="artImageWrap" class="hidden w-full overflow-hidden rounded-xl bg-[#f3f5f8]">
-            <img id="artImage" src="" alt="" loading="lazy" class="w-full h-auto max-h-[400px] object-cover block" onerror="handleArticleImgError(this)" />
+            <img id="artImage" src="" alt="" decoding="async" class="w-full h-auto max-h-[400px] object-cover block" onerror="handleArticleImgError(this)" />
           </div>
 
           <!-- Meta Bar -->
@@ -158,20 +158,6 @@
     </section>
   </article>
 
-  <!-- Info Modal (About Us / Privacy Policy / Terms / Contact Form) -->
-  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeInfoModal()">
-    <div class="w-full max-w-lg bg-white rounded-xl shadow-xl p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 id="infoModalTitle" class="text-base sm:text-lg font-bold text-slate-900"></h3>
-        <button type="button" onclick="closeInfoModal()" aria-label="Close"
-          class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="infoModalContent" class="text-xs sm:text-sm leading-6 text-slate-700 space-y-3"></div>
-    </div>
-  </div>
-
   <!-- Footer (Hidden until content is ready) -->
   <footer id="siteFooter" class="hidden mt-auto w-full bg-white border-t border-slate-200/70 py-4 px-3 sm:px-6 text-xs text-slate-500">
     <div class="max-w-[1150px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -206,10 +192,16 @@
       }
     };
 
+    function sanitizeDomId(id) {
+      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
     function mountAdsterraNative(wrapperEl, unitKey) {
       if (!wrapperEl || !ADSTERRA_CONFIG.enabled) return;
       const unit = ADSTERRA_CONFIG.nativeBanners?.[unitKey];
-      if (!unit || !unit.scriptSrc || !unit.containerId) {
+      const safeId = sanitizeDomId(unit?.containerId);
+      const safeSrc = sanitizeExternalUrl(unit?.scriptSrc);
+      if (!unit || !safeSrc || !safeId) {
         wrapperEl.classList.add('hidden');
         wrapperEl.innerHTML = '';
         return;
@@ -217,20 +209,18 @@
 
       wrapperEl.innerHTML = `
         <div class="adsterra-slot bg-white rounded-xl p-2 text-center">
-          <div id="${esc(unit.containerId)}"></div>
+          <div id="${esc(safeId)}"></div>
         </div>
       `;
 
       const s = document.createElement('script');
       s.async = true;
       s.setAttribute('data-cfasync', 'false');
-      s.src = unit.scriptSrc;
+      s.src = safeSrc;
       wrapperEl.appendChild(s);
 
       wrapperEl.classList.remove('hidden');
     }
-
-    const WEB3FORMS_ACCESS_KEY = '7cf60812-2137-48ba-b511-a4e2cf45f584';
 
     const EXTERNAL_CONFIG = (window.PORTAL_CONFIG && typeof window.PORTAL_CONFIG === 'object')
       ? window.PORTAL_CONFIG
@@ -351,6 +341,11 @@
       return body.length > 180 ? `${body.slice(0, 177).trim()}...` : body;
     }
 
+    function buildProxyImageUrl(rawImageUrl, width = 640) {
+      if (!rawImageUrl) return '';
+      return `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&w=${width}&fit=cover&q=80&output=webp`;
+    }
+
     window.handleCardImgError = (img) => {
       const raw = img.dataset.rawImg;
       if (raw && !img.dataset.fallbackTried) {
@@ -358,8 +353,7 @@
         img.src = raw;
         return;
       }
-      const card = img.closest('[data-news-card]');
-      if (card) card.remove();
+      img.classList.add('hidden');
     };
 
     window.handleArticleImgError = (img) => {
@@ -371,68 +365,6 @@
       }
       const wrap = document.getElementById('artImageWrap');
       if (wrap) wrap.classList.add('hidden');
-    };
-
-    window.openInfoModal = (type) => {
-      const modal = document.getElementById('infoModal');
-      const titleEl = document.getElementById('infoModalTitle');
-      const contentEl = document.getElementById('infoModalContent');
-      if (!modal || !titleEl || !contentEl) return;
-
-      if (type === 'about') {
-        titleEl.textContent = 'About Us';
-        contentEl.innerHTML = `<p><strong>24NEWSGLOBAL</strong> delivers fast, distraction-free news briefings across world affairs, technology, economy, and science.</p>`;
-      } else if (type === 'privacy') {
-        titleEl.textContent = 'Privacy Policy';
-        contentEl.innerHTML = `<p>24NEWSGLOBAL uses basic browser storage and technical logs to load articles and save display preferences.</p>`;
-      } else if (type === 'terms') {
-        titleEl.textContent = 'Terms of Service';
-        contentEl.innerHTML = `<p>All summaries and briefings on 24NEWSGLOBAL are provided for informational purposes only.</p>`;
-      } else {
-        titleEl.textContent = 'Contact / News Tip';
-        contentEl.innerHTML = `
-          <form id="contactModalForm" onsubmit="submitContactForm(event)" class="space-y-3 pt-1">
-            <input type="checkbox" name="botcheck" class="hidden" style="display:none" />
-            <input type="text" name="name" required placeholder="Your Name" class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg outline-none" />
-            <input type="email" name="email" required placeholder="Your Email" class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg outline-none" />
-            <textarea name="message" rows="4" required placeholder="Write your message..." class="w-full px-3 py-2 text-xs sm:text-sm bg-[#f3f5f8] rounded-lg outline-none"></textarea>
-            <div id="contactFormStatus" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></div>
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="closeInfoModal()" class="px-3.5 py-2 bg-slate-100 text-xs font-medium rounded-full">Cancel</button>
-              <button id="contactSubmitBtn" type="submit" class="px-4 py-2 bg-blue-600 text-white text-xs font-medium rounded-full">Send Message</button>
-            </div>
-          </form>
-        `;
-      }
-      modal.classList.remove('hidden');
-    };
-
-    window.closeInfoModal = () => {
-      const modal = document.getElementById('infoModal');
-      if (modal) modal.classList.add('hidden');
-    };
-
-    window.submitContactForm = async (ev) => {
-      ev.preventDefault();
-      const form = ev.target;
-      const statusEl = document.getElementById('contactFormStatus');
-      const submitBtn = document.getElementById('contactSubmitBtn');
-      const formData = new FormData(form);
-      formData.append('access_key', WEB3FORMS_ACCESS_KEY);
-      formData.append('from_name', '24NEWSGLOBAL Portal');
-      if (submitBtn) submitBtn.disabled = true;
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: formData });
-        const data = await res.json();
-        statusEl.textContent = data?.success ? 'Thank you! Your message has been delivered.' : 'Unable to send message right now.';
-        statusEl.className = `text-xs font-medium px-3 py-2 rounded-lg ${data?.success ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`;
-        if (data?.success) form.reset();
-      } catch {
-        statusEl.textContent = 'Network error.';
-        statusEl.className = 'text-xs font-medium px-3 py-2 rounded-lg bg-rose-50 text-rose-700';
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
     };
 
     function cleanVideoPlaceholder(text) {
@@ -457,9 +389,8 @@
 
       const siteUrl = sanitizeExternalUrl(raw.url || raw.websiteUrl || raw.siteUrl || raw.link || '');
       const rawImageUrl = sanitizeExternalUrl(raw.image || raw.imageUrl || raw.img || '');
-      const imageUrl = rawImageUrl
-        ? `https://wsrv.nl/?url=${encodeURIComponent(rawImageUrl)}&q=85&output=webp`
-        : '';
+      const imageUrl = buildProxyImageUrl(rawImageUrl, 640);
+      const articleImageUrl = buildProxyImageUrl(rawImageUrl, 960);
 
       if (!imageUrl) return null;
 
@@ -479,6 +410,7 @@
         siteUrl,
         rawImage: rawImageUrl,
         image: imageUrl,
+        articleImage: articleImageUrl,
         category: cleanCategory,
         title,
         summary: cleanSummary,
@@ -582,18 +514,20 @@
       return sortArticlesNewestFirst(filtered);
     }
 
-    function buildSmallCardHtml(item, categoryContext = '') {
+    function buildSmallCardHtml(item, categoryContext = '', isPriority = false) {
       if (!item || !item.title || !item.image) return '';
       const targetHref = getArticleSeoHref(item, categoryContext);
       const snippet = getSnippetText(item);
       const readTime = estimateReadTime(item);
       const rawImgAttr = item.rawImage ? ` data-raw-img="${esc(item.rawImage)}"` : '';
+      const loadingAttr = isPriority ? 'eager' : 'lazy';
+      const fetchPriorityAttr = isPriority ? ' fetchpriority="high"' : '';
 
       return `
         <a data-news-card="${esc(item.id)}" href="${esc(targetHref)}"
-          class="relative z-10 cursor-pointer w-full bg-white rounded-xl overflow-hidden group flex flex-col justify-between transition-opacity hover:opacity-95">
-          <div class="relative w-full aspect-video overflow-hidden bg-slate-100">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy"${rawImgAttr}
+          class="relative z-10 cursor-pointer w-full h-full bg-white rounded-xl overflow-hidden group flex flex-col transition-opacity hover:opacity-95">
+          <div class="relative w-full aspect-video overflow-hidden bg-slate-100 shrink-0">
+            <img src="${esc(item.image)}" alt="${esc(item.title)}" width="640" height="360" loading="${loadingAttr}"${fetchPriorityAttr}${rawImgAttr}
               class="w-full h-full object-cover block group-hover:opacity-80 transition-opacity duration-200"
               onerror="handleCardImgError(this)" />
           </div>
@@ -626,12 +560,12 @@
 
       const bannerKey = adSlotPrefix === 'adSlotRelatedInFeed' ? 'relatedInFeed' : 'inFeed';
       const adUnit = adSlotPrefix ? ADSTERRA_CONFIG.nativeBanners?.[bannerKey] : null;
-      const hasActiveAd = Boolean(adUnit && adUnit.scriptSrc && adUnit.containerId);
+      const hasActiveAd = Boolean(adUnit && sanitizeExternalUrl(adUnit.scriptSrc) && sanitizeDomId(adUnit.containerId));
 
       if (!hasActiveAd) {
         return `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${validCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            ${validCards.map((card, i) => buildSmallCardHtml(card, categoryContext, i < CARDS_PER_ROW)).join('')}
           </div>
         `;
       }
@@ -644,8 +578,8 @@
 
       return chunks.map((chunkCards, idx) => {
         const gridMarkup = `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${chunkCards.map((card) => buildSmallCardHtml(card, categoryContext)).join('')}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            ${chunkCards.map((card, i) => buildSmallCardHtml(card, categoryContext, idx === 0 && i < CARDS_PER_ROW)).join('')}
           </div>
         `;
         if (idx < chunks.length - 1) {
@@ -811,13 +745,13 @@
       return isObjectRecord(groupedRoot) ? [] : null;
     }
 
-    async function fetchJsonList(url) {
+    async function fetchJsonList(url, cacheBucket = '') {
       const cleanUrl = String(url || '').trim();
       if (!cleanUrl) return [];
       try {
         const encodedUrl = encodeURI(cleanUrl);
-        const cacheBuster = `${encodedUrl}${encodedUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
-        const res = await fetch(cacheBuster, { method: 'GET', cache: 'no-store' });
+        const bucketParam = cacheBucket ? `${encodedUrl}${encodedUrl.includes('?') ? '&' : '?'}v=${encodeURIComponent(cacheBucket)}` : encodedUrl;
+        const res = await fetch(bucketParam, { method: 'GET' });
         if (!res.ok) return [];
         const data = await res.json();
         const list = extractListFromPayload(data);
@@ -827,8 +761,13 @@
       }
     }
 
-    async function loadFromCategoryJsons() {
-      const merged = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`);
+    function getQuarterHourBucket() {
+      return String(Math.floor(Date.now() / API_POLL_INTERVAL));
+    }
+
+    async function loadFromCategoryJsons(forceFresh = false) {
+      const bucket = forceFresh ? String(Date.now()) : getQuarterHourBucket();
+      const merged = await fetchJsonList(`${BASE_PREFIX}/articles/news.json`, bucket);
       if (merged.length > 0) return setArticlesList(merged);
       state.articles = [];
       renderCategories();
@@ -1006,10 +945,11 @@
       const imgWrap = document.getElementById('artImageWrap');
       const imgEl = document.getElementById('artImage');
       if (imgWrap && imgEl) {
-        if (art.image) {
+        const mainImgSrc = art.articleImage || art.image;
+        if (mainImgSrc) {
           delete imgEl.dataset.fallbackTried;
           imgEl.dataset.rawImg = art.rawImage || '';
-          imgEl.src = art.image;
+          imgEl.src = mainImgSrc;
           imgEl.alt = art.title || '';
           imgWrap.classList.remove('hidden');
         } else {
@@ -1023,7 +963,7 @@
         title: `${art.title} — 24NEWSGLOBAL`,
         description: getSnippetText(art),
         url: canonicalUrl,
-        image: art.image || '',
+        image: art.articleImage || art.image || '',
         type: 'article'
       });
 
@@ -1156,7 +1096,7 @@
       state.searchQuery = val || '';
       state.visibleCount = CARDS_BATCH_SIZE;
       if (state.currentArticleId) showHomeView(true);
-      renderPortal(true);
+      renderPortal(false);
     }
 
     document.getElementById('searchInput').oninput = (e) => runSearchAction(e.target.value);
@@ -1171,7 +1111,7 @@
     renderCategories();
     syncRouteFromLocation();
 
-    Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
+    Promise.all([loadFromCategoryJsons(false), loadFromApi()]).then(([jsonOk, apiOk]) => {
       window.__INITIAL_DATA_FETCH_DONE__ = true;
       if (jsonOk || apiOk) {
         syncRouteFromLocation();
@@ -1183,7 +1123,7 @@
 
     setInterval(() => {
       if (document.hidden || state.currentArticleId) return;
-      Promise.all([loadFromCategoryJsons(), loadFromApi()]).then(([jsonOk, apiOk]) => {
+      Promise.all([loadFromCategoryJsons(true), loadFromApi()]).then(([jsonOk, apiOk]) => {
         if (jsonOk || apiOk) syncRouteFromLocation();
       });
     }, API_POLL_INTERVAL);
